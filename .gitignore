@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+test-results*/
+server/dashboard.generated.ts
+.playwright-mcp/
+.DS_Store
+*.zip
+*.log
+.claude/
+# Identifiants et mesures Cloudflare privés
+cloudflare.local.json
+wrangler.prod-admin.json
+wrangler.preprod-db.json
+docs/PRODUCTION.local.md
+docs/production-1.5.0/traffic.png

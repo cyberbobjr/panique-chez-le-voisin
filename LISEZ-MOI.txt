@@ -1,0 +1,87 @@
+PANIQUE CHEZ LE VOISIN ! · 1.7.0 · DRÔLES DE VOISINS
+
+Pour essayer cette version avant sa mise en ligne, ouvre le fichier Panique.html de l’archive solo ou utilise le lanceur tablette. Le site en ligne peut proposer une version précédente.
+
+Tester l’administration et le jeu sur le Mac
+Double-clique sur Administration et jeu.command dans le dossier du projet. Dans le tableau de bord, règle les paliers, valide la publication locale et ouvre le jeu. Pour essayer le jeu à deux, ouvre deux fenêtres de jeu sur le même Mac. Les anciennes archives statiques ne contiennent pas le serveur.
+
+Au premier démarrage, touche « Je choisis » pour assembler deux mots et deux chiffres, ou « Au hasard » pour tirer un pseudo. Choisis ensuite ton raton. Le jeu vérifie ton pseudo tout seul. Appuie sur « OK ». Pour le changer, touche ton raton dans le menu.
+
+Pour les parents
+Sur la tablette, ouvrez https://raton.promptima.app/ une première fois avec Internet et laissez le jeu se télécharger. Ajoutez-le à l’écran d’accueil et ouvrez-le une fois depuis son icône avec Internet. Testez le démarrage en mode avion avant de partir. Les données de l’application doivent rester sur la tablette. Le solo fonctionne sans réseau. Le jeu synchronise le pseudo et l’avatar à la prochaine connexion depuis le menu. Si le pseudo a déjà été pris, votre enfant pourra en choisir un autre sans perdre sa partie. Le serveur conserve le profil 90 jours et les statistiques individuelles 30 jours. Le fichier Panique.html fonctionne même sans première connexion et ne synchronise rien.
+
+Après une mise à jour, les nouveautés apparaissent à l’ouverture. Touche « Compris ! » pour les fermer. Pour les relire, ouvre « ? » puis « Nouveautés ».
+
+Quand une nouvelle version est prête, touche le numéro avec la flèche ↻ dans le menu. Si tu as une ancienne version sans bouton, laisse le jeu ouvert avec Internet le temps du téléchargement, ferme le jeu et ses onglets complètement puis rouvre-le. Garde les données du jeu.
+
+Dans Jouer à deux, choisis une difficulté ou Défi et crée un salon. Ton ami peut saisir le code ou scanner le QR code. Utilisez tous les deux la même version. Lisez les cartes des voisins puis touchez chacun « Commencer ». Le temps démarre quand vous êtes prêts tous les deux. Vous partagez les pièces. Pour libérer un animal attrapé, approche-toi et appuie sur Libérer. La partie se termine si les deux animaux sont pris. Sur deux appareils distincts, il faudra une adresse HTTPS commune.
+
+Si Internet se coupe, laisse le jeu ouvert. Vous avez jusqu’à une minute pour vous reconnecter. Le jeu réessaie tout seul. Si vous aviez mis le jeu en pause, appuyez ensuite sur « Reprendre à deux ».
+
+Sur ordinateur
+Ouvre Panique.html dans ton navigateur. Aucune installation ni connexion Internet nécessaire.
+Flèches ou ZQSD pour avancer, Espace pour agir, Échap pour la pause.
+
+Sur tablette
+1. Garde Panique.html, tablette.mjs et Jouer sur tablette.command ensemble sur le Mac.
+2. Connecte le Mac et la tablette au même Wi-Fi privé. Sur le Mac, double-clique sur Jouer sur tablette.command. Ce lanceur utilise Node.js 22.18 ou plus récent.
+3. Scanne le QR code ou saisis l’adresse affichée dans Safari ou Chrome sur la tablette. Si le pare-feu demande une autorisation, le processus Node doit accepter les connexions du réseau local pour ce partage.
+4. Le jeu est accessible aux appareils de ce réseau tant que le lanceur reste ouvert. Pour arrêter le partage, appuie sur Ctrl + C dans le Terminal.
+
+Quand la maison dépasse la zone de jeu, la caméra suit ton animal sur les deux axes. Touche Plan pour voir tout l’étage, puis Suivre pour revenir à ton animal. En paysage, les commandes passent sur les côtés si la hauteur est limitée. Pose ton pouce dans la zone en bas à gauche et glisse pour courir. Relâche pour t’arrêter. Avec le pouce droit, appuie sur le bouton vert près d’un escalier ou d’une cachette.
+
+Les règles
+Ramasse le plus de pièces possible en 3 minutes. Quand le voisin te voit, tourne derrière un mur. Cache-toi près du lit, du canapé, de l’armoire, des WC ou du lavabo quand il ne te regarde pas. Le temps continue dans la cachette. Si mamie s’approche, surveille ses lunettes et la jauge !
+L’éclair accélère, les lunettes te camouflent, l’aimant attire les pièces et l’horloge ajoute 15 secondes.
+Le voisin entend les pas de plus en plus loin. Un petit glissement du pouce ou la touche Maj pendant la marche permet d’avancer sans bruit. Une plume par étage te permet de courir sans bruit pendant 10 secondes. Le voisin peut toujours te voir.
+En Facile, Normal ou Difficile, la partie se termine à la capture, à la fin du temps ou à la dernière pièce. Tu gardes ton score dans les trois cas.
+En Défi, récupère toutes les pièces de chaque maison puis choisis Maison suivante. Par défaut, chaque nouvelle maison donne trois minutes. Le score s’additionne, le voisin devient plus attentif et plus rapide. La troisième maison a deux niveaux et la cinquième en a trois. Par défaut, un deuxième propriétaire arrive à la maison 11. Le tableau de bord permet de changer le nombre de propriétaires et le temps par palier. Évite les deux cônes de vision, jaune et violet. La série continue jusqu’à la capture ou la fin du temps.
+Les records sont propres à chaque difficulté et au navigateur utilisé. Ils ne se synchronisent pas entre appareils. Un changement d’adresse du Mac ou la navigation privée peuvent les rendre indisponibles.
+
+Drôles de voisins · 1.7.0
+
+Avant chaque maison, lis les astuces puis touche « Commencer » ou appuie sur Entrée. Prends ton temps, le chrono attend. Quand tu reprends une partie commencée, tu retrouves directement ton animal.
+• Le voisin classique te poursuit quand il te voit. Tourne derrière un mur !
+• Les Zzz du dormeur te donnent le feu vert. Passe doucement avec Maj ou un petit geste du pouce.
+• Le détective suit tes empreintes. Avance doucement pour qu’elles s’effacent plus vite.
+• Le sportif au bandeau annonce son sprint. Change de direction et profite du moment où il reprend son souffle.
+• Mamie vérifie les cachettes. Sors avant la fin de la jauge pour lui échapper.
+• Le bricoleur peut nettoyer le savon, enlever une banane, arrêter une diversion ou rouvrir une porte. Profite de ses travaux pour ramasser des pièces !
+• Le chien suit ton odeur et aboie pour alerter les voisins. Il ne t’attrape jamais. Marche sur le biscuit au rez-de-chaussée. Près du chien, touche « Donner la friandise » ou appuie sur Espace. Tu as huit secondes pour filer.
+
+Dans Boutique puis Voisins, les silhouettes se dévoilent à chaque première rencontre. Tu peux y relire les astuces, compter tes rencontres et tes victoires. Tout l’album est gratuit. Découvre les sept personnages pour gagner « Tout le quartier ».
+
+Les petites canailles · 1.6.1
+Place-toi sur un objet et touche le bouton à droite ou appuie sur Espace.
+• Allume la TV du salon ou utilise la télécommande. Le voisin disponible se dirige vers l’écran. Le réveil sonne après 3 secondes, juste le temps de partir !
+• Prends la peluche, éloigne-toi et pose-la dans le champ de vision du voisin pour le distraire.
+• Prends le savon et étale-le sur le trajet des voisins. Pendant 8 secondes, chacun peut glisser une fois.
+• Près d’une porte marquée, ferme-la pour retenir les voisins pendant 2,5 secondes.
+• Enfile le carton pour avancer tout doucement. Garde tes distances, on peut encore t’attraper ! Appuie à nouveau pour sortir.
+• Regarde le visage de ton animal. Il ouvre grand les yeux si le voisin se méfie. Quand la poursuite commence, une goutte apparaît.
+• Retrouve la mission du jour dans Pause. Elle change à minuit UTC et reste la même dans une maison déjà commencée. Tu peux toujours jouer sans la faire.
+• Quatre défis à réussir dans une maison. Cache-toi deux fois, sème tes poursuivants, fais trois bêtises ou trouve un trésor secret. Chaque réussite affiche un petit message et rejoint tes succès.
+• En Défi, les maisons 5, 10, 15 et ainsi de suite sont secrètes. Chaque étage cache un trésor doré de 10 pièces de boutique. Ramasse toutes les pièces ordinaires pour avancer, même si tu as trouvé le trésor.
+• Le bilan compte tes fuites, tes cachettes et les glissades des voisins. À deux, ces exploits sont communs. Gagne avec différents costumes pour découvrir les danses de victoire !
+
+Autres astuces
+• Touche le nom de la maison pour passer de la villa à la maison des robots, au château ou à l’aquarium. En Défi, le décor change à chaque maison.
+• Touche Jour pour passer en mode Nuit. Les propriétaires ont des lampes dont le faisceau est plus étroit et plus long. Les records sont séparés entre le jour et la nuit.
+• Ramasse une banane et utilise Poser ou Espace à distance des cachettes et des escaliers. Le premier propriétaire qui marche dessus glisse pendant 2,5 secondes.
+• Sur une grille turquoise, utilise Conduit ou Espace pour rejoindre l’autre grille du même étage.
+• Les toiles te ralentissent pendant 2 secondes, puis disparaissent.
+• Marche sur la clé puis sur le coffre du même étage. Tu gagnes 5 pièces de boutique, une seule fois par coffre. Les coffres sont facultatifs, même en Défi.
+• Tes pièces ramassées alimentent aussi ta boutique. Ouvre la boutique en plein écran. Dans Animaux, choisis le raton, la souris, le singe, le renard, le lapin ou le panda. Dans Costumes, habille ton animal. Chaque costume acheté peut habiller tous tes animaux. L’onglet Succès montre les 20 défis. Les achats ne réduisent pas le score.
+• Les animaux, les costumes, les succès et le solde sont conservés dans le navigateur, comme les records. Les parties jouées avant l’ajout de la boutique ne sont pas comptées dans le solde.
+
+Musique
+Touche le décor du menu pour écouter Golden Paws. Quand tu commences la maison, tu entendras Sneaky Little Paws. Pendant une poursuite, Run, Raccoon, Run! prend le relais. Quand tu sèmes le voisin, la musique d’exploration reprend.
+Le bouton haut-parleur du menu et de la pause coupe ou réactive la musique et les bruitages. Couper le son ne change pas la façon dont le voisin entend tes pas.
+
+En cas de ralentissement, joue quelques secondes puis ouvre Pause. Note le mode de rendu et les FPS (images par seconde), le modèle de tablette et le navigateur. Canvas 2D est le mode de secours.
+
+Reprendre une partie
+Touche Ⅱ puis « Sauvegarder et quitter ». Dans le menu, touche « Reprendre ». Tu retrouves la maison, les voisins et le temps restant. Le jeu garde une seule partie sur ce navigateur et cette adresse. « Nouvelle partie » demande ton accord avant de la remplacer. En Défi, après une victoire, la maison suivante est prête. Une défaite termine la série. Effacer les données du site efface aussi la partie.
+
+Langue et version
+Touche le bouton 🌐 du menu. La fenêtre des langues permet de choisir le français, l’anglais, le portugais, l’espagnol, l’allemand ou l’italien. Le numéro de version est affiché juste à côté.

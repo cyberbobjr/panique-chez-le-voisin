@@ -1,0 +1,109 @@
+@~/.codex/RTK.md
+
+# Panique chez le voisin !
+
+Ce fichier s’applique à tout le projet `jeu_rafgab`. Répondre en français. Lire
+`README.md`, `PLAN.md` et les tests liés à la demande avant de modifier le jeu.
+Consulter `PROMPT-SUITE.md` pour les évolutions en ligne. Ces documents décrivent
+la trajectoire du projet. Limiter les modifications à la demande en cours.
+
+Si une décision produit est indispensable, poser une question à la fois avec
+trois choix, une recommandation et une réponse libre. Pour une décision
+visuelle, présenter une maquette avant la question.
+
+## Outils
+
+- Préfixer les commandes shell avec `rtk` conformément au fichier RTK.md.
+- Pour toute demande concernant une bibliothèque, un framework, un SDK, une
+  API, une CLI ou un service cloud, consulter la documentation à jour via
+  Context7. Appeler `resolve-library-id` sauf si l’identifiant exact est fourni,
+  puis `query-docs` pour chaque sujet distinct. Préciser la version concernée.
+  Cette procédure ne concerne pas la revue de code, la logique métier, les
+  concepts généraux, le refactoring ou l’écriture de scripts autonomes.
+- Utiliser le MCP Cloudflare pour vérifier les ressources réellement déployées.
+  Ne jamais afficher de secrets ni les intégrer aux fichiers publics.
+
+## Expérience de jeu
+
+- Jeu pour les moins de 12 ans. Garder la vue de dessus à 90°, le pixel art
+  joyeux et les thèmes neutres, sans symboles magiques ou religieux. Aucune
+  publicité, aucun achat en argent réel, aucun chat libre.
+- Préserver les commandes clavier et tactiles, le grand joystick gauche, la
+  marche discrète, l’arrêt immédiat et le bouton d’action contextuel à droite.
+  Sur petit écran, conserver le suivi du raton et la vue du plan.
+- Traduire chaque nouveau texte dans les six langues FR, EN, PT, ES, DE et IT,
+  y compris les aides, les libellés accessibles, les messages dessinés et les
+  costumes. Garder le sélecteur de langue sous forme de modale tactile.
+- Maintenir le solo hors ligne, la pause, la reprise et la collection. En Défi,
+  toutes les pièces sont requises. Une victoire conserve le cumul et prépare
+  la maison suivante. Deux propriétaires patrouillent dès la maison 11.
+
+## Architecture hexagonale
+
+- `frontend/domain/` contient les règles, la génération des maisons et le profil.
+  Garder la simulation indépendante du DOM, de Three.js et de Cloudflare.
+- `frontend/application/` coordonne les sessions, les records et les sauvegardes.
+  Définir les contrats externes dans `ports.ts`. Injecter les adaptateurs.
+- `frontend/adapters/browser/` gère les entrées, l’interface, les traductions,
+  le son et le rendu. Préserver le décor en cache, le rendu groupé WebGL et
+  le secours Canvas 2D. Isoler le stockage local dans `frontend/adapters/storage/`.
+- Les sauvegardes reconstruisent les maisons à partir de la graine. Avant de
+  changer le générateur, prévoir et tester la compatibilité des parties en cours.
+  Garder les identifiants des costumes et succès déjà acquis. Le schéma de
+  sauvegarde évolue indépendamment du numéro SemVer.
+- `admin/` fournit un diagnostic local. Le garder hors du site public.
+  Ne jamais effacer les parties ou profils existants pour réaliser un test.
+
+## Vérification et versions
+
+Utiliser Node.js 22.18 ou plus récent. La version du jeu vient de `package.json`.
+
+| Commande | Usage |
+| --- | --- |
+| `rtk npm run dev` | Lancer le jeu en développement |
+| `rtk npm run admin` | Ouvrir le diagnostic local |
+| `rtk npm test` | Exécuter les tests automatisés |
+| `rtk npm run build` | Vérifier les types et générer `dist/` et `Panique.html` |
+| `rtk npm run release -- minor` | Préparer une version fonctionnelle compatible |
+
+Après une modification du code, compléter les tests pertinents, exécuter les
+tests et compiler. Pour l’interface, contrôler portrait, paysage, tactile et
+clavier. Vérifier la reprise après rechargement, le fonctionnement hors ligne
+et les traductions affectées. Distinguer émulation et tablette physique dans
+le bilan. Signaler les contrôles non réalisés.
+
+Modifier les sources puis régénérer les livrables. La compilation seule conserve
+le numéro. Utiliser `patch` pour une correction, `minor` pour une fonctionnalité
+compatible et `major` pour une rupture de compatibilité.
+
+## Publication Cloudflare
+
+Pour une demande de build, préparation de version, déploiement ou reprise de publication du jeu, utiliser le skill local [$raton-release](skills/raton-release/SKILL.md). Il est directement accessible dans le dépôt.
+
+- La production est `https://raton.promptima.app`, projet Pages
+  `raton-news-cap`, branche `main`. Préserver le site principal de Promptima,
+  `newscap.app` et les autres projets du compte.
+- Obtenir une autorisation explicite pour publier en production, modifier le
+  DNS ou engager des frais. Une demande de publication vaut autorisation pour
+  la version demandée.
+- Le lanceur `Publier sur Cloudflare.command` et `rtk npm run deploy -- --production --version X.Y.Z` conservent le numéro de package.json. Ils vérifient le build et déploient le Worker duo puis Pages avec les Functions. Préparer séparément une nouvelle version via release uniquement si demandé. Une reprise conserve le numéro.
+- Si `CODEX_SANDBOX_NETWORK_DISABLED` vaut `1` ou `true`, utiliser directement `rtk npm run deploy -- --prepare-mcp --version X.Y.Z` puis publier via le connecteur Cloudflare selon le skill. Ne jamais confondre la préparation et la publication confirmée.
+- Pour une simulation sans publication, utiliser `rtk npm run deploy -- --dry-run`. Pour une recette seule après transfert, utiliser `rtk npm run verify:production`.
+- Vérifier le déploiement actif, la version visible sur le domaine HTTPS, le
+  bouton Jouer et les ressources audio. Distinguer une compilation locale
+  d’une publication confirmée.
+
+## Évolutions à conserver en mémoire
+
+Suivre les critères de `PROMPT-SUITE.md` lorsque ces lots seront demandés.
+Travailler en préproduction isolée, avec des données fictives et un retour
+arrière documenté. Le jeu local doit rester disponible en cas de panne réseau.
+
+1. Pseudo facultatif composé de mots adaptés aux enfants, sans identité réelle.
+2. Classement mondial via Workers et D1, avec validation serveur, dédoublonnage
+   des tentatives et séparation des scores locaux et vérifiés.
+3. Administration distante protégée par Cloudflare Access, autorisations
+   contrôlées côté serveur et journal des actions de modération.
+4. Multijoueur privé à deux via WebSockets et Durable Objects, avec invitation,
+   simulation commune et reconnexion. La coopération avec butin partagé est
+   une proposition à valider avant de fixer les règles.

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "include": [
+    "/api/rules", "/api/usage", "/api/player", "/api/availability", "/api/room",
+    "/pilotage", "/pilotage/", "/pilotage/data"
+  ],
+  "exclude": []
+}

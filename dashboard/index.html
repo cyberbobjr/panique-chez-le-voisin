@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panique · Administration</title>
+  <link rel="icon" href="/raton-192.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 28px 4vw 56px;
+      max-width: 1220px;
+      background: #0b152d;
+      color: #eef6ff;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .line,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header img {
+      width: 58px;
+      border-radius: 16px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(23px, 3vw, 34px);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    small,
+    p,
+    label,
+    th {
+      color: #b4cbe9;
+      font-size: 14px;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 0.04em;
+    }
+    header > div {
+      margin-right: auto;
+    }
+    a {
+      color: #8bf2da;
+      font-weight: 600;
+    }
+    section {
+      padding: clamp(16px, 2.4vw, 30px);
+      margin-top: 20px;
+      border: 1px solid #32476d;
+      border-radius: 20px;
+      background: #142442;
+    }
+    #tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    #tiles div {
+      padding: 16px;
+      border-radius: 14px;
+      background: #20375f;
+    }
+    strong {
+      font-size: 28px;
+      display: block;
+      color: #ffda69;
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      text-align: right;
+      padding: 10px 5px;
+      border-bottom: 1px solid #32476d;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr;
+      gap: 20px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #526b98;
+      background: #223a63;
+      min-height: 44px;
+    }
+    button {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #92efd8;
+    }
+    button:disabled,
+    fieldset:disabled button {
+      cursor: default;
+      opacity: 0.5;
+    }
+    input {
+      width: 100%;
+      background: #0b1a34;
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    input:user-invalid {
+      outline: 2px solid salmon;
+    }
+    input[type='range'] {
+      accent-color: #5ce5be;
+      padding: 0;
+    }
+    fieldset {
+      padding: 0;
+      margin: 0;
+      border: 0;
+      min-width: 0;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+      gap: 10px;
+      align-items: end;
+      margin: 15px 0;
+    }
+    .stage label {
+      display: grid;
+      gap: 6px;
+    }
+    .stage button {
+      color: #ffb6a8;
+    }
+    #add {
+      width: 100%;
+      border-style: dashed;
+      color: #a6f1e4;
+    }
+    #save {
+      background: #ffcf53;
+      color: #192034;
+      border-color: #ffe399;
+    }
+    #status {
+      color: #93f0d9;
+      margin-top: 12px;
+    }
+    output {
+      color: #ffda69;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    h2 + p,
+    .line + p {
+      margin: 8px 0 16px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #395173;
+      margin: 24px 0;
+    }
+    footer {
+      margin-top: 20px;
+    }
+    #log {
+      font: 14px/2 system-ui;
+      color: #b4cbe9;
+    }
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      #tiles {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stage {
+        gap: 6px;
+      }
+      .stage input {
+        padding: 8px;
+      }
+      body {
+        padding: 18px 3vw;
+      }
+      #tiles div {
+        padding: 10px;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #tabs {
+      justify-content: flex-start;
+      margin-top: 18px;
+    }
+    #tabs [aria-pressed='true'] {
+      color: #10243f;
+      background: #8bf2da;
+      border-color: #8bf2da;
+    }
+    #lookup {
+      margin: 16px 0;
+      align-items: end;
+      justify-content: start;
+    }
+    #lookup label {
+      flex: 1;
+      min-width: 145px;
+    }
+    #lookup input {
+      margin-top: 5px;
+    }
+    #playerRows details {
+      padding: 14px 0;
+      border-bottom: 1px solid #395173;
+    }
+    #playerRows summary {
+      cursor: pointer;
+      color: #ffda69;
+      font-weight: 700;
+      line-height: 2;
+    }
+    #playerRows summary span {
+      display: inline-block;
+      margin-left: 12px;
+      font-size: 14px;
+      color: #c1d9ff;
+    }
+    #playerRows .line {
+      margin: 14px 0 0;
+    }
+    #playerRows .remove {
+      color: #ffb6a8;
+    }
+    #players p {
+      margin: 10px 0;
+    }
+    #confirmAction {
+      max-width: min(420px, 92vw);
+      color: inherit;
+      background: #182b4b;
+      border: 2px solid #557ba4;
+      border-radius: 16px;
+    }
+    #confirmAction::backdrop {
+      background: #050e24cc;
+    }
+    #cloudflare {
+      display: flex;
+      align-items: center;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 14px 18px;
+      font-size: 14px;
+      border: 1px solid #334d78;
+      border-radius: 16px;
+      background: #10203a;
+    }
+    #cloudflare strong {
+      font-size: 16px;
+    }
+    #cloudflare p {
+      width: 100%;
+      margin: 0;
+    }
+    #cloudflare a {
+      padding: 5px 0;
+    }
+    #network {
+      margin-top: 16px;
+      border-top: 1px solid #395173;
+      padding-top: 16px;
+    }
+    #network h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+    #network p {
+      margin: 8px 0;
+    }
+    #networkCards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    #networkCards div {
+      padding: 14px;
+      background: #10203a;
+      border-radius: 12px;
+      color: #c6dcfa;
+      font-size: 14px;
+    }
+    #networkCards strong {
+      font-size: 23px;
+      margin-top: 3px;
+      color: #8bf2da;
+    }
+    #networkCards div:nth-child(2) strong {
+      color: #ffb6a8;
+    }
+    #network summary {
+      cursor: pointer;
+      padding: 9px 0;
+      color: #8bf2da;
+    }
+    #neighbors input { min-width: 70px; max-width: 90px; }
+    #neighbors th { text-align: center; }
+    #neighbors td:first-child { white-space: nowrap; text-align: left; }
+    #timings { display:grid; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap:14px; margin-top:1rem }
+    #timings label { display:grid; align-content:end; gap:6px; }
+    #balance input {
+      max-width: 142px;
+      min-width: 76px;
+      text-align: right;
+    }
+    #balance td:first-child {
+      color: #8bf2da;
+      font-weight: bold;
+    }
+    #balance th {
+      vertical-align: bottom;
+    }
+  </style>
+  <header>
+    <img src="/raton-192.png" alt="" />
+    <div>
+      <small>PANIQUE</small>
+      <h1>Administration</h1>
+    </div>
+    <nav>
+      <a href="/" data-t>Ouvrir le jeu</a
+      ><button id="refresh" data-t>Actualiser</button>
+    </nav>
+  </header>
+  <p id="status" role="status">…</p>
+  <div id="content" hidden>
+    <nav id="tabs">
+      <button
+        id="generalTab"
+        aria-pressed="true"
+        aria-controls="general"
+        data-t
+      >
+        Vue générale
+      </button>
+      <button
+        id="playersTab"
+        aria-pressed="false"
+        aria-controls="players"
+        data-t
+      >
+        Pseudos
+      </button>
+    </nav>
+    <aside id="cloudflare" hidden></aside>
+    <div id="general">
+      <section>
+        <div class="line">
+          <h2 data-t>Utilisation</h2>
+          <select id="days">
+            <option value="1" data-t>Aujourd’hui</option>
+            <option value="7" selected data-t>7 jours</option>
+            <option value="30" data-t>30 jours</option>
+          </select>
+        </div>
+        <div id="network" hidden>
+          <div class="line">
+            <h3>raton.promptima.app</h3>
+            <small id="networkTime" role="status"></small>
+          </div>
+          <div id="networkCards">
+            <div>
+              <span data-t>Requêtes HTTP</span><strong id="requests">…</strong>
+            </div>
+            <div>
+              <span data-t>Requêtes de robots probables</span
+              ><strong id="probes">…</strong>
+            </div>
+            <div>
+              <span data-t>Blocages Cloudflare</span
+              ><strong id="blocked">…</strong>
+            </div>
+            <div>
+              <span data-t>Données transférées</span
+              ><strong id="volume">…</strong>
+            </div>
+          </div>
+          <p data-t>
+            Estimations Cloudflare. Les chemins suspects indiquent des robots
+            probables. Les blocages peuvent inclure ces mêmes requêtes.
+          </p>
+          <details id="centers" hidden>
+            <summary data-t>Principaux centres de données</summary>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-t>Centre</th>
+                    <th data-t>Requêtes HTTP</th>
+                    <th data-t>Requêtes de robots probables</th>
+                  </tr>
+                </thead>
+                <tbody id="centersBody"></tbody>
+              </table>
+            </div>
+          </details>
+          <hr />
+          <h3 data-t>Parties signalées par le jeu</h3>
+        </div>
+        <div id="tiles"></div>
+        <div class="scroll">
+          <table id="games">
+            <thead>
+              <tr>
+                <th data-t>Mode</th>
+                <th data-t>Départs</th>
+                <th data-t>Reprises</th>
+                <th data-t>Victoires</th>
+                <th data-t>Captures</th>
+                <th data-t>Temps écoulé</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <small>② · <span data-t>Jouer à deux</span></small>
+        <p style="margin-top: 12px" data-t>
+          Événements reçus en ligne, en UTC. Chaque maison compte séparément.
+          Pseudos actifs à ce jour.
+        </p>
+      </section>
+      <form>
+        <fieldset disabled>
+          <section>
+            <h2 data-t>Parties simples · Solo et duo</h2>
+            <p data-t>
+              La vitesse de poursuite ne change qu’après détection. La vitesse
+              de patrouille reste la même.
+            </p>
+            <div class="scroll">
+              <table id="balance">
+                <thead>
+                  <tr>
+                    <th data-t>Mode</th>
+                    <th data-t>Propriétaires</th>
+                    <th data-t>Durée (s)</th>
+                    <th data-t>Poursuite (%)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+          <section>
+            <h2 data-t>Drôles de voisins</h2>
+            <p data-t>Poids de 0 à 100. Zéro désactive le voisin. Pour le chien, indique un pourcentage.</p>
+            <p data-t>Le chien accompagne un ou deux voisins et se repose après chaque visite.</p>
+            <div class="scroll">
+              <table id="neighbors">
+                <thead><tr>
+                  <th data-t>Voisins</th><th data-t>Facile</th><th data-t>Normal</th>
+                  <th data-t>Difficile</th><th data-t>Défi</th><th data-t>Dès la maison</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="timings"></div>
+          </section>
+          <main>
+            <section>
+              <h2 data-t>Paliers du Défi</h2>
+              <p data-t>
+                Chaque palier reste actif jusqu’au suivant. De 1 à 8
+                propriétaires et de 15 à 1 800 secondes.
+              </p>
+              <div id="rows"></div>
+              <button id="add" type="button" data-t>+ Ajouter un palier</button>
+            </section>
+            <section>
+              <div class="line">
+                <h2>
+                  <span data-t>Défi</span> ·
+                  <span data-t>Vitesse de poursuite</span>
+                </h2>
+                <output for="speed"></output>
+              </div>
+              <input
+                aria-label="Vitesse de poursuite"
+                id="speed"
+                type="range"
+                min="25"
+                max="200"
+                step="1"
+              />
+              <p data-t>
+                100 % conserve la vitesse d’origine. Seul le propriétaire qui a
+                repéré un raton accélère ou ralentit pendant la poursuite. Un
+                bruit seul ne suffit pas.
+              </p>
+              <hr />
+              <h2 data-t>Historique</h2>
+              <div id="log"></div>
+            </section>
+          </main>
+          <footer>
+            <button id="default" type="button" data-t>Valeurs d’origine</button
+            ><button id="save" data-t>Publier les réglages</button>
+          </footer>
+        </fieldset>
+      </form>
+    </div>
+    <section id="players" hidden>
+      <div class="line">
+        <h2 data-t>Pseudos</h2>
+        <select id="interval" aria-label="Période">
+          <option value="1" data-t>Aujourd’hui</option>
+          <option value="7" selected data-t>7 jours</option>
+          <option value="30" data-t>30 jours</option>
+        </select>
+      </div>
+      <p data-t>
+        Profils réservés en ligne. En duo, chaque joueur a ses propres
+        statistiques. La vue générale compte une seule partie.
+      </p>
+      <form class="line" id="lookup">
+        <label
+          ><span data-t>Pseudo</span
+          ><input id="query" type="search" maxlength="32" autocomplete="off"
+        /></label>
+        <button data-t>Rechercher</button>
+      </form>
+      <p id="playerStatus" role="status"></p>
+      <div id="playerRows"></div>
+      <footer>
+        <button id="prev" data-t>Précédent</button><small id="range"></small
+        ><button id="next" data-t>Suivant</button>
+      </footer>
+    </section>
+  </div>
+  <dialog id="confirmAction" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p id="consequence"></p>
+    <footer>
+      <button id="no" data-t>Annuler</button><button id="yes"></button>
+    </footer>
+  </dialog>
+  <script type="module">
+    /*APP*/
+  </script>
+</html>

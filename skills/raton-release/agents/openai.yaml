@@ -1,0 +1,4 @@
+interface:
+  display_name: "Panique · Build et publication"
+  short_description: "Compiler, publier et vérifier le jeu sur Cloudflare"
+  default_prompt: "Utilise $raton-release pour préparer et tester la version du jeu, puis la publier si je le demande."

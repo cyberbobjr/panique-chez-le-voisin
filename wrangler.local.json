@@ -1,0 +1,6 @@
+{
+  "name":"raton-local",
+  "pages_build_output_dir":"dist",
+  "compatibility_date":"2026-06-01",
+  "d1_databases":[{"binding":"DB","database_name":"raton-local","database_id":"DB","preview_database_id":"DB"}]
+}

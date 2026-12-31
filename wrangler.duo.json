@@ -1,0 +1,8 @@
+{
+  "name":"raton-duo-local",
+  "main":"duo/worker.ts",
+  "compatibility_date":"2026-06-01",
+  "workers_dev":false,
+  "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"Room"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Room"]}]
+}

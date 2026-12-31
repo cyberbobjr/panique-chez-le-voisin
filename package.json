@@ -1,0 +1,39 @@
+{
+  "version": "1.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/setup.mjs",
+    "dev": "vite",
+    "admin": "vite --host 127.0.0.1 --open /admin/",
+    "deploy": "node scripts/publish.mjs",
+    "verify:production": "node scripts/verify-production.mjs",
+    "release": "node scripts/release.mjs",
+    "admin:prod": "node scripts/dashboard.mjs && node scripts/launch-admin.mjs",
+    "admin:runtime": "wrangler dev --config wrangler.prod-admin.json --ip 127.0.0.1 --port 8794 --persist-to .wrangler/prod-admin --inspector-port 9238 --var LOCAL_PROD_ADMIN:yes",
+    "preprod": "npm run build && wrangler dev --config wrangler.preprod-db.json --ip 127.0.0.1 --port 8793 --persist-to .wrangler/preprod-state --inspector-port 9237 --var LOCAL_DEMO:yes --var ONLINE_ENABLED:yes",
+    "preview:db": "wrangler d1 migrations apply DB --local --config wrangler.local.json",
+    "preview:duo": "wrangler dev --config wrangler.duo.json --ip 127.0.0.1 --port 8792 --persist-to .wrangler/duo-state --inspector-port 9235",
+    "preview:serve": "wrangler pages dev dist --ip 127.0.0.1 --port 8791 --d1 DB=DB --do ROOMS=Room@raton-duo-local --binding LOCAL_DEMO=yes --binding ONLINE_ENABLED=yes --compatibility-date=2026-06-01",
+    "preview": "npm run build && npm run preview:db && node scripts/preview.mjs",
+    "test:browser": "playwright test tests/browser --workers=1",
+    "build": "node scripts/dashboard.mjs && tsc --noEmit && tsc -p duo && vite build && node build.mjs",
+    "test": "node --experimental-strip-types --test tests/*.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@playwright/test": "^1.66.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.180.0",
+    "hash-wasm": "^4.12.0",
+    "typescript": "^5.9.3",
+    "vite": "7.3.6",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,200 @@
+import { animals, costumes } from './profile.ts'
+import { Game, distance, cell, paths } from './game.ts'
+import type { Rules } from './rules.ts'
+
+export type Input = { x: number; y: number; action: boolean }
+export const still = (): Input => ({ x: 0, y: 0, action: false })
+export type Partner = {
+  p: Game['p']
+  z: number
+  animal: number
+  costume: number
+  boxed: boolean
+  hidden: boolean
+  captured: boolean
+}
+export function canRescue(g: Game, other: Partner) {
+  if (
+    !other.captured ||
+    g.hidden ||
+    g.z !== other.z ||
+    distance(g.p, other.p) > 1.3
+  )
+    return false
+  const here = cell(g.p.x, g.p.y),
+    there = cell(other.p.x, other.p.y)
+  const route = paths(g.floor.tiles, there)
+  return here === there || route[here] === there || route[route[here]] === there
+}
+export class Duo {
+  players: Game[]
+  captured = [false, false]
+  mode: number
+  constructor(
+    mode: number,
+    rules: Rules,
+    lead = new Game(mode, undefined, 1, 0, rules),
+  ) {
+    this.mode = mode
+    const guest = new Game(mode, lead.seed, lead.round, lead.bank, rules)
+    guest.floors = lead.floors
+    guest.feats = lead.feats
+    guest.owners = lead.owners
+    guest.neighborhood = lead.neighborhood
+    guest.p.y -= 1
+    guest.costume = 3
+    guest.theme = lead.theme
+    this.players = [lead, guest]
+  }
+  dress(i: number, animal: number, costume: number) {
+    if (
+      !Number.isInteger(animal) ||
+      !animals[animal] ||
+      !Number.isInteger(costume) ||
+      !costumes[costume]
+    )
+      return
+    this.players[i].animal = animal
+    this.players[i].costume = costume
+  }
+  partner(i: number): Partner {
+    const { p, z, animal, costume, hidden } = this.players[i]
+    return {
+      p,
+      z,
+      animal,
+      costume,
+      hidden,
+      boxed: this.players[i].kit.box,
+      captured: this.captured[i],
+    }
+  }
+  next() {
+    const next = new Duo(3, this.players[0].rules, this.players[0].nextHouse())
+    next.dress(1, this.players[1].animal, this.players[1].costume)
+    return next
+  }
+  tick(dt: number, inputs: Input[]) {
+    const [a, b] = this.players
+    if (a.result) return
+    a.time = Math.max(0, a.time - dt)
+    if (!a.time) {
+      a.result = b.result = 'Temps écoulé !'
+      return
+    }
+    for (const [i, g] of this.players.entries()) {
+      const input = inputs[i],
+        other = this.players[1 - i]
+      if (this.captured[i]) {
+        g.elapsed += dt
+        continue
+      }
+      g.score = a.score
+      g.time = a.time
+      if (input.action) {
+        if (canRescue(g, this.partner(1 - i))) {
+          this.captured[1 - i] = false
+          g.grace = other.grace = 2
+        } else g.action()
+      }
+      g.advancePlayer(dt, input.x, input.y)
+      a.time = g.time
+      a.score = g.score
+    }
+    b.score = a.score
+    b.time = a.time
+    if (this.captured[0]) b.advancePatrols(dt)
+    else a.advancePatrols(dt, this.captured[1] ? undefined : b)
+    this.players.forEach((g, i) => {
+      if (g.caught) this.captured[i] = true
+    })
+    if (this.captured.every(Boolean)) a.result = b.result = 'Attrapé !'
+    else if (a.score === a.total) a.result = b.result = 'Toutes les pièces !'
+  }
+  frame(i: number) {
+    const g = this.players[i]
+    const {
+      p,
+      z,
+      score,
+      time,
+      result,
+      hidden,
+      hidingSpot,
+      bananas,
+      ghost,
+      moving,
+      facing,
+      elapsed,
+      animal,
+      costume,
+      magnet,
+      speed,
+      slow,
+      silence,
+      theme,
+      flash,
+      message,
+    } = g
+    const f = g.floor
+    return {
+      seed: g.seed,
+      mode: this.mode,
+      round: g.round,
+      bank: g.bank,
+      rules: g.rules,
+      self: {
+        feats: g.feats,
+        kit: g.kit,
+        quiet: g.quiet,
+        neighborhood: g.neighborhood,
+        p,
+        z,
+        score,
+        time,
+        result,
+        hidden,
+        hidingSpot,
+        bananas,
+        ghost,
+        moving,
+        facing,
+        elapsed,
+        animal,
+        costume,
+        magnet,
+        speed,
+        slow,
+        silence,
+        theme,
+        flash,
+        message,
+      },
+      captured: this.captured[i],
+      partner: this.partner(1 - i),
+      owners: g.owners.map(
+        ({ enemy, ez, angle, hunt, slip, notice, heard, kind, special }) => ({
+          kind,
+          special,
+          enemy,
+          ez,
+          angle,
+          hunt,
+          slip,
+          notice,
+          heard,
+        }),
+      ),
+      floor: {
+        fun: f.fun,
+        items: [...f.items],
+        webs: [...f.webs],
+        peels: [...f.peels],
+        banana: f.banana,
+        key: f.key,
+        unlocked: f.unlocked,
+      },
+    }
+  }
+}
+export type DuoFrame = ReturnType<Duo['frame']>

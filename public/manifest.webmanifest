@@ -1,0 +1,9 @@
+{
+ "id":"/","name":"Panique chez le voisin !","short_name":"Panique",
+ "start_url":"/","scope":"/","display":"standalone","lang":"fr",
+ "background_color":"#081737","theme_color":"#091739",
+ "icons":[
+  {"src":"/raton-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"/raton-512.png","sizes":"512x512","type":"image/png"}
+ ]
+}

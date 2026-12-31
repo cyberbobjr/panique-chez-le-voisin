@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>404 · Panique</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100vh;background:#091739;color:#ffda4b;font:bold 20px system-ui;text-align:center}
+b{display:block;font-size:4em}a{display:inline-block;margin:1em;padding:.8em 1.5em;background:#7af1d1;color:#091739;border-radius:1em}
+</style>
+<main><b>404</b><div>Page introuvable</div><a href="/">Jouer</a></main>
+<script>
+const lang=navigator.language.slice(0,2)
+const labels={fr:['Page introuvable','Jouer'],en:['Page not found','Play'],es:['Página no encontrada','Jugar'],pt:['Página não encontrada','Jogar'],it:['Pagina non trovata','Gioca'],de:['Seite nicht gefunden','Spielen']}
+const key=Object.hasOwn(labels,lang)?lang:'fr'
+document.documentElement.lang=key
+document.querySelector('div').textContent=labels[key][0]
+document.querySelector('a').textContent=labels[key][1]
+</script>
+</html>

@@ -1,0 +1,76 @@
+import { validBalance, type Balance } from './neighbors.ts'
+export type Stage = { from: number; owners: number; seconds: number }
+export type ModeRules = {
+  owners: number
+  seconds: number
+  chasePercent: number
+}
+export type Rules = {
+  chasePercent: number
+  stages: Stage[]
+  modes?: ModeRules[]
+  neighbors?: Balance
+}
+
+// Saves and cached settings from 1.4 and earlier only have the shared chase speed.
+export function modeFor(rules: Rules, difficulty: number): ModeRules {
+  return (
+    rules.modes?.[difficulty] ?? {
+      owners: 1,
+      seconds: 180,
+      chasePercent: rules.chasePercent,
+    }
+  )
+}
+
+export const defaults: Rules = {
+  chasePercent: 100,
+  stages: [
+    { from: 1, owners: 1, seconds: 180 },
+    { from: 11, owners: 2, seconds: 180 },
+  ],
+}
+
+export function between(n: unknown, min: number, max: number): n is number {
+  return typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max
+}
+
+export function validRules(value: unknown): value is Rules {
+  const r = value as Rules
+  return (
+    !!r &&
+    Object.keys(r).length ===
+      2 + Number(r.modes !== undefined) + Number(r.neighbors !== undefined) &&
+    (r.neighbors === undefined || validBalance(r.neighbors)) &&
+    (r.modes === undefined ||
+      (Array.isArray(r.modes) &&
+        r.modes.length === 3 &&
+        Array.from(r.modes).every(
+          (m) =>
+            m &&
+            Object.keys(m).length === 3 &&
+            between(m.owners, 1, 8) &&
+            between(m.seconds, 15, 1800) &&
+            between(m.chasePercent, 25, 200),
+        ))) &&
+    between(r.chasePercent, 25, 200) &&
+    Array.isArray(r.stages) &&
+    between(r.stages.length, 1, 100) &&
+    r.stages.every(
+      (s, i) =>
+        !!s &&
+        Object.keys(s).length === 3 &&
+        between(s.from, 1, 9999) &&
+        (i === 0 ? s.from === 1 : s.from > r.stages[i - 1].from) &&
+        between(s.owners, 1, 8) &&
+        between(s.seconds, 15, 1800),
+    )
+  )
+}
+
+export function stageFor(rules: Rules, house: number) {
+  return rules.stages.reduce(
+    (current, s) => (s.from <= house ? s : current),
+    rules.stages[0],
+  )
+}

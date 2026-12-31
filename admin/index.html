@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Administration locale · Panique</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0b1730;
+      color: #e5f0ff;
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      max-width: 780px;
+      padding: 4vw;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      font-size: clamp(22px, 5vw, 36px);
+    }
+    strong,
+    h2 {
+      color: #ffd065;
+    }
+    section {
+      border: 1px solid #334b77;
+      background: #12254b;
+      padding: 1rem 1.4rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    td,
+    th {
+      padding: 0.5em;
+      border-bottom: 1px solid #3c5375;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    a,
+    button {
+      display: inline-block;
+      background: #93e5d8;
+      color: #112950;
+      font: inherit;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 0.65rem 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 0.25rem;
+    }
+  </style>
+  <header>
+    <h1>Administration locale</h1>
+    <strong id="version"></strong>
+  </header>
+  <p>
+    Ce tableau lit seulement les données de ce navigateur sur cette adresse. Les
+    joueurs du site public restent privés.
+  </p>
+  <section>
+    <h2>Partie enregistrée</h2>
+    <p id="run"></p>
+    <p id="collection"></p>
+  </section>
+  <section>
+    <h2>Scores locaux</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Dernier</th>
+          <th>Record</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section id="cloudflare" hidden></section>
+  <a href="/">Ouvrir le jeu</a
+  ><button id="export">Exporter le diagnostic</button>
+  <script type="module" src="./main.ts"></script>
+</html>

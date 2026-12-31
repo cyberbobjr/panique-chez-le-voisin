@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#091739" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='53' font-size='53'%3E🦝%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/raton-192.png" />
+    <title>Panique chez le voisin !</title>
+    <link rel="stylesheet" href="./frontend/adapters/browser/style.css" />
+  </head>
+  <body>
+    <div id="play" hidden>
+      <header>
+        <div id="coins" class="badge">
+          <canvas id="face" width="58" height="54" aria-hidden="true"></canvas
+          ><span class="coin">★</span><strong id="score"></strong>
+        </div>
+        <strong id="time" class="badge"></strong>
+        <span id="floor" class="badge"></span>
+        <button id="pause" aria-label="Pause">Ⅱ</button>
+      </header>
+      <main>
+        <div id="view"></div>
+        <div id="partner" hidden></div>
+        <div id="toast" role="status" hidden></div>
+      </main>
+      <footer>
+        <div id="zone">
+          <div id="stick"><i></i></div>
+        </div>
+        <div id="info">
+          <button id="overview" hidden>Plan</button>
+          <div id="effects"></div>
+          <span id="hint"></span>
+        </div>
+        <button id="action" hidden></button>
+      </footer>
+    </div>
+    <section id="menu">
+      <button id="identity" aria-haspopup="dialog">
+        <canvas aria-hidden="true" width="72" height="64"></canvas
+        ><span>Profil</span>
+      </button>
+      <div class="garden" aria-hidden="true">
+        <svg viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="halo">
+              <stop stop-color="#ffda59" stop-opacity=".7" />
+              <stop offset="1" stop-color="#ffbb34" stop-opacity="0" />
+            </radialGradient>
+            <g id="glint">
+              <path
+                fill="#ffc340"
+                d="M-4-22H4V-9H9V-4H22V4H9V9H4V22H-4V9H-9V4H-22V-4H-9V-9H-4Z"
+              />
+              <path fill="#fffde1" d="M-2-15H2V-3H14V3H2V15H-2V3H-14V-3H-2Z" />
+            </g>
+            <g id="bug">
+              <circle r="23" fill="url(#halo)" />
+              <path d="M-5-3H5V3H-5Z" fill="#ffffa0" />
+            </g>
+          </defs>
+          <g class="moonlight" fill="url(#halo)">
+            <circle cx="630" cy="93" r="141" />
+            <circle cx="322" cy="234" r="68" />
+            <circle cx="224" cy="360" r="60" />
+            <circle cx="733" cy="406" r="92" />
+          </g>
+          <g class="comet">
+            <path fill="#90dbff" d="M0 0L118-45L56-17Z" />
+            <path fill="white" d="M0 0L80-31L4 5Z" />
+            <use href="#glint" />
+          </g>
+          <use class="twinkle" href="#glint" x="765" y="376" />
+          <use
+            class="twinkle"
+            href="#glint"
+            x="699"
+            y="431"
+            style="--delay: -1.6s"
+          />
+          <use
+            class="twinkle"
+            href="#glint"
+            x="168"
+            y="418"
+            style="--delay: -0.7s"
+          />
+          <use
+            class="twinkle"
+            href="#glint"
+            x="514"
+            y="80"
+            style="--delay: -2.2s"
+          />
+          <use
+            class="twinkle"
+            href="#glint"
+            x="848"
+            y="170"
+            style="--delay: -1.2s"
+          />
+          <use
+            class="twinkle"
+            href="#glint"
+            x="1490"
+            y="66"
+            style="--delay: -1.9s"
+          />
+          <use class="firefly" href="#bug" x="85" y="732" />
+          <use
+            class="firefly"
+            href="#bug"
+            x="710"
+            y="665"
+            style="--delay: -3s"
+          />
+          <use
+            class="firefly"
+            href="#bug"
+            x="815"
+            y="540"
+            style="--delay: -1s"
+          />
+          <use
+            class="firefly"
+            href="#bug"
+            x="185"
+            y="882"
+            style="--delay: -6s"
+          />
+          <use
+            class="firefly"
+            href="#bug"
+            x="745"
+            y="832"
+            style="--delay: -4s"
+          />
+          <use
+            class="firefly"
+            href="#bug"
+            x="1540"
+            y="795"
+            style="--delay: -5s"
+          />
+        </svg>
+      </div>
+      <article>
+        <div id="preferences">
+          <button
+            id="language"
+            aria-haspopup="dialog"
+            aria-controls="languages"
+          ></button
+          ><button id="duo" hidden>Jouer à deux</button
+          ><button id="version" disabled></button>
+        </div>
+        <h1>Panique<span>chez le voisin !</span></h1>
+        <div id="settings">
+          <div id="modes" role="group" aria-label="Difficulté">
+            <button aria-pressed="true">Facile</button><button>Normal</button
+            ><button>Difficile</button><button>Défi</button>
+          </div>
+          <p id="details"></p>
+          <div id="options">
+            <button id="theme" aria-label="Changer de maison"></button
+            ><button id="night"></button>
+          </div>
+        </div>
+        <p id="result" hidden></p>
+        <div id="report" hidden></div>
+        <small id="performance" hidden></small>
+        <div id="records">
+          <div>Dernier score<strong id="last"></strong></div>
+          <div>Record<strong id="best"></strong></div>
+        </div>
+        <div id="starts">
+          <button id="go">▶ Jouer</button><button id="continue" hidden></button>
+        </div>
+        <small role="alert" id="saveError" hidden></small>
+        <div id="tools">
+          <button id="shop" aria-haspopup="dialog"></button
+          ><button id="help" aria-label="Comment jouer">?</button>
+          <button id="home" hidden>Menu</button>
+          <button id="sound" aria-label="Couper le son">🔊</button>
+        </div>
+      </article>
+    </section>
+    <dialog>
+      <h2>À toi de jouer !</h2>
+      <button id="readNews" aria-haspopup="dialog"></button>
+      <div id="instructions"></div>
+      <button id="close">Compris !</button>
+    </dialog>
+    <dialog id="whatsNew" aria-labelledby="newsTitle">
+      <small id="releaseNumber"></small>
+      <h2 id="newsTitle"></h2>
+      <ul id="newsList"></ul>
+      <button id="closeNews" autofocus></button>
+    </dialog>
+    <dialog id="languages" aria-labelledby="languageTitle">
+      <div class="topline">
+        <h2 id="languageTitle">Langue</h2>
+        <button id="dismissLanguages" aria-label="Fermer">✕</button>
+      </div>
+      <div id="choices"></div>
+    </dialog>
+    <dialog id="collection" aria-label="Boutique et succès">
+      <div class="shopHead">
+        <h2>Boutique</h2>
+        <strong id="wallet" aria-live="polite"></strong>
+        <button id="done" aria-label="Fermer">✕</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Boutique et succès">
+        <button id="animalsTab" role="tab" aria-controls="goods">Animaux</button>
+        <button id="shopTab" role="tab" aria-controls="goods">Costumes</button>
+        <button id="awardsTab" role="tab" aria-controls="goods">Succès</button>
+        <button id="neighborsTab" role="tab" aria-controls="goods">Voisins</button>
+      </div>
+      <small id="unsaved" role="alert" hidden>Sauvegarde indisponible sur ce navigateur.</small>
+      <div id="goods" role="tabpanel" tabindex="0"></div>
+    </dialog>
+    <dialog id="briefing" aria-labelledby="briefTitle houseTitle" aria-describedby="houseCast">
+      <div>
+        <strong id="houseTitle"></strong>
+        <h2 id="briefTitle"></h2>
+      </div>
+      <div id="houseCast" tabindex="0"></div>
+      <div class="briefActions">
+        <button id="leaveHouse"></button>
+        <button id="beginHouse" autofocus aria-live="polite"></button>
+      </div>
+    </dialog>
+    <dialog id="lobby" aria-labelledby="duoTitle">
+      <div class="topline">
+        <h2 id="duoTitle">Jouer à deux</h2>
+        <button id="quitDuo" aria-label="Fermer">✕</button>
+      </div>
+      <div id="invite">
+        <p data-duo>Choisis un mode pour vous deux</p>
+        <div class="pair" id="duoModes">
+          <button>Facile</button><button>Normal</button
+          ><button>Difficile</button><button>Défi</button>
+        </div>
+        <button id="createRoom" data-duo>Créer un salon</button>
+        <hr />
+        <p data-duo>Rejoindre un ami</p>
+        <div class="pair">
+          <input
+            id="roomCode"
+            maxlength="6"
+            placeholder="ABC123"
+            aria-label="Code du salon"
+            autocapitalize="characters"
+            autocomplete="off"
+          /><button id="enterRoom" data-duo>Rejoindre</button>
+        </div>
+        <button id="scanRoom" data-duo>Scanner un QR code</button>
+        <video playsinline muted id="camera" hidden></video>
+      </div>
+      <div id="waiting" hidden>
+        <strong id="duoMode"></strong>
+        <p data-duo>Code du salon</p>
+        <output id="shareCode"></output>
+        <canvas id="qr"></canvas>
+        <small data-duo>À partager uniquement avec ton ami.</small>
+      </div>
+      <div id="duoReport" hidden></div>
+      <p id="duoStatus" role="status"></p>
+      <button id="ready" hidden data-duo>Reprendre à deux</button>
+      <p class="rescue" data-duo>
+        Pièces en commun. Approche-toi de ton ami pour le libérer. Si vous êtes
+        pris tous les deux, c’est fini !
+      </p>
+    </dialog>
+    <dialog id="player" class="profilePanel" aria-labelledby="playerTitle">
+      <div class="topline">
+        <button id="playerLanguage" aria-label="Langue" aria-haspopup="dialog">
+          🌐
+        </button>
+        <h2 id="playerTitle"></h2>
+        <button id="dismissPlayer" aria-label="Fermer">✕</button>
+      </div>
+      <div id="portraitBand" aria-hidden="true">
+        <canvas width="72" height="64"></canvas>
+        <canvas width="72" height="64" id="avatarPreview"></canvas>
+        <canvas width="72" height="64"></canvas>
+      </div>
+      <strong id="alias" aria-live="polite"></strong>
+      <p id="choicePrompt"></p>
+      <div id="nameModes" class="pair">
+        <button id="manual" aria-haspopup="dialog">
+          <span aria-hidden="true">✏️</span><b></b>
+        </button>
+        <button id="shuffle"><span aria-hidden="true">🎲</span><b></b></button>
+      </div>
+      <p role="status" id="identityStatus"></p>
+      <div id="editProfile" hidden>
+        <div id="words">
+          <button aria-haspopup="dialog"></button>
+          <button aria-haspopup="dialog"></button>
+          <button aria-haspopup="dialog"></button>
+        </div>
+        <div id="avatars" role="group" aria-label="Avatar"></div>
+        <button id="saveProfile">OK</button>
+        <p id="identityNotice"></p>
+        <button id="forget" aria-haspopup="dialog"></button>
+      </div>
+    </dialog>
+    <dialog id="namePicker" class="profilePanel" aria-labelledby="partTitle">
+      <div class="topline">
+        <button id="backPart" aria-label="Retour">‹</button>
+        <h2 id="partTitle"></h2>
+        <button id="cancelPart" aria-label="Annuler">✕</button>
+      </div>
+      <output id="partPreview"></output>
+      <div id="partChoices"></div>
+    </dialog>
+    <dialog
+      id="deleteProfile"
+      class="profilePanel"
+      aria-labelledby="removeTitle"
+    >
+      <h2 id="removeTitle"></h2>
+      <div class="pair">
+        <button id="cancelDelete"></button>
+        <button id="confirmDelete"></button>
+      </div>
+    </dialog>
+    <dialog id="replace">
+      <h2>Remplacer ta partie ?</h2>
+      <button id="cancel">Annuler</button>
+      <button id="new">Nouvelle partie</button>
+    </dialog>
+    <audio
+      id="music-menu"
+      src="./assets/web/menu.mp3?inline"
+      preload="none"
+    ></audio>
+    <audio
+      id="music-gameplay"
+      src="./assets/web/gameplay.mp3?inline"
+      preload="none"
+    ></audio>
+    <audio
+      id="music-chase"
+      src="./assets/web/chase.mp3?inline"
+      preload="none"
+    ></audio>
+    <script type="module" src="./frontend/adapters/browser/main.ts"></script>
+  </body>
+</html>
