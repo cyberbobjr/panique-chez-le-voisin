@@ -4,13 +4,13 @@ Les [décisions 0001 à 0014](../adr/README.md) sont celles de la version testé
 
 ## Contrôles automatisés
 
-- `rtk npm test` a validé 68 tests, dont la reprise d’une sauvegarde produite en 1.5.0, les objets sur 100 maisons du Défi, les règles de poursuite, les missions et les interactions du duo.
-- `rtk node --experimental-strip-types --experimental-test-coverage --test-coverage-include="frontend/domain/*.ts" --test-coverage-include="frontend/application/*.ts" --test tests/*.mjs` permet de mesurer la couverture sur ces deux répertoires.
-- `rtk npm run release -- minor` a préparé la version une fois. Pour vérifier ou reconstruire cette version, utiliser uniquement `rtk npm run build`.
+- `npm test` a validé 68 tests, dont la reprise d’une sauvegarde produite en 1.5.0, les objets sur 100 maisons du Défi, les règles de poursuite, les missions et les interactions du duo.
+- `node --experimental-strip-types --experimental-test-coverage --test-coverage-include="frontend/domain/*.ts" --test-coverage-include="frontend/application/*.ts" --test tests/*.mjs` permet de mesurer la couverture sur ces deux répertoires.
+- `npm run release -- minor` a préparé la version une fois. Pour vérifier ou reconstruire cette version, utiliser uniquement `npm run build`.
 
 ## Navigateur
 
-La commande de reproduction est `rtk npx playwright test tests/browser/canailles.spec.mjs`. Le bac à sable a empêché le démarrage du navigateur par la CLI. Les parcours ont été exécutés via le navigateur du MCP Playwright, avec des sauvegardes fictives et le fichier autonome hors connexion.
+La commande de reproduction est `npx playwright test tests/browser/canailles.spec.mjs`. Le bac à sable a empêché le démarrage du navigateur par la CLI. Les parcours ont été exécutés via le navigateur du MCP Playwright, avec des sauvegardes fictives et le fichier autonome hors connexion.
 
 | Parcours | Résultat observé |
 | --- | --- |

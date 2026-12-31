@@ -1,11 +1,9 @@
-@~/.codex/RTK.md
-
 # Panique chez le voisin !
 
 Ce fichier s’applique à tout le projet `jeu_rafgab`. Répondre en français. Lire
 `README.md`, `PLAN.md` et les tests liés à la demande avant de modifier le jeu.
-Consulter `PROMPT-SUITE.md` pour les évolutions en ligne. Ces documents décrivent
-la trajectoire du projet. Limiter les modifications à la demande en cours.
+Consulter `CHANGELOG.md` pour l’historique et `PROMPT-SUITE.md` pour les évolutions
+en ligne. Limiter les modifications à la demande en cours.
 
 Si une décision produit est indispensable, poser une question à la fois avec
 trois choix, une recommandation et une réponse libre. Pour une décision
@@ -13,7 +11,6 @@ visuelle, présenter une maquette avant la question.
 
 ## Outils
 
-- Préfixer les commandes shell avec `rtk` conformément au fichier RTK.md.
 - Pour toute demande concernant une bibliothèque, un framework, un SDK, une
   API, une CLI ou un service cloud, consulter la documentation à jour via
   Context7. Appeler `resolve-library-id` sauf si l’identifiant exact est fourni,
@@ -54,23 +51,62 @@ visuelle, présenter une maquette avant la question.
 - `admin/` fournit un diagnostic local. Le garder hors du site public.
   Ne jamais effacer les parties ou profils existants pour réaliser un test.
 
+## Documentation
+
+- `README.md` est en anglais et `README_FR.md` en français. Mettre à jour les deux
+  ensemble. Ils décrivent uniquement le jeu actuel : présentation, captures,
+  installation, lancement et architecture. Ne pas y ajouter d’historique, de notes
+  de version ou de fonctions retirées.
+- `CHANGELOG.md` reçoit tout changement notable sous « Non publié », dans la
+  rubrique Ajouté, Modifié, Corrigé, Supprimé ou Compatibilité. À la préparation
+  d’une version, renommer cette section avec le numéro et la date, puis en ouvrir
+  une nouvelle.
+- `docs/captures/` contient les images de `README_FR.md` et `docs/captures/en/`
+  celles de `README.md`. Les refaire quand l’écran
+  concerné change, avec un profil fictif. Les dossiers `docs/recette-*` et
+  `docs/production-*` sont des archives à conserver telles quelles.
+- `LISEZ-MOI.txt` est le guide du joueur, livré avec le jeu autonome.
+- `docs/EN-LIGNE.md` est le guide d’exploitation et `docs/adr/` le registre des
+  décisions.
+- À chaque version, actualiser les quatre points des nouveautés dans
+  `frontend/adapters/browser/updates.ts` et leurs traductions dans `i18n.ts`.
+
+## Dépôt public et confidentialité
+
+- Le dépôt `cyberbobjr/panique-chez-le-voisin` est public, sous licence MIT.
+  Ne commiter ni secret, ni identifiant Cloudflare, ni nom, adresse e-mail ou
+  chemin personnel. Contrôler aussi les captures.
+- `cloudflare.local.json`, `wrangler.prod-admin.json`, `wrangler.preprod-db.json`
+  et `docs/PRODUCTION.local.md` restent locaux et ignorés par Git. Seuls les
+  modèles `.example.json` sont versionnés. Si la structure d’une configuration
+  change, mettre à jour son modèle.
+- `scripts/setup.mjs`, lancé par `npm install`, crée les configurations absentes
+  sans remplacer les existantes.
+- Noter les identifiants de déploiement dans `docs/PRODUCTION.local.md`.
+- Ne pas versionner les archives `.zip`, `dist/` et `test-results*/`.
+  `Panique.html` est versionné et régénéré par la compilation.
+
 ## Vérification et versions
 
 Utiliser Node.js 22.18 ou plus récent. La version du jeu vient de `package.json`.
 
 | Commande | Usage |
 | --- | --- |
-| `rtk npm run dev` | Lancer le jeu en développement |
-| `rtk npm run admin` | Ouvrir le diagnostic local |
-| `rtk npm test` | Exécuter les tests automatisés |
-| `rtk npm run build` | Vérifier les types et générer `dist/` et `Panique.html` |
-| `rtk npm run release -- minor` | Préparer une version fonctionnelle compatible |
+| `npm run dev` | Lancer le jeu en développement |
+| `npm run admin` | Ouvrir le diagnostic local |
+| `npm run preview` | Lancer la démonstration locale avec duo et pilotage |
+| `npm test` | Exécuter les tests automatisés |
+| `npm run build` | Vérifier les types et générer `dist/` et `Panique.html` |
+| `npm run release -- minor` | Préparer une version fonctionnelle compatible |
 
 Après une modification du code, compléter les tests pertinents, exécuter les
 tests et compiler. Pour l’interface, contrôler portrait, paysage, tactile et
 clavier. Vérifier la reprise après rechargement, le fonctionnement hors ligne
 et les traductions affectées. Distinguer émulation et tablette physique dans
 le bilan. Signaler les contrôles non réalisés.
+
+Les originaux M4A sont dans `assets/`, les copies MP3 intégrées au jeu dans
+`assets/web/`. Relancer la compilation après le remplacement d’une copie MP3.
 
 Modifier les sources puis régénérer les livrables. La compilation seule conserve
 le numéro. Utiliser `patch` pour une correction, `minor` pour une fonctionnalité
@@ -86,9 +122,9 @@ Pour une demande de build, préparation de version, déploiement ou reprise de p
 - Obtenir une autorisation explicite pour publier en production, modifier le
   DNS ou engager des frais. Une demande de publication vaut autorisation pour
   la version demandée.
-- Le lanceur `Publier sur Cloudflare.command` et `rtk npm run deploy -- --production --version X.Y.Z` conservent le numéro de package.json. Ils vérifient le build et déploient le Worker duo puis Pages avec les Functions. Préparer séparément une nouvelle version via release uniquement si demandé. Une reprise conserve le numéro.
-- Si `CODEX_SANDBOX_NETWORK_DISABLED` vaut `1` ou `true`, utiliser directement `rtk npm run deploy -- --prepare-mcp --version X.Y.Z` puis publier via le connecteur Cloudflare selon le skill. Ne jamais confondre la préparation et la publication confirmée.
-- Pour une simulation sans publication, utiliser `rtk npm run deploy -- --dry-run`. Pour une recette seule après transfert, utiliser `rtk npm run verify:production`.
+- Le lanceur `Publier sur Cloudflare.command` et `npm run deploy -- --production --version X.Y.Z` conservent le numéro de package.json. Ils vérifient le build et déploient le Worker duo puis Pages avec les Functions. Préparer séparément une nouvelle version via release uniquement si demandé. Une reprise conserve le numéro.
+- Si `CODEX_SANDBOX_NETWORK_DISABLED` vaut `1` ou `true`, utiliser directement `npm run deploy -- --prepare-mcp --version X.Y.Z` puis publier via le connecteur Cloudflare selon le skill. Ne jamais confondre la préparation et la publication confirmée.
+- Pour une simulation sans publication, utiliser `npm run deploy -- --dry-run`. Pour une recette seule après transfert, utiliser `npm run verify:production`.
 - Vérifier le déploiement actif, la version visible sur le domaine HTTPS, le
   bouton Jouer et les ressources audio. Distinguer une compilation locale
   d’une publication confirmée.

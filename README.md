@@ -1,99 +1,161 @@
 # Panique chez le voisin !
 
-[Jeu autonome](Panique.html) · [Guide ordinateur et tablette](LISEZ-MOI.txt) · [Aperçu de la partie](docs/recette-1.7.0/partie.png)
+**English** · [Français](README_FR.md)
 
-Le fichier HTML regroupe l’illustration, le style, le jeu et Three.js. Après une mise à jour du lanceur, arrêter le précédent avec Ctrl + C puis relancer `Jouer sur tablette.command`. Le lanceur macOS partage uniquement ce fichier à la racine du serveur HTTP sur le port 8173 des interfaces privées du Mac. Le QR code est facultatif et utilise qrcode-terminal quand npm le fournit.
+A pixel art stealth game for children under 12. Guide a raccoon through the neighbor’s house, grab the coins and slip away before you get caught. In English, the game is called **Panic Next Door!**
 
-## Version 1.7.0 – Drôles de voisins
+**[Play online](https://raton.promptima.app/)** · [Player guide (French)](LISEZ-MOI.txt) · [Changelog (French)](CHANGELOG.md)
 
-[Album et équilibrage](docs/VOISINS.md) · [Recette illustrée](docs/recette-1.7.0/README.md)
+![Main menu with the raccoon and the difficulty buttons](docs/captures/en/menu.png)
 
-Avant chaque maison, découvre les occupants et leur point faible. Le temps démarre avec **Commencer**, quand les deux joueurs sont prêts en duo. Une reprise en cours de jeu revient directement sur le plateau. L’album gratuit **Voisins** compte les rencontres et les victoires contre chacun des six propriétaires et le chien. Les huit nouveaux succès portent le total à vingt.
+The game runs on computers, tablets and phones, solo offline or with a friend online. It is available in French, English, Portuguese, Spanish, German and Italian. It has no ads, no real-money purchases and no free-text chat.
 
-Le schéma 4 enregistre le cycle des voisins, les traces, la friandise et les rencontres. Les sauvegardes des schémas 1 à 3 reprennent avec leurs voisins classiques et leur plan d’origine. Les données de collection, pseudonymes et records gardent leurs clés. La configuration existante reste utilisable sans modification de D1.
+## The game
 
-Les deux joueurs d’un salon doivent utiliser la version 1.7.0 avec le serveur correspondant. L’archive solo fonctionne sans connexion. La version publique peut être antérieure à cette préparation locale.
+Each house is generated with its own rooms, furniture, hiding places and occupants. Neighbors patrol with a cone of vision and can hear footsteps. Sneak behind them, walk softly, hide or distract them.
 
-### Contenu conservé de la 1.6.1 – Les petites canailles
+![A game in progress in a house with two neighbors and a dog](docs/captures/en/game.png)
 
-[Registre des 61 décisions](docs/adr/README.md) · [Guide de jeu](LISEZ-MOI.txt)
+### Modes
 
-Les joueurs qui ouvrent une nouvelle version voient les nouveautés une fois, dans la langue du jeu. L’aide permet de les relire. À chaque publication, actualiser les quatre points dans `frontend/adapters/browser/updates.ts` et leurs traductions dans `i18n.ts`. Le numéro provient de `package.json`.
-
-La boutique plein écran propose les onglets Animaux, Costumes, Succès et Voisins. Le raton est gratuit. La souris, le singe, le renard, le lapin et le panda coûtent respectivement 10, 20, 30, 40 et 50 pièces de jeu. Tous les costumes se combinent avec chaque animal. Les nouvelles parties solo et duo reprennent le choix du joueur. Une partie sauvegardée conserve son apparence.
-
-Les ADR 0001 à 0014 couvrent la 1.6. L’interrupteur de l’ADR 0005 a été retiré depuis, sans déplacer les autres objets des anciennes maisons. La télévision, le réveil, la peluche, le savon, la porte et le carton se commandent avec Espace ou le bouton d’action. Le portrait réagit au soupçon et à la poursuite. La pause et le bilan présentent les exploits de la maison et la mission du jour. Chaque costume a son geste de victoire.
-
-Les maisons 5, 10, 15 et suivantes du Défi deviennent des maisons secrètes. La rotation des thèmes, le cumul et les paliers restent inchangés. Chaque étage propose un trésor facultatif. En duo, les exploits sont communs. Pour tester ces nouveautés en duo, utiliser le client et le serveur de la même version.
-
-Les sauvegardes de schéma 3 conservent le matériel, les effets temporaires, les compteurs et la mission. Les schémas 1 et 2 restent lisibles. Les nouveaux objets utilisent un tirage séparé sur des cases libres. Le plan, les pièces et la séquence de génération antérieurs sont préservés. Le test de reprise utilise une partie fictive de la 1.5 dans `tests/fixtures/`.
-
-Vérifier la version locale avec `rtk npm test`, `rtk npm run build` puis `rtk npx playwright test tests/browser/canailles.spec.mjs tests/browser/voisins.spec.mjs tests/browser/neighbor-art.spec.mjs` avec Chromium installé. La compilation locale et la publication sont deux opérations distinctes.
-
-## Jeu en ligne et pilotage
-
-[Jeu en production](https://raton.promptima.app/) · [Administration de production sur ce Mac](http://127.0.0.1:8794/pilotage/)
-
-Double-cliquer sur **Administration Production.command** ou lancer `rtk npm run admin:prod`. Vérifier le bandeau PRODUCTION avant de confirmer un changement. Cette interface agit sur les nouvelles parties publiques. L’adresse de pilotage sur Internet est fermée.
-
-Au premier démarrage, choisir les deux mots et les chiffres du pseudo avec les tuiles ou utiliser le dé, puis choisir un portrait. Le pseudo et le portrait sont visibles dans le menu. Le jeu vérifie automatiquement la disponibilité. « OK » confirme le profil et l’enregistre sur le serveur. Hors connexion, la tablette le garde et réessaie automatiquement au retour du réseau. Les anciens profils locaux restent locaux jusqu’à validation. Le fichier autonome fonctionne sans serveur.
-
-Pour le jeu installé, ouvrir le site une première fois avec Internet et attendre la fin du téléchargement avant de passer hors ligne. Conserver les données de l’application sur la tablette. Le solo et la reprise fonctionnent alors sans connexion. Le duo nécessite Internet.
-
-Quand une mise à jour est prête, le numéro du menu devient **↻ v…**. Le toucher applique la nouvelle version, même si la tablette vient de perdre Internet. Pour quitter une ancienne version sans bouton, laisser le jeu télécharger la mise à jour en ligne, fermer complètement le jeu et ses onglets, puis rouvrir. Ne pas effacer les données du navigateur.
-
-En duo, garder le jeu ouvert en cas de coupure. La partie se fige pour les deux enfants dès que la coupure est détectée. La place reste réservée jusqu’à une minute. La reconnexion est automatique. Si une pause était en cours, toucher **Reprendre à deux**.
-
-Le pilotage sépare les réglages de Facile, Normal et Difficile pour les parties simples, solo et duo. Chaque ligne règle le nombre de propriétaires, la durée et la vitesse après détection. Le Défi garde ses paliers et son réglage de poursuite. La console de production distingue les requêtes HTTP, les sondages de robots probables, les blocages et les parties déclarées.
-
-Les liens **Cloudflare** du pilotage ouvrent le trafic du site, le projet Pages et les mesures de la base D1. Les profils enregistrés sur le serveur figurent dans l’onglet **Pseudos**. On peut y rechercher une réservation, consulter ses compteurs par mode, la suspendre, la rétablir ou la supprimer.
-
-### Préproduction Cloudflare
-
-Pour la base Cloudflare privée, double-cliquer sur **Administration D1.command** ou lancer `rtk npm run preprod`. Ouvrir [le tableau de bord D1](http://127.0.0.1:8793/pilotage/) puis [le jeu associé](http://127.0.0.1:8793/). L’interface et les salons tournent uniquement sur le Mac. Les données en ligne sont celles de la préproduction européenne `raton-rafgab-preprod`. Cette commande ne publie rien. Elle requiert une session Wrangler autorisée sur ce compte.
-
-### Démonstration entièrement locale
-
-Double-cliquer sur **Administration et jeu.command**, ou lancer `npm run preview`. Ouvrir [le tableau de bord](http://127.0.0.1:8791/pilotage/) puis [le jeu](http://127.0.0.1:8791/). Les données restent sur ce Mac. Le lanceur émule Pages, D1 et les salons privés. Voir [le guide du service](docs/EN-LIGNE.md) pour les réglages, les tests, les coûts et le déploiement.
-
-## Développement
-
-Avec Node.js 22.18 ou plus récent, lancer `npm install` puis `npm run dev`. L’installation crée `cloudflare.local.json`, `wrangler.prod-admin.json` et `wrangler.preprod-db.json` à partir des modèles `.example.json`. Ces fichiers ignorés par Git reçoivent les identifiants Cloudflare, nécessaires uniquement pour l’administration de production et la préproduction. Utiliser `npm test` pour les contrôles du moteur. `npm run build` vérifie les types, produit le site statique dans `dist/` et régénère `Panique.html`.
-
-### Architecture hexagonale
-
-- `frontend/domain/` contient la simulation, la génération des maisons et le profil. Le domaine fonctionne dans les tests sans DOM, stockage ni Three.js.
-- `frontend/application/` coordonne les parties, les records et les sauvegardes. Le port de stockage est injecté dans la session. Le format de sauvegarde possède son propre numéro de schéma, indépendant de la version commerciale. Si le générateur change, conserver le générateur de chaque schéma accepté ou migrer les anciennes cartes avant toute reprise.
-- `frontend/adapters/browser/` branche le clavier et le tactile, la traduction, le son et le dessin Three.js avec secours Canvas. Le fichier `main.ts` assemble les composants. `frontend/adapters/storage/local.ts` implémente le stockage dans le navigateur.
-- `admin/` fournit un second point d’entrée local. Lancer `npm run admin`, puis ouvrir le jeu depuis le tableau pour partager la même origine. Le tableau affiche la version, le profil local, la partie et les scores par mode et éclairage. Il permet d’exporter un bilan JSON. Il ne voit ni les joueurs distants, ni les parties ouvertes sur une autre adresse. La page distante de pilotage est servie par une Function distincte. Les fichiers statiques de `dist/` seuls ne suffisent plus pour les fonctions en ligne.
-- Les évolutions prévues sont dans [le plan du jeu](PLAN.md#prochaines-évolutions).
-
-### Versions et publication
-
-Le double-clic sur **Publier sur Cloudflare.command** lance la production avec la version de `package.json`. Le lanceur exécute les tests, compile le jeu, prépare le serveur duo et les Functions, contrôle les accès Cloudflare, publie le Worker puis le site et vérifie le domaine public avec Chrome. Les deux transferts sont successifs. Les salons en cours peuvent être interrompus.
-
-| Objectif | Commande depuis la racine |
+| Mode | Goal |
 | --- | --- |
-| Simuler la publication en local | `rtk npm run deploy -- --dry-run` |
-| Préparer un nouveau numéro une seule fois | `rtk npm run release -- minor` (ou `patch`, `major`) |
-| Publier une version préparée | `rtk npm run deploy -- --production --version X.Y.Z` |
-| Préparer les fichiers pour le connecteur Cloudflare dans Codex | `rtk npm run deploy -- --prepare-mcp --version X.Y.Z` |
-| Vérifier le site sans redéployer | `rtk npm run verify:production` |
+| Easy | 20 coins, 1 floor, 3 minutes |
+| Normal | 40 coins, 2 floors, 3 minutes |
+| Hard | 60 coins, 3 floors, 3 minutes |
+| Challenge | An endless series of houses. Every coin is required to reach the next house, and the score adds up. |
 
-Remplacer X.Y.Z par la version attendue. La commande npm sans option simule la publication. Le lanceur Finder sans argument publie avec Wrangler. Dans un terminal Codex privé de réseau, le skill prépare les fichiers localement puis utilise le connecteur Cloudflare pour les envoyer. Le lanceur seul ne peut pas appeler ce connecteur. Les anciens arguments de montée de version sont refusés par le lanceur. Voir le [guide de reprise](docs/EN-LIGNE.md#mise-en-ligne-et-retour-arrière) et le [skill Codex du projet](skills/raton-release/SKILL.md).
+In Challenge mode, two owners patrol from house 11 onwards. Houses 5, 10, 15 and so on are secret houses, with one optional treasure per floor.
 
-## Recette tactile
+There are four settings: villa, robot house, castle and aquarium. Each can be played by day or by night, with separate records.
 
-Sur une tablette, tourner l’écran pendant une partie, poser le pouce gauche en bas à gauche, le faire glisser hors de sa zone initiale puis relâcher. Vérifier l’arrêt immédiat. En mode Normal, monter avec le pouce droit en maintenant le déplacement du gauche. Revenir au rez-de-chaussée et vérifier les pièces déjà prises. Mettre en pause, changer d’onglet et revenir. Le minuteur doit rester figé jusqu’à la reprise.
+### Neighbors
 
-La version livrée est en vue verticale 2D. Le rendu isométrique et la transparence des murs sont une évolution ultérieure.
+Before each house, the game introduces the occupants and their weak spot. The timer starts when you press **Start**.
 
-## Collection et variantes
+![Introduction of the handyman, the sleepyhead and the tracker dog](docs/captures/en/neighbors.png)
 
-Le profil local est géré par `profile.ts`. Il conserve les achats, les succès et les préférences de thème et d’éclairage. Les coffres et trésors alimentent uniquement le solde de la boutique. Les tests de `tests/extras.mjs` couvrent les objets, la progression, les costumes et le changement de visibilité.
+| Character | Behavior | How to beat them |
+| --- | --- | --- |
+| Neighbor | Chases you on sight | Turn behind a wall |
+| Sleepyhead | Wakes up at the slightest noise | Walk softly during the nap |
+| Detective | Follows footprints | Walk softly so they fade faster |
+| Athlete | Sprints, then catches their breath | Use the pause to get away |
+| Granny | Checks hiding places | Leave before the gauge runs out |
+| Handyman | Disarms traps | Grab coins while they work |
+| Tracker dog | Follows your scent and barks, but never catches you | Give it the treat |
 
-## Musiques
+### Items and hiding places
 
-Les originaux M4A fournis restent dans `assets/`. Les copies MP3 stéréo 128 kbit/s dans `assets/web/` sont intégrées par Vite à partir de `index.html`. Pour le site, la compilation sépare les trois pistes et les ajoute au cache hors ligne. Le jeu autonome et le lanceur tablette utilisent uniquement `Panique.html`. Après avoir remplacé une copie MP3, relancer `npm run build`.
+- **Mischief:** television, alarm clock, plush toy, soap, doors to close, cardboard box and banana peel.
+- **Power-ups:** lightning bolt, camouflage glasses, magnet, clock and a feather for silent running.
+- **Passages:** stairs and air vents.
+- **Treasure:** keys and chests, which give shop coins.
 
-`music.ts` gère les boucles et les fondus avec le même contexte audio que les bruitages. Le bouton de son agit sur les deux. La musique attend un geste de l’utilisateur. L’exploration et la poursuite reprennent chacune à leur position précédente.
+Each house also has a daily mission and a summary of your feats.
+
+### Shop and collection
+
+Collected coins unlock 6 animals and 11 outfits, which can all be combined. The shop also holds 20 badges and a free album of the 7 characters you meet.
+
+| Animals | Outfits |
+| --- | --- |
+| ![Animals tab of the shop](docs/captures/en/animals.png) | ![Outfits tab of the shop](docs/captures/en/outfits.png) |
+
+### Play together
+
+One player creates a private room and the other joins with a code or a QR code. Loot is shared, and a free player can rescue a caught partner. If the connection drops, the game freezes and the seat is kept for up to one minute. Both players must use the same version.
+
+### Controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Move | Arrow keys or ZQSD | Joystick on the left |
+| Walk silently | Shift while moving | Small thumb movement |
+| Act | Space | Button on the right |
+| Pause | Escape | Ⅱ button |
+
+On small screens, the camera follows your animal. The **Map** button shows the whole floor.
+
+<img src="docs/captures/en/phone.png" alt="Game on a phone in portrait mode with the joystick" width="260">
+
+## Play without installing
+
+- **Online:** open [raton.promptima.app](https://raton.promptima.app/). After a first full load, you can add the site to your home screen and play solo without a connection.
+- **As a single file:** download [Panique.html](Panique.html) and open it in a browser. It contains the whole solo game.
+- **On a tablet on the same Wi-Fi:** on a Mac with Node.js, double-click `Jouer sur tablette.command`, then open the address shown.
+
+The current game, records and collection are stored in the browser. Clearing the site data deletes them.
+
+## Installation
+
+Requirement: [Node.js](https://nodejs.org/) 22.18 or later.
+
+```sh
+git clone https://github.com/cyberbobjr/panique-chez-le-voisin.git
+cd panique-chez-le-voisin
+npm install
+```
+
+The installation creates three configuration files from the `.example.json` templates. You do not need to edit them to play, develop or run the local demo. See [Cloudflare configuration](#cloudflare-configuration) for other uses.
+
+## Running the game
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the solo game in development mode |
+| `npm run preview` | Build and start the full demo, with two-player mode and the control panel |
+| `npm run admin` | Open the local diagnostics page |
+| `npm test` | Run the automated tests |
+| `npm run build` | Check types and generate `dist/` and `Panique.html` |
+
+With `npm run preview`, the game opens at `http://127.0.0.1:8791/` and the control panel at `http://127.0.0.1:8791/pilotage/`. Data stays on your computer.
+
+Browser tests need a build and Chromium:
+
+```sh
+npx playwright install chromium
+npm run build
+npx playwright test tests/browser/canailles.spec.mjs tests/browser/voisins.spec.mjs tests/browser/neighbor-art.spec.mjs
+```
+
+## Architecture
+
+The project is written in TypeScript. Three.js handles rendering, with a Canvas 2D fallback. Online services use Cloudflare Pages, Workers, Durable Objects and D1.
+
+| Folder | Role |
+| --- | --- |
+| `frontend/domain/` | Rules, house generation and profile, independent of the browser |
+| `frontend/application/` | Sessions, records, saves and external contracts |
+| `frontend/adapters/` | Interface, input, rendering, sound, translations and local storage |
+| `duo/` | Server for two-player rooms |
+| `functions/`, `server/`, `migrations/` | API, profiles and database |
+| `dashboard/`, `admin/` | Settings control panel and local diagnostics |
+| `tests/` | Engine, service and browser tests |
+
+## Cloudflare configuration
+
+Git ignores these files. Fill them in only for staging, administration or production metrics.
+
+| File | Content |
+| --- | --- |
+| `cloudflare.local.json` | Account and zone identifiers |
+| `wrangler.preprod-db.json` | Staging D1 database |
+| `wrangler.prod-admin.json` | Production D1 database |
+
+Service and domain names match the original deployment. Change them to host another instance. The [operations guide](docs/EN-LIGNE.md) covers staging, the control panel, privacy and publishing.
+
+## Documentation
+
+These documents are in French.
+
+- [Player guide](LISEZ-MOI.txt)
+- [Neighbors and balancing](docs/VOISINS.md)
+- [Online services](docs/EN-LIGNE.md)
+- [Design decisions](docs/adr/README.md)
+- [Planned features](PLAN.md)
+- [Instructions for coding agents](AGENTS.md)
+
+## License
+
+Released under the [MIT license](LICENSE). Third-party libraries keep their own licenses.

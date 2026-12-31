@@ -26,14 +26,14 @@
 Depuis la racine du projet, avec Chrome disponible, utiliser les commandes suivantes. Le dernier contrôle ne transfère aucun fichier.
 
 ```sh
-rtk npm test
-rtk npm run build
-rtk env PW_CHANNEL=chrome npx playwright test tests/browser/canailles.spec.mjs tests/browser/voisins.spec.mjs tests/browser/neighbor-art.spec.mjs --workers=1
-rtk npm run deploy -- --dry-run
-rtk unzip -t Panique-solo-1.7.0.zip
+npm test
+npm run build
+env PW_CHANNEL=chrome npx playwright test tests/browser/canailles.spec.mjs tests/browser/voisins.spec.mjs tests/browser/neighbor-art.spec.mjs --workers=1
+npm run deploy -- --dry-run
+unzip -t Panique-solo-1.7.0.zip
 ```
 
-Le terminal de recette a bloqué le lancement de Chrome et l’écoute locale. Les parcours du jeu ont été exécutés via le MCP Playwright dans des contextes isolés. La suite intégrale connectée à Wrangler et D1 locaux reste à exécuter sur un Mac autorisant ces processus, avec `rtk npm run preview` puis `rtk env PW_CHANNEL=chrome npm run test:browser` dans un second terminal. Utiliser uniquement une base locale de démonstration. Les tests de salon et de pilotage ci-dessus n’impliquent aucun serveur public.
+Le terminal de recette a bloqué le lancement de Chrome et l’écoute locale. Les parcours du jeu ont été exécutés via le MCP Playwright dans des contextes isolés. La suite intégrale connectée à Wrangler et D1 locaux reste à exécuter sur un Mac autorisant ces processus, avec `npm run preview` puis `env PW_CHANNEL=chrome npm run test:browser` dans un second terminal. Utiliser uniquement une base locale de démonstration. Les tests de salon et de pilotage ci-dessus n’impliquent aucun serveur public.
 
 ## À confirmer sur tablette physique
 

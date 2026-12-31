@@ -4,6 +4,8 @@
 
 Le [registre des ADR](docs/adr/README.md) fait référence pour les prochaines évolutions. Les notes de conception et hypothèses antérieures ci-dessous restent historiques.
 
+Les [prompts par version](prompts/README.md) regroupent les consignes d’implémentation, de recette et de livraison locale.
+
 | Cible | Périmètre | Décisions |
 | --- | --- | --- |
 | 1.6 | Sept bêtises, expressions, victoires par costume, bilan, missions, maisons secrètes, défis et notifications | 0001 à 0014 |
