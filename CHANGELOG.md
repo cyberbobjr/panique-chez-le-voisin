@@ -6,6 +6,10 @@ Versions before 1.7.0 were reconstructed from archived guides, screenshots and d
 
 ## [Unreleased]
 
+### Fixed
+
+- Aquarium jets show a water drop before firing and an arrow in the direction of the push. The warning leaves the drop visible, and the house guide explains when to cross.
+
 ## [1.8.0] - 2026-12-31 · Wild houses
 
 ### Added

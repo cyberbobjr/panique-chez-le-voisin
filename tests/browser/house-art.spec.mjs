@@ -87,6 +87,35 @@ test('six décors, signaux, saut, surprises et réduction des animations', async
       screen.dispatchEvent(new Event('webglcontextlost'))
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  const jets = await page.evaluate(() => {
+    const ctx = document.querySelector('#view canvas').getContext('2d')
+    const g = new art.Game(4, 1, 1, 0, undefined, [], 3)
+    const devices = g.mechanisms[0]
+    const jet = devices.find((m) => m.kind === 'jet')
+    const x = jet.p.x * 40, y = jet.p.y * 40
+    return [0, Math.PI / 2].map((angle) => {
+      // The warning must leave the water drop in front of the nozzle intact.
+      const drop = () => angle
+        ? ctx.getImageData(x - 10, y, 20, 20).data.join()
+        : ctx.getImageData(x, y - 12, 20, 26).data.join()
+      g.mechanisms[0] = devices.filter((m) => m !== jet)
+      art.draw(g)
+      const floor = drop()
+      g.mechanisms[0] = devices
+      const tiles = new Set()
+      function render(phase) {
+        Object.assign(jet, { angle, phase })
+        art.draw(g)
+        tiles.add(ctx.getImageData(x - 20, y - 20, 40, 40).data.join())
+        return drop()
+      }
+      const idle = render('idle'), warning = render('warning')
+      render('active')
+      render('recovery')
+      return { phases: tiles.size, visible: idle !== floor && warning === idle }
+    })
+  })
+  for (const jet of jets) expect(jet).toEqual({ phases: 4, visible: true })
   const checks = await page.evaluate(() => {
     const canvas = document.querySelector('#view canvas')
     const banner = document.getElementById('event')

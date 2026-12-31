@@ -265,20 +265,45 @@ function motif(c: Ctx, name: string, frame = 0) {
       break
     }
     case 'jet':
-      disk(6, 10, 6, steel)
-      rim(6, 6, 7, 8, ice)
-      rim(11, 4, 4, 12, blue)
-      rect(12, 5, 1, 4, white)
+      motif(c, 'nozzle')
+      c.translate(5, 0)
+      motif(c, 'drop')
+      break
+    case 'nozzle':
+      disk(5, 10, 5, steel)
+      rim(2, 6, 6, 8, amber)
+      rect(3, 7, 4, 2, lemon)
+      rect(3, 12, 4, 1, cocoa)
+      rim(6, 5, 4, 10, amber)
+      rect(7, 6, 2, 2, white)
+      rect(9, 7, 1, 6, blue)
+      break
+    case 'drop':
+      for (let i = 0; i < 4; i++) rect(9 - i, 4 + 2 * i, 2 + i * 2, 2, ink)
+      disk(10, 12, 5, blue)
+      for (let i = 0; i < 3; i++) rect(9 - i, 6 + 2 * i, 2 + i * 2, 2, sky)
+      oval(10, 12, 3, 3, sky)
+      rect(8, 10, 2, 3, ice)
+      break
+    case 'jetWarning':
+      rim(8, 5, 4, 6, lemon)
+      rim(8, 11, 4, 4, lemon)
       break
     case 'spray':
-      for (const y of [5, 9, 13]) {
-        const x = (frame + y) % 3
-        rect(x, y, 17, 3, sky)
-        rect(x + 1, y, 13, 1, ice)
+      rect(9, 6, 8, 8, blue)
+      rect(10, 7, 7, 6, sky)
+      for (const sign of [-1, 1]) {
+        disk(11 + 2 * frame, 10 + sign * (6 + frame), 2, ice, blue)
+        for (let i = 0; i < 5; i++)
+          rect(13 + i, 9 + sign * (4 - i), 3, 2, ink)
       }
+      rect(10, 8, 5, 4, blue)
+      rect(10, 9, 8, 2, ice)
+      for (let i = 0; i < 4; i++) rect(14 + i, 6 + i, 2, 8 - 2 * i, ice)
       break
     case 'drops':
-      for (const [x, y] of [[5, 8], [12, 4], [11, 14], [16, 8]]) disk(x + frame, y, 2, white, blue)
+      for (const y of [5, 15]) disk(12 + frame, y, 2, ice, blue)
+      disk(16 + frame, 10, 2, sky, blue)
       break
     case 'tunnel':
       rect(0, 0, 20, 20, '#137ebacc')
@@ -405,7 +430,8 @@ export function paintMotif(c: Ctx, name: string, frame = 0) {
 
 const props = [
   ...emblems, 'creak', 'gate', 'closedGate', 'sensor', 'passage', 'revealed',
-  'armor', 'fallen', 'bridge', 'jet', 'tunnel', 'mouth', 'chocolate', 'flour',
+  'armor', 'fallen', 'bridge', 'nozzle', 'drop', 'jetWarning', 'tunnel', 'mouth',
+  'chocolate', 'flour',
   'car', 'train', 'wagon', 'caboose', 'rails', 'spring', 'landing', 'party',
   'rain', 'stop', 'shadow', 'crossing', 'confetti', 'lane', 'chevron',
 ]

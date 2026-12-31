@@ -1427,13 +1427,12 @@ function mechanisms(g: Game, t: number) {
           stamp(kind, u, v)
           break
         case 'jet': {
-          const dx = Math.cos(angle), dy = Math.sin(angle)
-          stamp('jet', u - dx * 9, v - dy * 9, 0.64, 0.64, 1, angle)
-          if (active) stamp('spray' + frame, u + 6 * dx, v + 6 * dy, 0.8, 1, 1, angle)
-          if (warning || phase === 'recovery') {
-            stamp('drops' + frame, u + 8 * dx, v + 8 * dy, 0.75, 0.75)
-            if (warning) stamp('!', u + 10 * dx, v + 10 * dy)
-          }
+          stamp('nozzle', u, v, 1, 1, 1, angle)
+          if (active || phase === 'recovery')
+            stamp((active ? 'spray' : 'drops') + frame, u, v, 1, 1, 1, angle)
+          else
+            stamp('drop', u + 10 * Math.cos(angle), v + 10 * Math.sin(angle))
+          if (warning) stamp('jetWarning', u - 16, v - 14)
           break
         }
         case 'armor': {
