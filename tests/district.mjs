@@ -7,7 +7,7 @@ import { Game, paths, start, cell, pos } from '../frontend/domain/game.ts'
 import { defaults, validRules } from '../frontend/domain/rules.ts'
 import { kinds, standard, cast } from '../frontend/domain/neighbors.ts'
 import { awards, Profile } from '../frontend/domain/profile.ts'
-import { Room } from '../duo/worker.ts'
+import { roomFixture } from './fixtures/room.mjs'
 
 test('500 maisons, tirage indépendant, paliers, accès, pauses et combinaisons', () => {
   const combinations = new Set()
@@ -211,53 +211,8 @@ test('sauvegarde en pause et reprise de toutes les phases, sans application du t
 
 // Run the real authoritative room with a virtual clock and two in-memory socket pairs.
 test('salon, départ commun, reconnexion avant et après départ, pause et maison suivante', (t) => {
-  let step
-  class Socket extends EventTarget {
-    readyState = 1
-    messages = []
-    accept() {}
-    send(s) {
-      this.messages.push(JSON.parse(s))
-    }
-    input(data) {
-      this.dispatchEvent(new MessageEvent('message', { data }))
-    }
-    close() {
-      this.readyState = 3
-      this.dispatchEvent(new Event('close'))
-    }
-  }
-  const old = globalThis.WebSocketPair
-  globalThis.WebSocketPair = class {
-    client = new Socket()
-    server = new Socket()
-  }
-  t.after(() => {
-    globalThis.WebSocketPair = old
-  })
-  t.mock.method(globalThis, 'setInterval', (fn) => {
-    step = fn
-    return 5
-  })
-  t.mock.method(globalThis, 'clearInterval', () => {})
-  const RealResponse = globalThis.Response
-  t.mock.method(globalThis, 'Response', function (body, options) {
-    return options.status === 101 ? options : new RealResponse(body, options)
-  })
-  const r = new Room()
-  function connect(id, suffix = '') {
-    const request = new Request(
-      'https://local/api/room?live=1&intro=1&houses=1' + suffix,
-      {
-        headers: {
-          'Sec-WebSocket-Protocol': 'raton, ' + id.repeat(32),
-          'X-Game-Rules': JSON.stringify(defaults),
-        },
-      },
-    )
-    return r.fetch(request)
-  }
-  connect('a', '&create=3')
+  const { room: r, connect, step } = roomFixture(t)
+  connect('a', '&create=3&style=coop')
   assert.equal(
     r.fetch(
       new Request('https://local/api/room?live=1', {
@@ -323,13 +278,13 @@ test('salon, départ commun, reconnexion avant et après départ, pause et maiso
   // Both seats must survive a lost link while the landing is reserved and
   // a countdown is about to cross its phase boundary.
   t.mock.method(Math, 'random', () => 1 / 4294967296)
-  connect('a', '&create=4&theme=5')
+  connect('a', '&create=4&style=coop&theme=5')
   connect('b')
   for (const socket of r.sockets) socket.input('begin')
   const toy = r.game.players[0]
   const spring = toy.mechanisms[0].find((m) => m.kind === 'spring')
   toy.p = pos(spring.n)
-  r.sockets[0].input(JSON.stringify({ x: 0, y: 0, action: true }))
+  r.sockets[0].input('input', { x: 0, y: 0, action: true })
   step()
   assert(toy.motion.jump > 0)
   Object.assign(toy.calendar, {

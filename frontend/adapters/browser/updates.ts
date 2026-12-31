@@ -85,10 +85,10 @@ export function setupUpdates(button: HTMLButtonElement, inMenu: () => boolean) {
 }
 
 const highlights = [
-  ['🧁', 'Explore la Pâtisserie et le Magasin de jouets !'],
-  ['🚂', 'Saute sur les trampolines, évite les jets et trouve les passages secrets.'],
-  ['🎈', 'En mode Surprises et en Défi, guette la pluie de pièces et les ballons !'],
-  ['🏆', 'Gagne 15 nouveaux succès dans les six maisons.'],
+  ['🦝', 'duel.news.play'],
+  ['🏆', 'duel.news.hud'],
+  ['💧', 'duel.news.jet'],
+  ['🎈', 'duel.news.party'],
 ]
 
 export function setupNews(
@@ -101,7 +101,7 @@ export function setupNews(
   const title = panel.querySelector('#newsTitle')!
   panel.querySelector('#releaseNumber')!.textContent = 'v' + version
   function translate() {
-    title.textContent = t('Maisons en folie')
+    title.textContent = t('duel.news')
     read.textContent = t('Nouveautés') + ' · v' + version
     close.textContent = t('Compris !')
     list.replaceChildren(

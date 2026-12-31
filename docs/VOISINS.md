@@ -1,5 +1,7 @@
 # Neighbor settings
 
+[Private Duel](EN-LIGNE.md) uses a single shared owner regardless of the owner count set for solo and cooperation. Its capture wait and immunity are separate settings. Dogs still alert without catching a player.
+
 Surprises uses the Normal cast and two floors. The villa puts a permanent tracker to sleep until a nearby sound wakes it. A temporary tracker cannot join a permanent one or a house with a detective, an athlete or more than two owners. The handyman can repair an escape door and must wait at timed barriers. Flour uses the detective's existing footprint history and does not change dog scent. See [houses and events](HOUSES.md) for all thresholds.
 
 ## Original 1.7.0 settings
@@ -48,4 +50,4 @@ Le schéma 4 préserve les positions, les états, les durées, les traces et les
 
 Les règles antérieures sans champ `neighbors` restent acceptées. Aucune migration D1. La validation, les droits du pilotage et le contrôle de révision protègent aussi les nouveaux champs. Pour annuler un réglage, réappliquer les valeurs précédentes depuis le pilotage concerné. Pour écarter une personnalité, mettre son poids à zéro en conservant un choix valide. Préférer un correctif lisant le schéma 4 à un retour vers le client 1.6.1. Conserver les données du navigateur. Les deux clients et le serveur doivent prendre en charge la présentation avant de jouer ensemble.
 
-[Contrôles et captures](recette-1.7.0/README.md) · [Décisions archivées](adr/README.md)
+[Browser tests](../tests/browser/voisins.spec.mjs) · [Décisions archivées](adr/README.md)

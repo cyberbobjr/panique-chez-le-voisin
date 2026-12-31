@@ -67,7 +67,13 @@ Collected coins unlock 6 animals and 11 outfits, which can all be combined. The 
 
 ### Play together
 
-One player creates a private room and the other joins with a code or a QR code. Loot is shared, and a free player can rescue a caught partner. If the connection drops, the game freezes and the seat is kept for up to one minute. Both players must use the same version.
+Create a private room and invite a friend with a code or QR code. Both players need the same version and confirm the rules before the timer starts.
+
+- **Cooperation** shares loot. Rescue a caught partner by moving close and pressing the action button. All five modes are available.
+- **Raccoon Duel** counts your coins separately in Easy, Normal, Hard or Surprises. The most coins wins after three minutes or when the last coin is taken. Ties stand. If caught, keep your coins and return to the start after five seconds with three seconds of protection. Power-ups go to the first collector. There are no time bonuses.
+- A lost connection freezes play for up to one minute. Leaving a live Duel or failing to reconnect in time awards the other player a win. Both keep their coins. Both must accept a rematch.
+
+![Private room with separate play style and difficulty controls](docs/captures/en/duel.png)
 
 ### Controls
 

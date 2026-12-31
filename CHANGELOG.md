@@ -6,8 +6,27 @@ Versions before 1.7.0 were reconstructed from archived guides, screenshots and d
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-31 · Les inséparables
+
+### Added
+
+- Private Raccoon Duel in Easy, Normal, Hard and Surprises. Race for individual coins in a shared house, return after capture and agree on a new house for a rematch.
+- Separate scores, a remaining coin count, capture and protection timers, a shared briefing and a result for each child. Challenge and rescue remain available in cooperation.
+- Four validated Duel timers in the control panel with the existing access checks, revision control and audit log.
+
+### Changed
+
+- Room protocol v2 binds intentions to a round and a connection sequence. A Duel can recover after a reload in the same tab, including during a voluntary pause. The server keeps a finished round for five minutes.
+- Each player earns shop coins separately in a Duel. The wallet and its receipt are written together. A stale tab cannot overwrite a newer collection.
+
+### Compatibility
+
+- Solo schema 5, generator IDs and existing purchases are retained. The optional Duel settings are excluded from solo checkpoints. Both clients and the room server need protocol v2. No D1 migration.
+
 ### Fixed
 
+- Birthday, blackout, coin shower, dog and cleaning announcements keep the board and controls in place through every event phase.
+- Muting the game now survives reloading the page or reopening the standalone file when local storage is available.
 - Aquarium jets show a water drop before firing and an arrow in the direction of the push. The warning leaves the drop visible, and the house guide explains when to cross.
 
 ## [1.8.0] - 2026-12-31 · Wild houses

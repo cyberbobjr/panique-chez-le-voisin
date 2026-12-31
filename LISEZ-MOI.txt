@@ -1,4 +1,4 @@
-PANIQUE CHEZ LE VOISIN ! · 1.8.0 · MAISONS EN FOLIE
+PANIQUE CHEZ LE VOISIN ! · 1.9.0 · LES INSÉPARABLES
 
 Pour essayer cette version avant sa mise en ligne, ouvre le fichier Panique.html de l’archive solo ou utilise le lanceur tablette. Le site en ligne peut proposer une version précédente.
 
@@ -14,7 +14,13 @@ Après une mise à jour, les nouveautés apparaissent à l’ouverture. Touche �
 
 Quand une nouvelle version est prête, touche le numéro avec la flèche ↻ dans le menu. Si tu as une ancienne version sans bouton, laisse le jeu ouvert avec Internet le temps du téléchargement, ferme le jeu et ses onglets complètement puis rouvre-le. Garde les données du jeu.
 
-Dans Jouer à deux, choisis une difficulté, Défi ou Surprises et crée un salon. Ton ami peut saisir le code ou scanner le QR code. Utilisez tous les deux la même version. Lisez les cartes des voisins puis touchez chacun « Commencer ». Le temps démarre quand vous êtes prêts tous les deux. Vous partagez les pièces. Pour libérer un animal attrapé, approche-toi et appuie sur Libérer. La partie se termine si les deux animaux sont pris. Sur deux appareils distincts, il faudra une adresse HTTPS commune.
+Jouer à deux fonctionne avec le serveur en ligne ou la démonstration locale. Dans le fichier autonome, tu peux jouer en solo. Pour jouer ensemble, choisissez la même version. Crée un salon privé et donne le code ou le QR code à ton ami. Lisez les règles puis touchez chacun « Commencer ».
+
+En Coopération, vous partagez les pièces. Pour libérer ton ami, approche-toi et appuie sur « Libérer ». Si vous êtes pris tous les deux, c’est fini ! Vous pouvez aussi jouer en Défi.
+
+En Duel de ratons, choisis Facile, Normal, Difficile ou Surprises. Le numéro ① ou ② suit chaque animal. Ramasse plus de pièces que ton ami avant la fin des trois minutes ou la dernière pièce. Vous pouvez finir à égalité ! Chaque bonus va au premier qui le touche. Il n’y a pas de bonus de temps. Les pièces de pluie, les ballons et les coffres remplissent la tirelire sans changer le résultat.
+
+Si le voisin t’attrape en Duel, tu gardes tes pièces. Ton ami continue. Tu reviens au départ après cinq secondes et tu es protégé pendant trois secondes. Si tu abandonnes ou si ta connexion ne revient pas à temps, ton ami gagne. Chacun garde ses pièces. Touchez tous les deux « Revanche » pour jouer dans une nouvelle maison.
 
 Si Internet se coupe, laisse le jeu ouvert. Vous avez jusqu’à une minute pour vous reconnecter. Le jeu réessaie tout seul. Si vous aviez mis le jeu en pause, appuyez ensuite sur « Reprendre à deux ».
 
@@ -34,7 +40,7 @@ Les règles
 Ramasse le plus de pièces possible en 3 minutes. Quand le voisin te voit, tourne derrière un mur. Cache-toi près du lit, du canapé, de l’armoire, des WC ou du lavabo quand il ne te regarde pas. Le temps continue dans la cachette. Si mamie s’approche, surveille ses lunettes et la jauge !
 L’éclair accélère, les lunettes te camouflent, l’aimant attire les pièces et l’horloge ajoute 15 secondes. Chaque étage propose seulement un à trois de ces bonus. À l’aquarium, par exemple, l’aimant et l’horloge t’aident à éviter les glissades. Seuls la villa et le château peuvent avoir une toile.
 Le voisin entend les pas de plus en plus loin. Un petit glissement du pouce ou la touche Maj pendant la marche permet d’avancer sans bruit. Une plume par étage te permet de courir sans bruit pendant 10 secondes. Le voisin peut toujours te voir.
-En Facile, Normal, Difficile ou Surprises, la partie se termine à la capture, à la fin du temps ou à la dernière pièce. Tu gardes ton score dans les trois cas.
+En solo, en Facile, Normal, Difficile ou Surprises, la partie se termine à la capture, à la fin du temps ou à la dernière pièce. Tu gardes ton score dans les trois cas.
 En Défi, récupère toutes les pièces de chaque maison puis choisis Maison suivante. Par défaut, chaque nouvelle maison donne trois minutes. Le score s’additionne, le voisin devient plus attentif et plus rapide. La troisième maison a deux niveaux et la cinquième en a trois. Par défaut, un deuxième propriétaire arrive à la maison 11. Le tableau de bord permet de changer le nombre de propriétaires et le temps par palier. Évite les deux cônes de vision, jaune et violet. La série continue jusqu’à la capture ou la fin du temps.
 Les records sont propres à chaque difficulté et au navigateur utilisé. Ils ne se synchronisent pas entre appareils. Un changement d’adresse du Mac ou la navigation privée peuvent les rendre indisponibles.
 
@@ -43,7 +49,7 @@ Maisons en folie
 • Dans la villa, contourne l’aspirateur. Avance doucement pour éviter de faire grincer les lattes ou de réveiller le chien.
 • Chez les robots, suis les flèches du tapis, regarde les voyants des portes et cache-toi derrière un mur pour éviter le rayon.
 • Au château, cherche un indice dans le bois et utilise le bouton d’action. Attention aux armures ! Si le pont se lève, passe par un autre chemin.
-• À l’aquarium, ralentis avant les virages, attends la fin du jet et traverse le tunnel à l’abri des regards.
+• À l’aquarium, ralentis avant les virages. La goutte annonce un jet et la flèche montre où il te pousse. Attends la fin du jet et traverse le tunnel à l’abri des regards.
 • À la pâtisserie, le chocolat colle aux pattes et la farine laisse des traces. Gare au détective !
 • Au magasin de jouets, évite les petites voitures et attends le dernier wagon. Sur le trampoline, touche Sauter quand la réception est libre.
 

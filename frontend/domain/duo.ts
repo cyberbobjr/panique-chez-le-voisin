@@ -3,10 +3,13 @@ import { Game, distance, cell, paths } from './game.ts'
 import type { Rules } from './rules.ts'
 import { advanceEvents, endEvents } from './events.ts'
 import { advanceMechanisms, sheltered } from './mechanics.ts'
+import { Duel, duelLead } from './duel.ts'
 
+export type PlayStyle = 'coop' | 'duel'
 export type Input = { x: number; y: number; action: boolean }
 export const still = (): Input => ({ x: 0, y: 0, action: false })
 export type Partner = {
+  respawn?: number
   jump?: number
   sticky?: number
   sheltered?: boolean
@@ -20,6 +23,7 @@ export type Partner = {
 }
 export function canRescue(g: Game, other: Partner) {
   if (
+    other.respawn !== undefined ||
     !other.captured ||
     g.hidden ||
     g.z !== other.z ||
@@ -33,6 +37,8 @@ export function canRescue(g: Game, other: Partner) {
 }
 export class Duo {
   private sounds: string[][] = [[], []]
+  readonly style: PlayStyle
+  readonly duel?: Duel
   players: Game[]
   captured = [false, false]
   mode: number
@@ -40,9 +46,12 @@ export class Duo {
     mode: number,
     rules: Rules,
     lead = new Game(mode, undefined, 1, 0, rules),
+    style: PlayStyle = 'coop',
   ) {
     this.mode = mode
-    const guest = new Game(mode, lead.seed, lead.round, lead.bank, rules)
+    this.style = style
+    if (style === 'duel') lead = duelLead(mode, rules, lead)
+    const guest = new Game(mode, lead.seed, lead.round, lead.bank, lead.rules, [], lead.theme)
     guest.floors = lead.floors
     guest.feats = lead.feats
     guest.owners = lead.owners
@@ -57,10 +66,10 @@ export class Duo {
       for (const queue of this.sounds)
         if (queue.length < 6 && !queue.includes(name)) queue.push(name)
     }
-    guest.p.y -= 1
     guest.costume = 3
-    guest.theme = lead.theme
     this.players = [lead, guest]
+    if (style === 'duel') this.duel = new Duel(this.players, this.captured)
+    else guest.p.y -= 1
   }
   dress(i: number, animal: number, costume: number) {
     if (
@@ -83,6 +92,7 @@ export class Duo {
       hidden,
       boxed: this.players[i].kit.box,
       captured: this.captured[i],
+      respawn: this.duel?.respawn[i],
       jump: this.players[i].motion.jump,
       sticky: this.players[i].motion.sticky,
       sheltered: sheltered(this.players[i]),
@@ -93,7 +103,11 @@ export class Duo {
     next.dress(1, this.players[1].animal, this.players[1].costume)
     return next
   }
+  forfeit(loser: number) {
+    this.duel?.forfeit(loser)
+  }
   tick(dt: number, inputs: Input[]) {
+    if (this.duel) return this.duel.tick(dt, inputs)
     const [a, b] = this.players
     if (a.result) return
     a.time = Math.max(0, a.time - dt)
@@ -162,6 +176,7 @@ export class Duo {
     const f = g.floor
     return {
       seed: g.seed,
+      duel: this.duel?.frame(i),
       sounds: this.sounds[i].splice(0),
       mode: this.mode,
       round: g.round,

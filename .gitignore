@@ -4,6 +4,7 @@ dist/
 .dev.vars*
 .env*
 test-results*/
+/docs/recette-*/
 server/dashboard.generated.ts
 .playwright-mcp/
 .DS_Store

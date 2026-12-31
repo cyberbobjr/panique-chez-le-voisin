@@ -7,12 +7,16 @@ import { Game } from '../../domain/game'
 import { canRescue, type DuoFrame, type Partner } from '../../domain/duo'
 import type { Usage } from '../../application/ports.ts'
 import { hosted } from './online'
+import type { Rules } from '../../domain/rules'
+import type { PlayStyle } from '../../domain/duo'
+import { roomTicket } from '../storage/room'
+import { duelHud, objective, setDuel, showDuelResult } from './duel-view'
 import { t } from './i18n'
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.querySelector<T>('#' + id)!
 const modes = ['Facile', 'Normal', 'Difficile', 'Défi', 'Surprises']
-const usageMode = (mode: number) => mode === 4 ? 9 : mode + 4
+const usageMode = (mode: number) => (mode === 4 ? 9 : mode + 4)
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const valid = (s: string) => /^[A-Z2-9]{6}$/.test(s)
 export function lobby(
@@ -24,11 +28,16 @@ export function lobby(
   sound: (name: string) => void,
   records: (night: boolean) => number[],
   lastTheme: () => number,
+  settings: () => Rules,
+  pay: (match: string, seat: number, earned: number) => void,
 ) {
   const panel = get<HTMLDialogElement>('lobby'),
     code = get<HTMLInputElement>('roomCode')
   const status = get('duoStatus'),
-    ready = get('ready'),
+    ready = get<HTMLButtonElement>('ready'),
+    back = get('returnRoom'),
+    rescue = panel.querySelector<HTMLElement>('.rescue')!,
+    quitButton = get('quitDuo'),
     video = get<HTMLVideoElement>('camera')
   const buttons = [
     ...panel.querySelectorAll<HTMLButtonElement>('#duoModes button'),
@@ -36,11 +45,19 @@ export function lobby(
   const labels = [...panel.querySelectorAll<HTMLElement>('[data-duo]')].map(
     (e) => [e, e.textContent!.trim().replace(/\s+/g, ' ')] as const,
   )
+  const sharedRules = rescue.textContent!.trim().replace(/\s+/g, ' ')
+  let style: PlayStyle = 'coop'
+  let match = '',
+    playing = '',
+    seq = 0
+  let settled = false,
+    confirming = false
   let mode = 0,
     room = '',
     token = '',
     seat = 0
-  const usage = (data: Usage) => report(seat ? { ...data, guest: true } : data)
+  const usage = (data: Usage) =>
+    style === 'coop' && report(seat ? { ...data, guest: true } : data)
   let socket: WebSocket | undefined, scanner: QrScanner | undefined
   let game: Game | undefined,
     other: Partner | undefined,
@@ -54,6 +71,13 @@ export function lobby(
     deadline = 0,
     admitted = false,
     introducing = false
+  function send(
+    type: 'begin' | 'input' | 'pause' | 'resume' | 'leave' | 'rematch',
+    fields = {},
+  ) {
+    if (!match || socket?.readyState !== 1) return
+    socket.send(JSON.stringify({ type, match, seq: ++seq, ...fields }))
+  }
   const stopCamera = () => {
     scanner?.destroy()
     scanner = undefined
@@ -62,6 +86,13 @@ export function lobby(
   function display(message: string, waiting = false, resume = false) {
     closeBriefing()
     stopCamera()
+    confirming = false
+    quitButton.textContent = '✕'
+    quitButton.ariaLabel = t('Fermer')
+    ready.disabled = false
+    back.hidden = true
+    rescue.hidden = style === 'duel'
+    get('duoTitle').textContent = t('Jouer à deux')
     get('duoReport').hidden = true
     get('invite').hidden = waiting
     get('waiting').hidden = !waiting || !!game
@@ -82,9 +113,15 @@ export function lobby(
     closeBriefing()
     admitted = false
     lastInput = ''
+    send('leave')
+    roomTicket.clear()
+    match = playing = ''
+    settled = false
+    setDuel(false)
+    style = 'coop'
+    choose(mode)
     const old = socket
     socket = undefined
-    if (old?.readyState === WebSocket.OPEN) old.send('leave')
     old?.close()
     stopCamera()
     get('partner').hidden = true
@@ -95,30 +132,81 @@ export function lobby(
     }
   }
   function quit() {
+    if (
+      style === 'duel' &&
+      game &&
+      !settled &&
+      !introducing &&
+      socket?.readyState === 1
+    ) {
+      if (confirming) {
+        send('leave')
+        return
+      }
+      confirming = true
+      status.textContent = t('duel.confirm')
+      quitButton.textContent = t('duel.quit')
+      quitButton.ariaLabel = t('duel.quit')
+      return
+    }
     disconnect()
     panel.close()
   }
   function choose(n: number) {
-    mode = n
-    const details = [t(themeChoices[profile.theme]), t(profile.night ? '🌙 Nuit' : '☀️ Jour')]
-    if (mode === 4) {
-      const [previous, best] = records(profile.night)
-      details.push(t('Normal avec des événements'), t('Dernier score') + ' ' + previous, t('Record') + ' ' + best)
+    const duel = style === 'duel'
+    mode = duel && n === 3 ? 0 : n
+    rescue.hidden = duel
+    buttons[3].hidden = duel
+    for (const [id, key, selected] of [
+      ['cooperate', 'duel.coop', !duel],
+      ['duel', 'duel.title', duel],
+    ] as const) {
+      get(id).textContent = t(key)
+      get(id).setAttribute('aria-pressed', String(selected))
     }
-    get('duoDetails').textContent = details.join(' · ')
+    const details = [
+      t(themeChoices[profile.theme]),
+      t(profile.night ? '🌙 Nuit' : '☀️ Jour'),
+    ]
+    if (duel) {
+      details.push([20, 40, 60, 0, 40][mode] + ' ' + t('pièces'))
+    } else if (mode === 4) {
+      const [previous, best] = records(profile.night)
+      details.push(
+        t('Normal avec des événements'),
+        t('Dernier score') + ' ' + previous,
+        t('Record') + ' ' + best,
+      )
+    }
+    get('duoDetails').textContent =
+      details.join(' · ') + (duel ? '\n' + objective(settings()) : '')
     buttons.forEach((b, i) => {
       b.textContent = t(modes[i])
       b.setAttribute('aria-pressed', String(i === mode))
     })
   }
   buttons.forEach((b, i) => (b.onclick = () => choose(i)))
+  get('cooperate').onclick = () => {
+    style = 'coop'
+    choose(mode)
+  }
+  get('duel').onclick = () => {
+    style = 'duel'
+    choose(mode)
+  }
+  back.onclick = () => {
+    disconnect()
+    open()
+  }
   function open() {
+    style = 'coop'
     choose(mode)
     get('duoTitle').textContent = t('Jouer à deux')
     labels.forEach(([e, key]) => (e.textContent = t(key)))
     display('')
   }
   function present(frame: DuoFrame, ready: boolean) {
+    settled = false
     introducing = true
     if (panel.open) panel.close()
     closeBriefing()
@@ -137,19 +225,34 @@ export function lobby(
       preview,
       () => {
         if (socket?.readyState !== 1) return
-        socket.send('begin')
+        send('begin')
         waitingBriefing()
       },
       true,
       quit,
+      [
+        t(frame.duel ? 'duel.title' : 'duel.coop') +
+          ' · ' +
+          t(modes[frame.mode]) +
+          ' · ' +
+          preview.total +
+          ' ' +
+          t('pièces'),
+        frame.duel
+          ? objective(frame.rules)
+          : t('duel.common', preview.total) + ' ' + t(sharedRules),
+      ].join('\n'),
     )
     if (ready) waitingBriefing()
   }
-  function receive(frame: DuoFrame) {
+  function receive(frame: DuoFrame, rematch: boolean, closed: boolean) {
     if (introducing) closeBriefing()
     introducing = false
     const changed =
-      !game || game.seed !== frame.seed || game.round !== frame.round
+      !game ||
+      playing !== match ||
+      game.seed !== frame.seed ||
+      game.round !== frame.round
     if (changed)
       game = new Game(
         frame.mode,
@@ -161,7 +264,24 @@ export function lobby(
         frame.self.theme,
       )
     const g = game!
+    const previous = g.p
+    const moving = g.moving
+    const smooth =
+      !changed &&
+      !panel.open &&
+      !captured &&
+      !frame.captured &&
+      !frame.self.hidden &&
+      g.z === frame.self.z &&
+      moving &&
+      frame.self.moving &&
+      Math.hypot(previous.x - frame.self.p.x, previous.y - frame.self.p.y) <
+        0.45
     Object.assign(g, frame.self)
+    if (smooth) {
+      g.p.x += (previous.x - g.p.x) * 0.55
+      g.p.y += (previous.y - g.p.y) * 0.55
+    }
     const { items, peels, webs, ...floor } = frame.floor
     Object.assign(g.floor, floor, {
       items: new Map(items),
@@ -171,25 +291,48 @@ export function lobby(
     frame.owners.forEach((o, i) => Object.assign(g.owners[i], o))
     other = frame.partner
     captured = frame.captured
+    if (changed) setDuel(!!frame.duel)
     const indicator = get('partner')
     indicator.hidden = false
-    indicator.textContent =
-      (seat ? '①' : '②') +
-      ' · ' +
-      (captured
-        ? t('Tu es capturé !')
-        : other.captured
-          ? t('À libérer') + ' · '
-          : '') +
-      (captured ? '' : other.z ? t('Étage') + ' ' + other.z : t('RDC'))
-    if (panel.open) panel.close()
+    if (frame.duel) {
+      duelHud(
+        frame.duel,
+        seat,
+        g.total,
+        other.z ? t('Étage') + ' ' + other.z : t('RDC'),
+      )
+      pay(match, seat, frame.duel.earned)
+    } else
+      indicator.textContent =
+        (seat ? '①' : '②') +
+        ' · ' +
+        (captured
+          ? t('Tu es capturé !')
+          : other.captured
+            ? t('À libérer') + ' · '
+            : '') +
+        (captured ? '' : other.z ? t('Étage') + ' ' + other.z : t('RDC'))
+    if (panel.open && !frame.duel?.result) panel.close()
     if (changed) {
+      playing = match
       play(g)
       // The first player can have put the tablet to sleep while waiting.
-      if (document.hidden && socket?.readyState === 1) socket.send('pause')
+      if (document.hidden && !frame.duel?.result) send('pause')
       usage({ mode: usageMode(frame.mode), event: 'start' })
     }
     frame.sounds.forEach(sound)
+    if (frame.duel) {
+      if (frame.duel.result) {
+        settled = true
+        display('', true, !closed)
+        showDuelResult(frame, seat)
+        back.hidden = false
+        back.textContent = t('duel.room')
+        ready.disabled = !!rematch
+        ready.textContent = t(rematch ? 'En attente de ton ami…' : 'duel.again')
+      }
+      return
+    }
     progress(g)
     if (g.result) {
       usage({
@@ -216,11 +359,13 @@ export function lobby(
   }
   function reconnect() {
     if (!retryUntil) {
-      retryUntil = Date.now() + 60000
+      // After a Duel expires the room still holds the authoritative settlement.
+      const windowMs = style === 'duel' ? 300000 : 60000
+      retryUntil = Date.now() + windowMs
       deadline = window.setTimeout(() => {
         disconnect()
         display('Salon fermé.')
-      }, 60000)
+      }, windowMs)
     }
     display('Reconnexion…', true)
     clearTimeout(retry)
@@ -255,6 +400,7 @@ export function lobby(
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
     url.searchParams.set('room', room)
     url.searchParams.set('live', '1')
+    url.searchParams.set('v', '2')
     url.searchParams.set('intro', '1')
     url.searchParams.set('houses', '1')
     if (rejoining) url.searchParams.set('resume', '1')
@@ -263,6 +409,7 @@ export function lobby(
       url.searchParams.set('costume', String(profile.equipped))
     }
     if (create) {
+      url.searchParams.set('style', style)
       url.searchParams.set('create', String(mode))
       url.searchParams.set('theme', String(profile.theme))
       if (profile.theme === 6 && lastTheme() >= 0)
@@ -271,6 +418,7 @@ export function lobby(
     }
     const ws = new WebSocket(url, ['raton', token])
     socket = ws
+    let renewAt = 0
     let live = false,
       lastReply = Date.now()
     monitor = window.setInterval(() => {
@@ -281,13 +429,23 @@ export function lobby(
     ws.onmessage = (e) => {
       if (ws !== socket) return
       const msg = JSON.parse(e.data)
-      if (msg.event === 'pong') lastReply = Date.now()
+      if (msg.event === 'pong') {
+        lastReply = Date.now()
+        if (style === 'duel' && admitted && lastReply >= renewAt) {
+          roomTicket.keep(room, token)
+          renewAt = lastReply + 30000
+        }
+      }
+      if (typeof msg.seat === 'number' || msg.preview) {
+        match = msg.match
+        style = msg.style
+      }
       if (msg.preview) {
         present(msg.preview, msg.ready)
         return
       }
       if (msg.frame) {
-        receive(msg.frame)
+        if (match === msg.match) receive(msg.frame, msg.rematch, msg.closed)
         return
       }
       if (msg.event === 'pause') {
@@ -298,14 +456,22 @@ export function lobby(
         if (retryUntil && game && !introducing)
           usage({ mode: usageMode(msg.mode), event: 'resume' })
         clearRetry()
+        seq = 0
         admitted = true
+        if (style === 'duel') {
+          roomTicket.keep(room, token)
+          renewAt = Date.now() + 30000
+        }
         live = !!msg.live
         lastReply = Date.now()
         lastInput = ''
         if (!live) clearInterval(monitor)
         seat = msg.seat
         get('shareCode').textContent = room
-        get('duoMode').textContent = t(modes[msg.mode])
+        get('duoMode').textContent =
+          t(style === 'duel' ? 'duel.title' : 'duel.coop') +
+          ' · ' +
+          t(modes[msg.mode])
         void QRCode.toCanvas(
           get<HTMLCanvasElement>('qr'),
           location.origin + '/#duo=' + room,
@@ -369,7 +535,7 @@ export function lobby(
     quit()
   }
   ready.onclick = () => {
-    if (socket?.readyState === 1) socket.send('resume')
+    send(settled ? 'rematch' : 'resume')
   }
   get('scanRoom').onclick = async () => {
     if (scanner) {
@@ -402,10 +568,25 @@ export function lobby(
   const invite = location.hash.match(/^#duo=([A-Z2-9]{6})$/)
   return {
     openInvitation() {
-      if (!hosted || !invite) return
+      if (!hosted) return
+      if (!invite) {
+        const saved = roomTicket.read()
+        if (saved) {
+          open()
+          room = saved.room
+          token = saved.token
+          style = 'duel'
+          admitted = true
+          reconnect()
+        }
+        return
+      }
       history.replaceState(null, '', '/')
       code.value = invite[1]
       open()
+    },
+    get duel() {
+      return !!game && style === 'duel'
     },
     get active() {
       return !!game
@@ -427,19 +608,21 @@ export function lobby(
     },
     pause() {
       if (game && !introducing && !panel.open && socket?.readyState === 1)
-        socket.send('pause')
+        send('pause')
     },
     input(x: number, y: number, action = false) {
       if (introducing || panel.open || socket?.readyState !== 1 || captured)
         return
       const now = performance.now()
       const data = JSON.stringify({ x, y, action })
+      const stop = !x && !y && data !== lastInput
       if (
         !action &&
+        !stop &&
         (now - sent < 45 || (lastInput === data && now - sent < 500))
       )
         return
-      socket.send(data)
+      send('input', { x, y, action })
       sent = now
       lastInput = data
     },

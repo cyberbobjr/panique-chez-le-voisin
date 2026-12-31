@@ -122,7 +122,7 @@ Complète les tests du domaine, de l’application, du stockage, des adaptateurs
 
 Joue réellement avec Playwright. Si Chrome est bloqué dans le terminal, utilise le MCP Playwright. Vérifie au clavier et au tactile les téléphones étroits, tablettes et ordinateurs, en portrait et paysage. Teste les six langues dont l’allemand sur petit écran, la pause, le rechargement, la fermeture, les changements d’étage, la perte du réseau, le démarrage hors ligne, la mise à jour depuis la version précédente et deux clients duo distincts. Vérifie les erreurs de console, le rendu WebGL et Canvas, les performances et les ressources audio. Compare les mesures à la version de départ avec le même scénario.
 
-Place les captures réelles demandées et un `README.md` dans `docs/recette-1.8.0/`. Indique dimensions, langue, scénario, résultat attendu et observé. Distingue clairement émulation et matériel physique. Fais relire les changements par des spécialistes indépendants du code, de TypeScript, de la sécurité et des performances selon les modules touchés. Corrige les défauts confirmés et rejoue les scénarios concernés.
+Place les captures réelles demandées et un `README.md` dans `../jeu_rafgab-recettes/recette-1.8.0/`. Indique dimensions, langue, scénario, résultat attendu et observé. Distingue clairement émulation et matériel physique. Fais relire les changements par des spécialistes indépendants du code, de TypeScript, de la sécurité et des performances selon les modules touchés. Corrige les défauts confirmés et rejoue les scénarios concernés.
 
 ## Documentation et livraison locale
 

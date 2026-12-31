@@ -89,8 +89,10 @@ visuelle, présenter une maquette avant la question.
   une nouvelle.
 - `docs/captures/` contient les images de `README_FR.md` et `docs/captures/en/`
   celles de `README.md`. Les refaire quand l’écran
-  concerné change, avec un profil fictif. Les dossiers `docs/recette-*` et
-  `docs/production-*` sont des archives à conserver telles quelles.
+  concerné change, avec un profil fictif.
+- Keep acceptance reports and screenshots outside the repository in
+  `../jeu_rafgab-recettes/recette-<version>/`. Never commit `docs/recette-*/`.
+  Preserve existing local archives and `docs/production-*` unchanged.
 - `LISEZ-MOI.txt` est le guide du joueur, livré avec le jeu autonome.
 - `docs/EN-LIGNE.md` est le guide d’exploitation et `docs/adr/` le registre des
   décisions.

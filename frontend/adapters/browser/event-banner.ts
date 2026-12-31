@@ -21,6 +21,7 @@ export function eventBanner() {
   banner.replaceChildren(icon, words, counter)
   let last = '', seconds = 0
   return ({ kind, phase, left }: Calendar) => {
+    banner.classList.toggle('scheduled', phase !== 'off')
     if (phase === 'off' || phase === 'calm') {
       if (!banner.hidden) banner.hidden = true
       return

@@ -1,0 +1,185 @@
+#lobby #playStyle button[aria-pressed='true'] {
+  background: #ffce42;
+  color: #281c45;
+  border-color: #fff4ab;
+  box-shadow:
+    0 3px 0 2px var(--ink),
+    inset 0 -5px #ed8b2f;
+}
+#playStyle button,
+#duoModes button,
+#roomJoin button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#roomJoin {
+  margin-top: 1em;
+  border-top: 2px solid #385795;
+}
+#lobby #duoDetails,
+#teamRules {
+  line-height: 1.35;
+  white-space: pre-line;
+}
+#teamRules {
+  margin-bottom: 0.65em;
+  text-align: left;
+  border: 2px solid #6fffe0;
+  background: #102455;
+  border-radius: 12px;
+  padding: 0.6em 0.8em;
+}
+#teamRules::first-line {
+  color: #ffdf69;
+  font-weight: 900;
+}
+#lobby #returnRoom {
+  margin: 0.6em;
+}
+#duoReport.duelResult {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8em;
+}
+.duelResult div {
+  padding: 0.6em;
+  border: 2px solid #99baff;
+  border-radius: 14px;
+  flex: 1;
+  background: #0c1b42;
+  overflow-wrap: anywhere;
+}
+.duelResult strong,
+.duelResult canvas {
+  display: block;
+  margin: 0 auto;
+  font-size: 1.5em;
+  color: var(--gold);
+  image-rendering: pixelated;
+}
+.duelResult div.winner {
+  border-color: #ffe66c;
+}
+.duelResult small {
+  width: 100%;
+}
+#play.dueling header {
+  gap: clamp(6px, 1.3vw, 16px);
+}
+#play.dueling .badge {
+  min-width: 0;
+  padding: 0.2em 0.5em;
+  font-size: clamp(14px, 2.4vmin, 26px);
+}
+#play #duelScore {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 0.65em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+#duelLeft {
+  grid-column: 1 / -1;
+}
+#myScore {
+  color: #ffe66c;
+}
+#theirScore {
+  color: #7bffe0;
+}
+#duelState {
+  position: absolute;
+  justify-self: center;
+  z-index: 3;
+  color: #1d234a;
+  background: #ffdf6e;
+  border: 3px solid #172035;
+  box-shadow: 0 3px #08193299;
+  font-size: clamp(14px, 2.5vmin, 28px);
+  border-radius: 12px;
+  padding: 0.4em 0.8em;
+  pointer-events: none;
+}
+#duelState.safe {
+  bottom: 4px;
+  background: #7bffe0;
+}
+#play.dueling #partner {
+  font-size: clamp(12px, 1.8vmin, 19px);
+  top: 3px;
+  right: 3px;
+}
+@media (max-width: 440px) {
+  #play.dueling header {
+    padding-inline: 0;
+    gap: 7px;
+  }
+  #play.dueling .badge {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  #play.dueling #pause {
+    min-width: 44px;
+    padding: 4px;
+  }
+  #play.dueling #floor {
+    max-width: 22vw;
+    white-space: normal;
+  }
+  #lobby #duoModes button {
+    min-width: 39%;
+  }
+  #lobby #roomCode {
+    font-size: 1.05em;
+  }
+}
+@media (min-width: 640px) and (orientation: landscape) {
+  #lobby:has(#invite:not([hidden])) {
+    width: min(94vw, 850px);
+  }
+  #invite {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: 1.5em;
+  }
+  #playStyle {
+    grid-column: 1/-1;
+    margin: 0.6em 0 0;
+  }
+  #roomJoin {
+    margin: 0;
+    border-top: none;
+    align-self: center;
+  }
+}
+@media (max-height: 480px) and (min-width: 500px) {
+  #briefBody:has(#teamRules:not([hidden])) #houseGuide {
+    grid-row: 2 / 4;
+  }
+  #teamRules {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  #lobby .duelResult canvas {
+    width: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #play.dueling #time,
+  #play.dueling #coins {
+    animation: none;
+  }
+}
+
+#lobby #quitDuo {
+  width: auto;
+  min-width: 46px;
+}
+@media (max-width: 360px) {
+  #lobby #duoModes button,
+  #lobby #playStyle button {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+}

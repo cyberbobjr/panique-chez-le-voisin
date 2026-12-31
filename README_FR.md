@@ -67,7 +67,13 @@ Les pièces ramassées servent à débloquer 6 animaux et 11 costumes, tous comb
 
 ### Jouer à deux
 
-Un joueur crée un salon privé, l’autre le rejoint avec un code ou un QR code. Le butin est commun et un joueur libre peut délivrer son partenaire. Si la connexion se coupe, la partie se fige et la place reste réservée jusqu’à une minute. Les deux joueurs doivent utiliser la même version.
+Crée un salon privé et invite un ami avec le code ou le QR code. Utilisez la même version et confirmez chacun les règles avant le départ.
+
+- **Coopération** · Vous partagez le butin. Pour libérer ton ami, approche-toi et appuie sur le bouton d’action. Les cinq modes sont disponibles.
+- **Duel de ratons** · En Facile, Normal, Difficile ou Surprises, chacun ramasse ses pièces. Le plus grand score gagne après trois minutes ou à la dernière pièce. Une égalité reste une égalité. Si le voisin t’attrape, tu gardes tes pièces et tu reviens au départ après cinq secondes avec trois secondes de protection. Le premier à toucher un bonus le garde. Il n’y a pas de bonus de temps.
+- Une coupure fige le jeu pendant une minute au maximum. En Duel, si tu abandonnes ou si tu ne reviens pas à temps, ton ami gagne. Chacun garde ses pièces. Pour une revanche, vous devez être d’accord tous les deux.
+
+![Salon privé avec choix du style de jeu et de la difficulté](docs/captures/duel.png)
 
 ### Commandes
 

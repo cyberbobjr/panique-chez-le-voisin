@@ -127,8 +127,12 @@ export function showBriefing(
   start: () => void,
   duo: boolean,
   cancel: () => void,
+  objective = '',
 ) {
   stop?.()
+  const rules = panel.querySelector<HTMLElement>('#teamRules')!
+  rules.hidden = !objective
+  rules.textContent = objective
   const cast: Kind[] = g.owners.map((owner) => owner.kind)
   if (g.neighborhood.dog) cast.push('dog')
   const heading = [t(g.secret ? 'Maison secrète' : 'Maison') + ' ' + (g.round || 1)]

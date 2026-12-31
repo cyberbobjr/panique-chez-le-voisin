@@ -1,17 +1,19 @@
 # Prompts de Panique chez le voisin !
 
-Ouvre le dépôt `jeu_rafgab` dans une nouvelle conversation Codex et donne cette consigne pour la prochaine version.
+Example for a local acceptance run in the `jeu_rafgab` repository.
 
-> Lis et exécute intégralement le fichier `prompts/PROMPT-1.8.0.md`. Travaille jusqu’à la livraison locale et à la recette. Ne publie rien.
+> Read and follow `prompts/PROMPT-1.9.0.md` through local delivery and acceptance testing. Do not publish.
 
 Pour la suite, remplace le numéro par celui de la cible. Chaque fichier contient le prompt entier. Exécute une seule version à la fois, dans l’ordre du [plan](../PLAN.md). Vérifie le numéro de départ dans `package.json`. La préparation locale et la publication font l’objet de demandes séparées.
 
-## Implémentations à venir
+Keep acceptance reports and screenshots locally in `../jeu_rafgab-recettes/recette-<version>/`.
+
+## Release prompts
 
 | Prompt autonome | Point de départ | Périmètre du [registre des ADR](../docs/adr/README.md) |
 | --- | --- | --- |
 | [1.8.0 · Maisons en folie](PROMPT-1.8.0.md) | 1.7.x · mineure | 0021 à 0044 · Six thèmes, 17 mécaniques, Surprises et cinq événements. Le prompt ajoute quinze succès complémentaires. |
-| [1.9.0 · Les inséparables](PROMPT-1.9.0.md) | 1.8.x · mineure | 0045 à 0050 · Entraide, actions synchronisées, signaux et duel privé. |
+| [1.9.0 · Les inséparables](PROMPT-1.9.0.md) | 1.8.x · minor | ADR 0050 · Private Duel, two-player interface and technical improvements. |
 | [2.0.0 · La cabane des ratons](PROMPT-2.0.0.md) | 1.9.x · majeure | 0051 à 0057 · Refuge local, mobilier, revêtements, trophées, souvenirs, agrandissements et compagnons. |
 
 ## Versions antérieures

@@ -24,6 +24,11 @@
           <canvas id="face" width="58" height="54" aria-hidden="true"></canvas
           ><span class="coin">★</span><strong id="score"></strong>
         </div>
+        <div id="duelScore" class="badge" hidden>
+          <strong id="myScore"></strong>
+          <span id="theirScore"></span>
+          <small id="duelLeft"></small>
+        </div>
         <strong id="time" class="badge"></strong>
         <span id="floor" class="badge"></span>
         <button id="pause" aria-label="Pause">Ⅱ</button>
@@ -32,6 +37,7 @@
       <main>
         <div id="view"></div>
         <div id="partner" hidden></div>
+        <div id="duelState" role="status" hidden></div>
         <div id="toast" role="status" hidden></div>
       </main>
       <footer>
@@ -244,6 +250,7 @@
         </div>
       </div>
       <div id="briefBody" tabindex="0">
+        <div id="teamRules" hidden></div>
         <ul id="houseGuide"></ul>
         <h3 id="castTitle"></h3>
         <div id="houseCast"></div>
@@ -259,6 +266,10 @@
         <button id="quitDuo" aria-label="Fermer">✕</button>
       </div>
       <div id="invite">
+        <div id="playStyle" class="pair">
+          <button id="cooperate"></button><button id="duel"></button>
+        </div>
+        <div id="roomSetup">
         <p data-duo>Choisis un mode pour vous deux</p>
         <div class="pair" id="duoModes">
           <button>Facile</button><button>Normal</button
@@ -266,7 +277,8 @@
         </div>
         <p id="duoDetails" aria-live="polite"></p>
         <button id="createRoom" data-duo>Créer un salon</button>
-        <hr />
+        </div>
+        <div id="roomJoin">
         <p data-duo>Rejoindre un ami</p>
         <div class="pair">
           <input
@@ -280,6 +292,7 @@
         </div>
         <button id="scanRoom" data-duo>Scanner un QR code</button>
         <video playsinline muted id="camera" hidden></video>
+        </div>
       </div>
       <div id="waiting" hidden>
         <strong id="duoMode"></strong>
@@ -291,6 +304,7 @@
       <div id="duoReport" hidden></div>
       <p id="duoStatus" role="status"></p>
       <button id="ready" hidden data-duo>Reprendre à deux</button>
+      <button id="returnRoom" hidden></button>
       <p class="rescue" data-duo>
         Pièces en commun. Approche-toi de ton ami pour le libérer. Si vous êtes
         pris tous les deux, c’est fini !

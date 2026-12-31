@@ -1,8 +1,20 @@
-#play:has(#event:not([hidden])) {
-  grid-template-rows: var(--hud) auto minmax(0, 1fr) var(--controls);
+#play:has(#event.scheduled) {
+  --event-size: clamp(13px, 2.2vmin, 20px);
+  grid-template-rows: var(--hud) calc(2.35 * var(--event-size) + 14px) minmax(
+      0,
+      1fr
+    ) var(--controls);
+}
+#play:has(#event.scheduled) main {
+  grid-row: 3;
+}
+#play:has(#event.scheduled) footer {
+  grid-row: 4;
 }
 #event {
   grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
   justify-self: center;
   display: flex;
   align-items: center;
@@ -15,14 +27,14 @@
   border-radius: 0.7em;
   color: #fff9e6;
   background: #182743;
-  font-size: clamp(13px, 2.2vmin, 20px);
+  font-size: var(--event-size);
   line-height: 1.15;
   pointer-events: none;
 }
-#event[data-state="soon"] {
+#event[data-state='soon'] {
   border-color: #ffe365;
 }
-#event[data-state="end"] {
+#event[data-state='end'] {
   border-color: #ff8475;
 }
 #event canvas {

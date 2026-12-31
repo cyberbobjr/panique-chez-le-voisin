@@ -1,5 +1,36 @@
 # Panique · Operations
 
+## 1.9.0 · Local candidate
+
+[Decision](adr/archives/ADR-0050-v1.9.0-duel-de-ratons.md) · [Room tests](../tests/room-duel.mjs) · [House settings](HOUSES.md)
+
+### Private room lifecycle
+
+A creator fixes the play style, difficulty, theme policy, lighting and validated rule snapshot. To change them, leave and create a room with a new code. This also invalidates both confirmations. The second player gets the same rules in their language. A third seat is refused. Two confirmations start the shared simulation. Cooperation retains rescue, shared loot and Challenge. Duel rejects Challenge and uses a single owner even if the corresponding solo mode uses more.
+
+Duel resolves movement before contact. A contested pickup goes to the closer eligible player. Equal distances alternate priority within each pickup category, initialized from the house seed. The two reserved start cells are assigned from that seed too. The first regular coin and first power draws are independent. Clocks are filtered after generation. Chests and temporary event rewards increase only the collector's shop balance. Only regular coins decide the result. The authenticated server frame provides each seat's cumulative earnings. A local receipt keyed by match ID and seat is written in the same profile as the balance. A failed write is retried on subsequent frames. Recent receipts are retained for at least 24 hours and the latest 32 are kept. No Duel result is submitted to the cooperative records or usage modes.
+
+The round ends on the last regular coin, when the shared clock expires or on a forfeit. Leaving during play or pause forfeits immediately. After a lost connection each seat has its own wall-clock deadline. At the deadline the missing player forfeits. If both go missing the first loss expires first. A returning player can read the settled result for five minutes. Two rematch votes prepare another seed, then the new briefing needs two confirmations. Returning to the room selection closes that seat.
+
+### Protocol v2
+
+The existing same-origin WebSocket route requires `v=2&live=1&intro=1&houses=1`. Creation also requires `style=coop` or `style=duel`. The invitation contains only the room code. Keep the private seat proof out of URLs and logs. A Duel tab caches its seat in session storage to reconnect after reload. The ticket is renewed during heartbeats, and expires after six minutes without renewal. The server independently checks the shorter reconnect deadline. Storage restrictions may prevent reload recovery. If the service restarts the in-memory room is lost.
+
+Welcome, preview and board messages identify the round with `match` and the play style with `style`. Each command carries the match ID and an increasing connection-local `seq`. Commands are `begin`, `input`, `pause`, `resume`, `leave` and `rematch`. Only input carries movement and a context action. A plain ping and pong exchange detects silent connections. The server derives the actual action, positions, collision outcomes, scores and shop credits. The preview includes mechanisms on all floors. Board frames send the current floor and both players' state, including Duel countdowns, remaining time and any result. When a seat returns, a frame precedes the pause notice. Capture, immunity, effects, events and the timer freeze during a pause or connection loss.
+
+### Settings and rollback
+
+The optional `duel` object accepts all four fields together as whole seconds. Settings changes use the existing administrator role, revision check and audit log. Defaults apply to older configurations.
+
+| Field | Default | Range |
+| --- | ---: | ---: |
+| seconds | 180 | 15–1800 |
+| respawn | 5 | 1–30 |
+| immunity | 3 | 1–30 |
+| reconnect | 60 | 1–60 |
+
+Respawn plus immunity must be shorter than the match. The local demo uses ports 8791 and 8792. No D1 migration or new binding is needed. A future release must pair the Worker and site. To roll back, drain rooms first, remove the optional `duel` field using the current settings revision and restore matching 1.8 Worker and Pages builds. Preserve player data and the audit log. Solo checkpoints still use schema 5 without Duel settings. Older clients ignore the new profile receipts and may drop them on write, so finish live rounds before rollback. Keep the 1.9 standalone file available.
+
 ## 1.8.0 · Published on 2026-12-31
 
 [Production](https://raton.promptima.app/) serves 1.8.0. Five modes are available in solo and duo. The [house guide](HOUSES.md) describes the eight settings rows, event flags, defaults and compatibility. Missing `houses` and `surprises` fields are supported. No D1 schema migration is required. Existing usage modes 0–7 keep their meaning. Surprises uses 8 for solo and 9 for duo. Only the host contributes to aggregate duo totals. A guest needs a valid proof for personal statistics.
@@ -70,7 +101,7 @@ Le pseudo est composé de deux mots prédéfinis et de deux chiffres, avec sept 
 
 « Supprimer le profil » efface la réservation et le profil local après confirmation sans toucher aux achats, parties et records. Pour une réservation distante, la suppression exige une connexion. Après expiration le nom redevient disponible. La purge physique intervient au prochain enregistrement de profil ou événement d’usage. Les compteurs généraux sont agrégés par jour, mode et événement, sans identifiant de joueur. Depuis la version 1.3, une réservation en ligne permet en plus de compter les événements par identifiant de profil après vérification de son secret. Les anciens totaux demeurent anonymes. Le comptage individuel attend la synchronisation du profil. Les lignes de plus de 30 jours sont purgées au prochain événement. Les révisions administratives contiennent les règles, l’heure et le sujet opaque Access. Définir la rétention du journal, des sauvegardes et des traces d’infrastructure avant ouverture. Aucun flux caméra n’est envoyé au service du jeu.
 
-## Duo
+## Cooperation through 1.8.0
 
 Open two windows and select a mode. Have the host create a room. Join with the six-character code or scan the same-origin QR invitation. Share the invitation only with the other player.
 

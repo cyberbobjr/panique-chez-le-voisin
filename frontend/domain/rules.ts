@@ -6,6 +6,21 @@ export type ModeRules = {
   seconds: number
   chasePercent: number
 }
+export const duelLimits = {
+  seconds: [15, 1800],
+  respawn: [1, 30],
+  immunity: [1, 30],
+  reconnect: [1, 60],
+} as const
+export type DuelSettings = Record<keyof typeof duelLimits, number>
+export const duelFields = Object.keys(duelLimits) as (keyof DuelSettings)[]
+const defaultDuel: DuelSettings = Object.freeze({
+  seconds: 180,
+  respawn: 5,
+  immunity: 3,
+  reconnect: 60,
+})
+
 export type Rules = {
   chasePercent: number
   stages: Stage[]
@@ -13,6 +28,27 @@ export type Rules = {
   neighbors?: Balance
   houses?: HouseSettings[]
   surprises?: ModeRules
+  duel?: DuelSettings
+}
+
+// Keep older rules readable without adding fields to an existing save.
+export function duelSettings(rules: Rules): DuelSettings {
+  return rules.duel ?? defaultDuel
+}
+
+export function validDuelSettings(value: unknown): value is DuelSettings {
+  const d = value as DuelSettings
+  return (
+    !!d &&
+    typeof d === 'object' &&
+    !Array.isArray(d) &&
+    Object.keys(d).length === duelFields.length &&
+    duelFields.every((key) => {
+      const [min, max] = duelLimits[key]
+      return Object.hasOwn(d, key) && between(d[key], min, max)
+    }) &&
+    d.respawn + d.immunity < d.seconds
+  )
 }
 
 // Saves and cached settings from 1.4 and earlier only have the shared chase speed.
@@ -45,7 +81,9 @@ export function validRules(value: unknown): value is Rules {
     !!r &&
     Object.keys(r).length ===
       2 + Number(r.modes !== undefined) + Number(r.neighbors !== undefined) +
-        Number(r.houses !== undefined) + Number(r.surprises !== undefined) &&
+        Number(r.houses !== undefined) + Number(r.surprises !== undefined) +
+        Number(r.duel !== undefined) &&
+    (r.duel === undefined || validDuelSettings(r.duel)) &&
     (r.houses === undefined || validSettings(r.houses)) &&
     (r.surprises === undefined || (
       !!r.surprises && Object.keys(r.surprises).length === 3 &&

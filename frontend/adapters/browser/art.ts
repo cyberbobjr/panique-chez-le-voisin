@@ -1577,7 +1577,7 @@ export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
   if (g.motion.sticky && !g.hidden) stickyPaws(px, py, t)
   if (partner) {
     const marker = (n: number, x: number, y: number, held: boolean) => {
-      const label = held ? 'SOS' : n === 0 ? '①' : '②'
+      const label = held ? (partner.respawn === undefined ? 'SOS' : '⏳') : n === 0 ? '①' : '②'
       bake(label, 78, 34, () => text(label, 0, 0, 24))
       stamp(label, x, y < 40 ? y + 32 : y - 30)
     }

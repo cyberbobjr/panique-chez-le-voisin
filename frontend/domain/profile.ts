@@ -34,11 +34,41 @@ export const themes = [
 export const themeChoices = [...themes, 'theme.auto'] as const
 
 const awardIds = [
-  'coin', 'hide', 'vent', 'slip', 'chest', 'night', 'clear', 'challenge',
-  'sneak', 'escape', 'joker', 'secret',
-  'tiptoe', 'noTracks', 'outRun', 'unseen', 'worksite', 'goodDog', 'district', 'pair',
-  'quietFloor', 'sleepDog', 'laser', 'royal', 'armor', 'fish', 'chocolate', 'flour',
-  'train', 'jump', 'stars', 'pockets', 'birthday', 'explorer', 'surprise',
+  'coin',
+  'hide',
+  'vent',
+  'slip',
+  'chest',
+  'night',
+  'clear',
+  'challenge',
+  'sneak',
+  'escape',
+  'joker',
+  'secret',
+  'tiptoe',
+  'noTracks',
+  'outRun',
+  'unseen',
+  'worksite',
+  'goodDog',
+  'district',
+  'pair',
+  'quietFloor',
+  'sleepDog',
+  'laser',
+  'royal',
+  'armor',
+  'fish',
+  'chocolate',
+  'flour',
+  'train',
+  'jump',
+  'stars',
+  'pockets',
+  'birthday',
+  'explorer',
+  'surprise',
 ] as const
 export const awards = awardIds.map(
   (id) => [id, `award.${id}`, `award.tip.${id}`] as const,
@@ -56,13 +86,30 @@ export class Profile {
   equipped = 0
   unlocked: string[] = []
   visited: number[] = []
+  duelUpdated: Record<string, number> = {}
+  duelReceipts: Record<string, number> = {}
   receipts: Record<string, number> = {}
   theme = 0
   night = false
+  #readable = true
+  get readable() {
+    return this.#readable
+  }
   constructor(raw?: string | null) {
-    if (!raw) return
+    if (raw == null) return
     try {
       const data = JSON.parse(raw)
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        Array.isArray(data) ||
+        ['owned', 'animals', 'unlocked', 'visited', 'previous'].some(
+          (key) => key in data && !Array.isArray(data[key]),
+        ) ||
+        ('coins' in data &&
+          (!Number.isSafeInteger(data.coins) || data.coins < 0))
+      )
+        throw Error('Invalid collection')
       if (Number.isSafeInteger(data.coins) && data.coins >= 0)
         this.coins = data.coins
       if (Array.isArray(data.animals)) {
@@ -84,10 +131,32 @@ export class Profile {
         this.visited = [...new Set<number>(data.visited)].filter(
           (id) => Number.isInteger(id) && id >= 0 && id < themes.length,
         )
-      if (data.receipts && typeof data.receipts === 'object' && !Array.isArray(data.receipts))
+      if (data.duelReceipts && typeof data.duelReceipts === 'object')
+        this.duelReceipts = Object.fromEntries(
+          Object.entries<number>(data.duelReceipts).filter(
+            ([id, value]) =>
+              /^[a-f0-9-]{36}:[01]$/.test(id) &&
+              Number.isSafeInteger(value) &&
+              value > 0,
+          ),
+        )
+      for (const id of Object.keys(this.duelReceipts)) {
+        const updated = data.duelUpdated?.[id]
+        if (Number.isSafeInteger(updated)) this.duelUpdated[id] = updated
+      }
+      if (
+        data.receipts &&
+        typeof data.receipts === 'object' &&
+        !Array.isArray(data.receipts)
+      )
         this.receipts = Object.fromEntries(
           Object.entries<number>(data.receipts)
-            .filter(([id, value]) => /^\d+-\d+-\d+$/.test(id) && Number.isSafeInteger(value) && value > 0)
+            .filter(
+              ([id, value]) =>
+                /^\d+-\d+-\d+$/.test(id) &&
+                Number.isSafeInteger(value) &&
+                value > 0,
+            )
             .slice(-16),
         )
       this.night = data.night === true
@@ -104,12 +173,18 @@ export class Profile {
       }
       if (Array.isArray(data.previous))
         this.previous = kinds.filter((k) => data.previous.includes(k))
-    } catch {}
+    } catch {
+      this.#readable = false
+    }
   }
   get completeAlbum() {
     return kinds.every((kind) => this.album[kind].met > 0)
   }
-  private unlock(i: number, catalog: readonly { price: number }[], owned: number[]) {
+  private unlock(
+    i: number,
+    catalog: readonly { price: number }[],
+    owned: number[],
+  ) {
     const item = catalog[i]
     if (!Number.isInteger(i) || !item) return false
     if (!owned.includes(i)) {

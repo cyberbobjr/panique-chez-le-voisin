@@ -344,8 +344,9 @@
     #neighbors input { min-width: 70px; max-width: 90px; }
     #neighbors th { text-align: center; }
     #neighbors td:first-child { white-space: nowrap; text-align: left; }
-    #timings { display:grid; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap:14px; margin-top:1rem }
-    #timings label { display:grid; align-content:end; gap:6px; }
+    #timings, #duel { display:grid; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap:14px; margin-top:1rem }
+    #timings label, #duel label { display:grid; align-content:end; gap:6px; }
+    #duel { grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr)); }
     #houses summary { cursor:pointer; padding: 14px 0; font-weight:700; }
     #houses details { border-top: 1px solid #8794ab55; }
     #houses .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:10px 0 22px; }
@@ -476,7 +477,7 @@
       <form>
         <fieldset disabled>
           <section>
-            <h2 data-t>Parties simples · Solo et duo</h2>
+            <h2 data-t>balance.title</h2>
             <p data-t>
               La vitesse de poursuite ne change qu’après détection. La vitesse
               de patrouille reste la même.
@@ -494,6 +495,11 @@
                 <tbody></tbody>
               </table>
             </div>
+          </section>
+          <section aria-labelledby="duelTitle">
+            <h2 id="duelTitle" data-t>duel.title</h2>
+            <p data-t>duel.hint</p>
+            <div id="duel"></div>
           </section>
           <section>
             <h2 data-t>Drôles de voisins</h2>

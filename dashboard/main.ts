@@ -1,4 +1,9 @@
-import { defaults, validRules, modeFor } from '../frontend/domain/rules.ts'
+import {
+  defaults,
+  validRules,
+  validDuelSettings,
+  modeFor,
+} from '../frontend/domain/rules.ts'
 import type { Stage } from '../frontend/domain/rules.ts'
 import type { Usage } from '../frontend/application/ports.ts'
 import { cloudflareLinks } from '../admin/cloudflare.ts'
@@ -6,6 +11,7 @@ import { showTraffic } from './traffic.ts'
 import { setupProfiles } from './profiles.ts'
 import { neighborControls } from './neighbors.ts'
 import { houseControls } from './houses.ts'
+import { duelControls } from './duel.ts'
 import { validSettings } from '../frontend/domain/settings.ts'
 import { validBalance } from '../frontend/domain/neighbors.ts'
 import { t } from './translations.ts'
@@ -154,7 +160,9 @@ const controls = ['Facile', 'Normal', 'Difficile', 'Surprises'].map((name) => {
 })
 const neighbors = neighborControls()
 const houses = houseControls()
+const duel = duelControls()
 function render(rules: typeof defaults) {
+  duel.render(rules)
   houses.render(rules.houses)
   neighbors.render(rules.neighbors)
   controls.forEach((row, i) => {
@@ -214,9 +222,11 @@ form.onsubmit = async (e) => {
     stages: stages(),
     modes: modes.slice(0,3),
     surprises: modes[3],
+    duel: duel.read(),
     houses: houses.read(),
     neighbors: neighbors.read(),
   }
+  if (!validDuelSettings(rules.duel)) return inform('duel.invalid')
   if (!validSettings(rules.houses)) return inform('Vérifie les poids des maisons et les paliers.')
   if (!validBalance(rules.neighbors))
     return inform('Active au moins un voisin par mode dès la première maison.')

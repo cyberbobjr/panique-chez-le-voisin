@@ -13,6 +13,19 @@ test.use({
   viewport: { width: 768, height: 1024 },
   offline: true,
 })
+test('sound preference and accessible label survive offline reloads', async ({ page }) => {
+  await page.goto(url)
+  await page.tap('#shuffle')
+  await page.tap('#saveProfile')
+  const sound = page.locator('#sound')
+  for (const [icon, label] of [['🔇', 'Activer le son'], ['🔊', 'Couper le son']]) {
+    await sound.tap()
+    await page.reload()
+    await expect(sound).toHaveText(icon)
+    await expect(sound).toHaveAccessibleName(label)
+  }
+})
+
 test('1.6 autonome, bêtises, défi, rotation et reprise', async ({
   page,
 }, info) => {

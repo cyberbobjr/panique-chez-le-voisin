@@ -14,6 +14,31 @@ export function t(key: string, ...values: number[]) {
     : text
 }
 const rows = `
+@duel.title|Duel de ratons|Raccoon Duel|Duelo de guaxinins|Duelo de mapaches|Waschbärduell|Duello di procioni
+@duel.coop|Coopération|Cooperation|Cooperação|Cooperación|Teamspiel|Cooperazione
+@duel.goal|À la dernière pièce ou après {0} min {1} s, celui qui a le plus de pièces gagne. Égalité possible !|Most coins wins at the last coin or after {0} min {1} s. You can tie!|Na última moeda ou após {0} min {1} s, ganha quem tiver mais moedas. Pode haver empate!|Gana quien tenga más al recoger la última moneda o tras {0} min {1} s. ¡Puede haber empate!|Nach der letzten Münze oder nach {0} min {1} s gewinnt, wer mehr hat. Gleichstand ist möglich!|Vince chi ha più monete all’ultima moneta o dopo {0} min {1} s. Si può pareggiare!
+@duel.capture|Attrapé ? Tu gardes tes pièces. Retour au départ dans {0} s, puis {1} s de protection.|Caught? Keep your coins. Back at the start in {0} s, then safe for {1} s.|Pegaram você? Guarde as moedas. Volte ao início em {0} s com {1} s de proteção.|¿Te han pillado? Conservas tus monedas. Vuelves al inicio en {0} s con {1} s de protección.|Erwischt? Du behältst deine Münzen. In {0} s zurück zum Start, dann {1} s Schutz.|Ti hanno preso? Tieni le monete. Torni alla partenza tra {0} s con {1} s di protezione.
+@duel.power|Chaque bonus est au premier qui le touche. Pas d’horloge !|First to touch a power-up keeps it. No clocks!|Quem toca primeiro fica com o bônus. Sem relógios!|Quien toque primero se lleva el poder. ¡Sin relojes!|Wer den Bonus zuerst berührt, bekommt ihn. Keine Uhren!|Il bonus va a chi lo tocca prima. Niente orologi!
+@duel.common|Ramassez ensemble les {0} pièces avant la fin du temps.|Collect all {0} coins together before time runs out.|Juntem as {0} moedas antes do fim do tempo.|Recoged las {0} monedas juntos antes de que se agote el tiempo.|Sammelt zusammen alle {0} Münzen, bevor die Zeit abläuft.|Raccogliete insieme tutte le {0} monete prima dello scadere del tempo.
+@duel.you|Toi|You|Você|Tú|Du|Tu
+@duel.rival|Adversaire|Opponent|Adversário|Rival|Gegenüber|Avversario
+@duel.left|Reste|Left|Restam|Quedan|Übrig|Rimaste
+@duel.back|Retour dans {0} s|Back in {0} s|Volta em {0} s|Vuelve en {0} s|Zurück in {0} s|Ritorno tra {0} s
+@duel.safe|Protection {0} s|Safe for {0} s|Proteção {0} s|Protección {0} s|Schutz {0} s|Protezione {0} s
+@duel.win|Tu as gagné !|You win!|Você venceu!|¡Has ganado!|Du gewinnst!|Hai vinto!
+@duel.loss|Ton ami a gagné !|Your friend wins!|Seu amigo venceu!|¡Ha ganado tu amigo!|Dein Freund gewinnt!|Ha vinto il tuo amico!
+@duel.draw|Égalité !|It’s a tie!|Empate!|¡Empate!|Unentschieden!|Pareggio!
+@duel.forfeit|Victoire par forfait|Win by forfeit|Vitória por desistência|Victoria por abandono|Sieg durch Aufgabe|Vittoria per abbandono
+@duel.quit|Abandonner|Give up|Desistir|Abandonar|Aufgeben|Ritirati
+@duel.confirm|Si tu quittes, ton ami gagne. Tu gardes tes pièces.|If you leave, your friend wins. You keep your coins.|Se sair, seu amigo vence. Você mantém as moedas.|Si sales, gana tu amigo. Conservas tus monedas.|Wenn du gehst, gewinnt dein Freund. Du behältst deine Münzen.|Se esci, vince il tuo amico. Tieni le tue monete.
+@duel.again|Revanche|Rematch|Revanche|Revancha|Revanche|Rivincita
+@duel.room|Retour au salon|Back to room|Voltar à sala|Volver a la sala|Zurück zum Raum|Torna alla stanza
+@duel.coins|Dernière pièce ramassée !|Last coin collected!|Última moeda coletada!|¡Última moneda recogida!|Letzte Münze eingesammelt!|Ultima moneta raccolta!
+@duel.news|Les inséparables|Best buddies|Inseparáveis|Inseparables|Unzertrennlich|Inseparabili
+@duel.news.play|Défie un ami en Duel de ratons dans un salon privé !|Challenge a friend to a private Raccoon Duel!|Desafie um amigo para um Duelo de guaxinins em uma sala privada!|¡Reta a un amigo a un Duelo de mapaches en una sala privada!|Fordere einen Freund zum privaten Waschbärduell heraus!|Sfida un amico a un Duello di procioni in una stanza privata!
+@duel.news.hud|En Duel, compare vos deux scores et demande une revanche.|In a Duel, compare both scores and ask for a rematch.|No duelo, compare os placares e peça revanche.|En el duelo, compara las puntuaciones y pide la revancha.|Vergleiche im Duell beide Punktestände und fordere eine Revanche.|Nel duello confronta i punteggi e chiedi la rivincita.
+@duel.news.jet|Dans l’Aquarium, la flèche montre où le jet te pousse.|In the Aquarium, the arrow shows where the jet pushes you.|No Aquário, a seta mostra para onde o jato empurra você.|En el Acuario, la flecha indica hacia dónde te empuja el chorro.|Im Aquarium zeigt der Pfeil, wohin dich der Wasserstrahl schiebt.|Nell’Acquario, la freccia indica dove ti spinge il getto.
+@duel.news.party|Le plateau reste en place quand les ballons arrivent !|The board stays still when balloons arrive!|O tabuleiro fica no lugar quando chegam os balões!|¡El tablero se queda quieto cuando llegan los globos!|Wenn die Ballons kommen, bleibt das Spielfeld an Ort und Stelle!|Il tabellone resta fermo quando arrivano i palloncini!
 Nouveautés|What’s new|Novidades|Novedades|Neuigkeiten|Novità
 Maisons en folie|Wild houses|Casas malucas|Casas alocadas|Verrückte Häuser|Case pazze
 Explore la Pâtisserie et le Magasin de jouets !|Explore the Bakery and Toy Shop!|Explore a Confeitaria e a Loja de brinquedos!|¡Explora la Pastelería y la Juguetería!|Entdecke die Konditorei und den Spielzeugladen!|Esplora la Pasticceria e il Negozio di giocattoli!

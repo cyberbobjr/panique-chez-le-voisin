@@ -104,7 +104,7 @@ function translate() {
   }
   updates.translate()
   news.translate()
-  $('#sound').ariaLabel = t(muted ? 'Activer le son' : 'Couper le son')
+  updateSoundButton()
   document.title = t('Panique') + ' ' + t('chez le voisin !')
   const movement = touch
     ? t('Glisse ton pouce gauche sur le joystick. Relâche pour t’arrêter.')
@@ -116,7 +116,7 @@ function translate() {
       'près des escaliers, du lit, du canapé, de l’armoire, des WC ou du lavabo. Cache-toi quand personne ne regarde !',
     )
   $('#instructions').replaceChildren(
-    ...[movement, action, ...help.map((k) => t(k))].map((v) => {
+    ...[movement, action, ...help.map((k) => t(k)), t('duel.news.play')].map((v) => {
       const p = document.createElement('p')
       p.textContent = v
       return p
@@ -133,8 +133,9 @@ let state: 'menu' | 'play' | 'pause' | 'end' = 'menu'
 let game: Game,
   level = session.saved?.mode ?? 0,
   last = 0,
-  mounted = false,
-  muted = false
+  mounted = false
+const muteKey = 'panique-muted'
+let muted = local.read(muteKey) === '1'
 let audio: AudioContext | undefined
 let music: Soundtrack | undefined
 function syncMusic() {
@@ -178,10 +179,14 @@ document.addEventListener('click', activateAudio, true)
 function sound(name: string) {
   if (audio && !muted && !document.hidden) playEffect(audio, name)
 }
-$('#sound').onclick = () => {
-  muted = !muted
+function updateSoundButton() {
   $('#sound').textContent = muted ? '🔇' : '🔊'
   $('#sound').ariaLabel = muted ? t('Activer le son') : t('Couper le son')
+}
+$('#sound').onclick = () => {
+  muted = !muted
+  local.write(muteKey, muted ? '1' : null)
+  updateSoundButton()
   if (muted) syncMusic()
   else unlock()
   sound('action')
@@ -613,7 +618,8 @@ const duo = lobby(
       mounted = true
     }
     game = g
-    encounter(g)
+    if (!duo.duel) encounter(g)
+    else $('#toast').hidden = true
     overview = false
     show('play')
     fitBoard()
@@ -630,6 +636,10 @@ const duo = lobby(
   sound,
   (night) => session.records(9, night),
   () => session.lastTheme,
+  () => session.configuration.current,
+  (match, seat, earned) => {
+    if (session.payDuel(match, seat, earned) === null) $('#unsaved').hidden = false
+  },
 )
 const overviewButton = $('#overview')
 let overview = false
@@ -680,7 +690,7 @@ function hud() {
     'pop',
     game.flash > 0.45 && game.message === '+1',
   )
-  progress(game, duo.active)
+  if (!duo.duel) progress(game, duo.active)
   $('#floor').classList.toggle('secret', game.secret)
   label('#score', game.score + ' / ' + game.total)
   label(
@@ -715,6 +725,7 @@ function hud() {
       : remaining === 1
         ? t('Encore 1 pièce ici')
         : remaining + ' ' + t('pièces ici')
+  $('#hint').hidden = duo.active && duo.captured
   label(
     '#hint',
     game.hidden

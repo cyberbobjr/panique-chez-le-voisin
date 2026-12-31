@@ -26,6 +26,8 @@ test.use({
   hasTouch: true,
   viewport: { width: 1180, height: 820 },
 })
+// Node shares the translation module across specs in the same worker.
+test.beforeEach(() => { setLanguage('fr') })
 async function profile(p, address = url) {
   await p.goto(address)
   await p.click('#shuffle')
@@ -301,3 +303,60 @@ test('dashboard translations and two live clients lose the link across warning a
       expect((await save(previous.rules, current.revision)).ok()).toBe(true)
   }
 })
+
+for (const kind of eventKinds)
+  test(
+    kind + ' warning, active and calm keep the board and controls still',
+    async ({ page: p }, info) => {
+      await profile(p)
+      for (const [width, height] of [
+        [740, 360],
+        [360, 740],
+        [1024, 768],
+      ]) {
+        await p.setViewportSize({ width, height })
+        let initial
+        for (const phase of ['calm', 'warning', 'active', 'calm']) {
+          const g = new Game(4, 1, 1, 0, defaults, [], 5)
+          g.started = true
+          Object.assign(g.calendar, {
+            kind,
+            phase,
+            left: 3,
+            duration: kind === 'rain' ? 15 : 12,
+            serial: 1,
+          })
+          if (phase === 'active') {
+            g.calendar.phase = 'warning'
+            advanceEvents([g], 4)
+          }
+          await load(p, g)
+          const banner = p.locator('#event')
+          if (phase === 'calm') await expect(banner).toBeHidden()
+          else await expect(banner).toContainText(t('ev.' + kind))
+          const boxes = () =>
+            p.evaluate(() =>
+              ['#view', '#stick', '#pause'].map((selector) => {
+                const { x, y, width, height } = document
+                  .querySelector(selector)
+                  .getBoundingClientRect()
+                return [x, y, width, height]
+              }),
+            )
+          await p.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          )
+          initial ??= await boxes()
+          expect(await boxes()).toEqual(initial)
+          if (phase === 'active') {
+            const bounds = await banner.boundingBox()
+            expect(bounds.y + bounds.height).toBeLessThanOrEqual(initial[0][1])
+            await snap(p, info, kind + '-' + width)
+          }
+        }
+      }
+    },
+  )

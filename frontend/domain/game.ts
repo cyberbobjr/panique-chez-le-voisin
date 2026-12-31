@@ -50,7 +50,8 @@ import {
 import { cell, pos, W, H, distance, start, paths, at, neighbors } from './grid.ts'
 import { generateFloor, type Floor } from './floor.ts'
 import { Owner } from './owner.ts'
-import { balanceSupplies, Power } from './supplies.ts'
+import { collect } from './pickups.ts'
+import { balanceSupplies, Power, type Pickup } from './supplies.ts'
 
 export { cell, pos, W, H, distance, start, paths } from './grid.ts'
 export type { Floor } from './floor.ts'
@@ -315,6 +316,9 @@ export class Game {
     if (this.motion.jump > 0) return ''
     if (this.hidden) return Action.leaveHiding
     if (this.kit.box) return Action.leaveBox
+    const n = at(this.p)
+    const mechanic = mechanicInteraction(this, n)
+    if (mechanic) return mechanic
     if (this.z < this.difficulty && distance(this.p, pos(this.floor.up)) < 1.15)
       return Action.goUp
     if (this.z > 0 && distance(this.p, pos(this.floor.down)) < 1.15)
@@ -322,11 +326,8 @@ export class Game {
     if (this.floor.vents.some((n) => distance(this.p, pos(n)) < 0.8))
       return Action.useVent
     if (canFeed(this)) return Action.feedDog
-    const n = at(this.p)
     const special = trick(this, n)
     if (special) return special
-    const mechanic = mechanicInteraction(this, n)
-    if (mechanic) return mechanic
     if (this.nearbySpot() >= 0) return Action.hide
     const { closed, door, mate } = this.floor.fun
     if (!closed && neighbors.some((d) => n + d === door || n + d === mate))
@@ -454,81 +455,41 @@ export class Game {
       this.ray(o, a, dist) >= dist
     )
   }
-  private notify(message: string) {
+  notify(message: string) {
     this.flash = 0.8
     this.message = message
   }
-  private collect() {
-    const f = this.floor
-    const n = at(this.p)
-    if (this.z === 0 && this.neighborhood.treat === n) {
-      this.kit.treat = true
-      this.neighborhood.treat = -1
-      this.notify('Friandise !')
-      this.sound('bonus')
+  receive(item: Pickup) {
+    if (item === 'coin') {
+      this.score++
+      collecting(this)
+      this.onReward('coin', 1)
+      if (this.night && this.score === 10) this.onReward('night', 0)
+      this.notify('+1')
     }
-    if (f.key === n) {
-      f.key = -1
-      this.notify('Clé trouvée !')
-      this.sound('bonus')
+    if (item === Power.speed) {
+      this.speed = 5
+      this.notify('Vitesse !')
     }
-    if (f.chest === n && !f.unlocked) {
-      if (f.key === -1) {
-        f.unlocked = true
-        this.bonusCoins += 5
-        this.notify('+5 boutique !')
-        this.sound('win')
-        this.onReward('chest', 5)
-      } else this.notify('Cherche la clé !')
+    if (item === Power.disguise) {
+      this.ghost = 5
+      this.notify('Camouflage !')
     }
-    if (f.banana === n) {
-      f.banana = -1
-      this.bananas++
-      this.notify('Banane !')
-      this.sound('bonus')
+    if (item === Power.magnet) {
+      this.magnet = 10
+      this.notify('Aimant !')
     }
-    if (f.webs.delete(n)) {
-      this.slow = 2
-      this.notify('Ça colle !')
+    if (item === Power.feather) {
+      this.silence = 10
+      this.pulse = 0
+      this.stride = 0
+      this.notify('Sans bruit !')
     }
-    for (const [n, item] of this.floor.items) {
-      if (
-        distance(this.p, pos(n)) >
-        (this.magnet > 0 && item === 'coin' ? 2.4 : 0.68)
-      )
-        continue
-      this.floor.items.delete(n)
-      if (item === 'coin') {
-        this.score++
-        collecting(this)
-        this.onReward('coin', 1)
-        if (this.night && this.score === 10) this.onReward('night', 0)
-        this.notify('+1')
-      }
-      if (item === Power.speed) {
-        this.speed = 5
-        this.notify('Vitesse !')
-      }
-      if (item === Power.disguise) {
-        this.ghost = 5
-        this.notify('Camouflage !')
-      }
-      if (item === Power.magnet) {
-        this.magnet = 10
-        this.notify('Aimant !')
-      }
-      if (item === Power.feather) {
-        this.silence = 10
-        this.pulse = 0
-        this.stride = 0
-        this.notify('Sans bruit !')
-      }
-      if (item === Power.clock) {
-        this.time += 15
-        this.notify('+15 s')
-      }
-      this.sound(item === 'coin' ? 'coin' : 'bonus')
+    if (item === Power.clock) {
+      this.time += 15
+      this.notify('+15 s')
     }
+    this.sound(item === 'coin' ? 'coin' : 'bonus')
   }
   predict(dx: number, dy: number, dt: number) {
     if (!this.hidden && !this.result && !this.motion.jump)
@@ -689,7 +650,14 @@ export class Game {
     o.enemy.x += Math.cos(o.angle) * move
     o.enemy.y += Math.sin(o.angle) * move
   }
-  advancePlayer(dt: number, dx: number, dy: number) {
+  respawnAt(n: number) {
+    this.z = 0
+    this.p = pos(n)
+    this.motion = newMotion()
+    this.stride = this.pulse = this.grace = 0
+    this.moving = this.quiet = false
+  }
+  advanceTimers(dt: number) {
     this.elapsed += dt
     this.slow -= dt
     this.ghost -= dt
@@ -700,18 +668,21 @@ export class Game {
     this.grace -= dt
     this.pulse -= dt
     advanceMotion(this, dt)
+  }
+  advancePlayer(dt: number, dx: number, dy: number, deferCollection = false) {
+    this.advanceTimers(dt)
     if (this.motion.jump > 0) {
       moveJump(this, dt)
-      return
+      return false
     }
     if (this.hidden) {
       this.moving = false
       this.stride = 0
+      return false
     }
-    if (!this.hidden) {
-      this.move(dx, dy, dt)
-      this.collect()
-    }
+    this.move(dx, dy, dt)
+    if (!deferCollection) collect(this)
+    return true
   }
   advancePatrols(dt: number, other?: Game) {
     advanceProps(this, dt)

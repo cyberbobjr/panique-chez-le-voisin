@@ -38,7 +38,7 @@ Deux idées écartées restent hors du programme, la revanche sur le plan exact 
 
 ## 1.8 – Maisons en folie (archived)
 
-[Local test matrix](../recette-1.8.0/README.md) · [Game balance](../HOUSES.md)
+[House tests](../../tests/browser/houses.spec.mjs) · [Game balance](../HOUSES.md)
 
 - [ADR 0021 · Distinct houses](archives/ADR-0021-v1.8.0-maisons-a-regles-propres.md)
 - [ADR 0022 · Villa vacuum](archives/ADR-0022-v1.8.0-villa-aspirateur-robot.md)
@@ -68,14 +68,19 @@ Deux idées écartées restent hors du programme, la revanche sur le plan exact 
 - [ADR 0063 · Server persistence ports](archives/ADR-0063-v1.8.0-server-persistence-ports.md)
 - [ADR 0064 · Theme-specific supplies](archives/ADR-0064-v1.8.0-theme-specific-supplies.md)
 
-## 1.9 – Les inséparables
+## 1.9.0 – Les inséparables (archived)
+
+[Duel tests](../../tests/browser/duel.spec.mjs)
+
+- [ADR 0050 · Duel de ratons](archives/ADR-0050-v1.9.0-duel-de-ratons.md)
+
+## Deferred without a release target
 
 - [ADR 0045 · Diversion en duo](ADR-0045-v1.9.0-diversion-en-duo.md)
 - [ADR 0046 · Deux interrupteurs](ADR-0046-v1.9.0-deux-interrupteurs.md)
 - [ADR 0047 · Grille à soulever](ADR-0047-v1.9.0-grille-a-soulever.md)
 - [ADR 0048 · Coffre à porter ensemble](ADR-0048-v1.9.0-coffre-a-porter-ensemble.md)
 - [ADR 0049 · Expressions rapides en duo](ADR-0049-v1.9.0-expressions-rapides-en-duo.md)
-- [ADR 0050 · Duel de ratons](ADR-0050-v1.9.0-duel-de-ratons.md)
 
 ## 2.0 – La cabane des ratons
 

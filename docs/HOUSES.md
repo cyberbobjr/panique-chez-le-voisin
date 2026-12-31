@@ -1,6 +1,8 @@
-# Houses and events · 1.8.0
+# Houses and events
 
-Open **Administration et jeu.command** with the isolated local database. Use the house controls to change one row at a time. Reset loads the defaults into the form. Confirming a save checks the revision, validates every field and records the change. Reload after a conflict. The menu fetches current rules, but a started house or Challenge series keeps its original rules. [Local control panel example](recette-1.8.0/pilotage.png) uses a deliberately short delay and a single event for testing.
+In [Duel](EN-LIGNE.md), the same six layouts and supply slots are used. The generator removes time bonuses only after placing objectives and mechanisms. Both players see the same Surprises calendar. Optional rewards go to the first collector and stay separate from the match score. A fixed announcement area keeps the camera and controls steady in houses with events.
+
+Open **Administration et jeu.command** with the isolated local database. Use the house controls to change one row at a time. Reset loads the defaults into the form. Confirming a save checks the revision, validates every field and records the change. Reload after a conflict. The menu fetches current rules, but a started house or Challenge series keeps its original rules. For a quick local check, select a single event and a short delay.
 
 ## Choosing a house
 
@@ -84,4 +86,4 @@ IDs remain stable across locales. The existing twenty badges retain their IDs. O
 
 Schemas 1–4 use generator 1 for the current house, without added hazards. Schema 5 stores the generator separately. Generator 2 retains the initial full set of pickups. Generator 3 filters optional slots only after the floor, residents and mechanisms have been determined. Dog and treat sites are established before filtering. The next house uses current generation. Reading a save never rewrites it. Preserve an unreadable source even when starting a temporary run.
 
-See [operations and rollback](EN-LIGNE.md), [decisions](adr/README.md) and [local acceptance](recette-1.8.0/README.md).
+See [operations and rollback](EN-LIGNE.md), [decisions](adr/README.md) and [house tests](../tests/browser/houses.spec.mjs).

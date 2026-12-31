@@ -3,6 +3,7 @@ import { cell, distance, pos, start, W, type Game } from './game.ts'
 import { addVacuum } from './placement.ts'
 import { settings } from './settings.ts'
 import { eventLimit } from './supplies.ts'
+import type { Decide } from './pickups.ts'
 
 export const eventKinds = ['blackout', 'rain', 'dog', 'clean', 'party'] as const
 export type EventKind = (typeof eventKinds)[number]
@@ -168,6 +169,7 @@ export function advanceEvents(
   players: Game[],
   dt: number,
   captured?: boolean[],
+  decide?: Decide,
 ) {
   const g = players[0],
     c = g.calendar
@@ -204,6 +206,7 @@ export function advanceEvents(
       item.pop = Math.max(0, item.pop - dt)
       continue
     }
+    let winner = -1
     for (let i = 0; i < players.length; i++) {
       const p = players[i]
       if (
@@ -214,13 +217,16 @@ export function advanceEvents(
         cell(p.p.x, p.p.y) !== item.n
       )
         continue
-      item.taken = true
-      item.pop = 0.5
-      c.earned += cfg.reward
-      if (++c.collected >= 3)
-        award(g, c.kind === 'rain' ? 'pockets' : 'birthday')
-      g.sound(c.kind === 'rain' ? 'bonus' : 'pop')
-      break
+      winner = winner < 0 || !decide ? i : decide('event', pos(item.n))
+      if (!decide) break
     }
+    if (winner < 0) continue
+    item.taken = true
+    item.pop = 0.5
+    c.earned += cfg.reward
+    if (decide) players[winner].bonusCoins += cfg.reward
+    if (++c.collected >= 3)
+      award(g, c.kind === 'rain' ? 'pockets' : 'birthday')
+    g.sound(c.kind === 'rain' ? 'bonus' : 'pop')
   }
 }

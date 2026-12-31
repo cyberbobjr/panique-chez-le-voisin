@@ -11,22 +11,28 @@ Les [prompts par version](prompts/README.md) regroupent les consignes d’implé
 | 1.6 | Sept bêtises, expressions, victoires par costume, bilan, missions, maisons secrètes, défis et notifications | 0001 à 0014 |
 | 1.7.0 réalisée en local | Drôles de voisins, chien, présentation synchronisée, album, huit succès et pilotage | 0015 à 0020 et 0058 à 0061 |
 | 1.8.0 published | Six houses, 17 mechanics, Surprises, five events and 15 badges | 0021–0044 and 0062–0064 |
-| 1.9 | Coopération avancée, signaux et duel privé | 0045 à 0050 |
+| 1.9.0 prepared locally | Private Duel, two-player interface and technical improvements. Includes the Aquarium water jet fix. | [0050](docs/adr/archives/ADR-0050-v1.9.0-duel-de-ratons.md) |
 | 2.0 | Cabane, mobilier, décoration, collections, extensions et compagnons | 0051 à 0057 |
+
+Advanced cooperation and quick messages (ADRs 0045–0049) are deferred without a release target. Existing shared loot and partner rescue remain available in cooperation.
+
+## 1.9.0 acceptance
+
+[Browser tests](tests/browser/) cover the Duel rules, two-player screens, control panel, five stable event banners and the Aquarium jet. Production publication is separate. ADRs 0045–0049 remain deferred and 0051–0057 are still planned.
 
 ## 1.8.0 acceptance
 
-See the [balance guide](docs/HOUSES.md) and [test matrix](docs/recette-1.8.0/README.md). The HTTPS smoke test passed after publication. Touch controls, audio and performance still need checking on a physical tablet. ADRs 0045–0057 remain open.
+See the [balance guide](docs/HOUSES.md) and [house tests](tests/browser/houses.spec.mjs). The HTTPS smoke test passed after publication. Touch controls, audio and performance still need checking on a physical tablet. ADRs 0045–0057 were open at that release.
 
 ## Recette 1.7.0
 
-The [initial settings](docs/VOISINS.md) introduce owners in houses 1–7, a dog from house 8 and a second owner from house 11. See the [archived local tests](docs/recette-1.7.0/README.md).
+The [initial settings](docs/VOISINS.md) introduce owners in houses 1–7, a dog from house 8 and a second owner from house 11. See the [neighbor tests](tests/browser/voisins.spec.mjs).
 
 ## Conception initiale
 
 Jeu solo sur navigateur pour les moins de 12 ans, sur ordinateur et tablette. Le raton laveur a trois minutes pour ramasser le plus de pièces possible. Le voisin le poursuit dès qu’il le repère. Se faire voir déclenche la course, se faire attraper termine la partie. Le score reste acquis.
 
-[Maison en vue verticale à 90°](docs/recette-1.7.0/partie.png) · [Interface pixel art](docs/recette-1.7.0/presentation-fr.png)
+[Maison en vue verticale à 90°](docs/captures/partie.png)
 
 ## Règles
 
