@@ -2,8 +2,8 @@
 
 Ce fichier s’applique à tout le projet `jeu_rafgab`. Répondre en français. Lire
 `README.md`, `PLAN.md` et les tests liés à la demande avant de modifier le jeu.
-Consulter `CHANGELOG.md` pour l’historique et `PROMPT-SUITE.md` pour les évolutions
-en ligne. Limiter les modifications à la demande en cours.
+Consulter `CHANGELOG.md` pour l’historique, `docs/adr/README.md` et
+`prompts/README.md` pour les évolutions prévues. Limiter les modifications à la demande en cours.
 
 Si une décision produit est indispensable, poser une question à la fois avec
 trois choix, une recommandation et une réponse libre. Pour une décision
@@ -134,7 +134,8 @@ Pour une demande de build, préparation de version, déploiement ou reprise de p
 
 ## Évolutions à conserver en mémoire
 
-Suivre les critères de `PROMPT-SUITE.md` lorsque ces lots seront demandés.
+Suivre les décisions de `docs/adr/` et le prompt de la version concernée dans
+`prompts/` lorsque ces lots seront demandés.
 Travailler en préproduction isolée, avec des données fictives et un retour
 arrière documenté. Le jeu local doit rester disponible en cas de panne réseau.
 

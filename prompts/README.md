@@ -27,5 +27,3 @@ Ces prompts servent à vérifier les acquis et à corriger les régressions sur 
 - [1.2.1 · Administration et duo](archives/PROMPT-1.2.1.md)
 - [1.2.0 · Profils et salons privés](archives/PROMPT-1.2.0.md)
 - [1.0.0 · Socle du jeu solo](archives/PROMPT-1.0.0.md)
-
-Le [prompt historique des services en ligne](../PROMPT-SUITE.md) reste disponible séparément. Il ne fixe pas le périmètre des prochaines versions.
