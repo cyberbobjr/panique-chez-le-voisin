@@ -2,6 +2,7 @@ import type { Game } from '../../domain/game'
 import type { Kind } from '../../domain/neighbors'
 import { themes, type Profile } from '../../domain/profile'
 import { portrait } from './art'
+import { houseBadge, mechanismBadge } from './house-art'
 import { t } from './i18n'
 
 const guide: Record<Kind, [name: string, trait: string, tip: string]> = {
@@ -130,13 +131,32 @@ export function showBriefing(
   stop?.()
   const cast: Kind[] = g.owners.map((owner) => owner.kind)
   if (g.neighborhood.dog) cast.push('dog')
-  const where = g.round
-    ? t('Défi') + ' · ' + t('Maison') + ' ' + g.round
-    : t(themes[g.theme])
-  panel.querySelector('#houseTitle')!.textContent = duo
-    ? t('Jouer à deux') + ' · ' + where
-    : where
-  panel.querySelector('#briefTitle')!.textContent = t('Qui habite ici ?')
+  const heading = [t(g.secret ? 'Maison secrète' : 'Maison') + ' ' + (g.round || 1)]
+  if (g.round) heading.unshift(t('Défi'))
+  if (g.mode === 4) heading.unshift(t('Surprises'))
+  if (duo) heading.unshift(t('Jouer à deux'))
+  panel.querySelector('#houseTitle')!.textContent = heading.join(' · ')
+  panel.querySelector('#briefTitle')!.textContent = t(themes[g.theme]).split(' ').slice(1).join(' ')
+  panel.querySelector('#houseEvents')!.textContent =
+    g.calendar.phase === 'off' ? '' : '🎈 ' + t('Des surprises en chemin !')
+  houseBadge(panel.querySelector<HTMLCanvasElement>('#houseBadge')!, g.theme)
+  const present = new Set<string>()
+  for (const floor of g.mechanisms)
+    for (const item of floor) present.add(item.kind)
+  if (g.neighborhood.dog?.phase === 'sleep') present.add('sleepDog')
+  const list = panel.querySelector('#houseGuide')!
+  list.replaceChildren()
+  for (const kind of present) {
+    const row = document.createElement('li')
+    row.dataset.mechanism = kind
+    const icon = document.createElement('canvas')
+    icon.width = icon.height = 56
+    icon.setAttribute('aria-hidden', 'true')
+    mechanismBadge(icon, kind === 'sleepDog' ? 'sleep' : kind)
+    row.append(icon, t('mech.' + kind))
+    list.append(row)
+  }
+  panel.querySelector('#castTitle')!.textContent = t('Qui habite ici ?')
   stop = showNeighbors(panel.querySelector<HTMLElement>('#houseCast')!, cast)
   begin.disabled = false
   begin.textContent = t('Commencer')
@@ -149,4 +169,5 @@ export function showBriefing(
   }
   if (!panel.open) panel.showModal()
   begin.focus()
+  panel.querySelector('#briefBody')!.scrollTop = 0
 }

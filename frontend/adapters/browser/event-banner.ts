@@ -1,0 +1,51 @@
+import type { Calendar } from '../../domain/events'
+import { mechanismBadge } from './house-art'
+import { neighborSprite } from './neighbor-art'
+import { t } from './i18n'
+
+// Keep the banner outside the scrolling board and reserve its own row, even
+// in landscape with side controls. Only announce phase transitions to readers.
+export function eventBanner() {
+  const banner = document.getElementById('event')
+  if (!banner) return () => {}
+  const icon = document.createElement('canvas')
+  icon.width = icon.height = 72
+  icon.setAttribute('aria-hidden', 'true')
+  const words = document.createElement('span')
+  const title = document.createElement('strong')
+  const detail = document.createElement('span')
+  const counter = document.createElement('b')
+  counter.setAttribute('role', 'timer')
+  counter.setAttribute('aria-live', 'off')
+  words.append(title, detail)
+  banner.replaceChildren(icon, words, counter)
+  let last = '', seconds = 0
+  return ({ kind, phase, left }: Calendar) => {
+    if (phase === 'off' || phase === 'calm') {
+      if (!banner.hidden) banner.hidden = true
+      return
+    }
+    if (banner.hidden) banner.hidden = false
+    const state = phase === 'warning' ? 'soon' : left <= 3 ? 'end' : 'active'
+    const name = t('ev.' + kind)
+    if (last !== state + name) {
+      last = state + name
+      banner.dataset.state = state
+      title.textContent = name
+      detail.textContent = t(state === 'active' ? 'ev.tip.' + kind : 'ev.' + state)
+      if (kind === 'dog') {
+        const c = icon.getContext('2d')!
+        c.clearRect(0, 0, 72, 72)
+        c.save()
+        c.translate(36, 36)
+        neighborSprite(c, 'dog', 0, false)
+        c.restore()
+      } else mechanismBadge(icon, kind)
+    }
+    const next = Math.ceil(left)
+    if (seconds !== next) {
+      seconds = next
+      counter.textContent = seconds + ' s'
+    }
+  }
+}

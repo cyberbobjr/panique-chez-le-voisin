@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { Action } from '../frontend/domain/actions.ts'
 import { Game, cell, pos, paths, start, distance } from '../frontend/domain/game.ts'
 import { Profile, awards } from '../frontend/domain/profile.ts'
 
@@ -28,7 +29,7 @@ test('conduits go both ways without moving the neighbours', () => {
   const [a, b] = g.floor.vents
   const before = g.owners.map((o) => ({ ...o.enemy }))
   g.p = pos(a)
-  assert.equal(g.interaction(), 'Conduit')
+  assert.equal(g.interaction(), Action.useVent)
   g.action()
   assert.deepEqual(g.p, pos(b))
   g.action()
@@ -71,6 +72,7 @@ test('banana protects against contact while the owner slips and can only be used
     g.floor.tiles[start - 1] =
     g.floor.tiles[start - 27] =
       0
+  assert.equal(g.interaction(), Action.dropPeel)
   g.action()
   assert.equal(g.bananas, 0)
   const owner = g.owners[0]
@@ -134,5 +136,10 @@ test('cosmetics never charge twice and awards and preferences survive a reload',
   assert.deepEqual(saved, p)
   assert.ok(saved.equip(0) && saved.equip(1))
   assert.equal(saved.coins, 0)
-  assert.equal(awards.length, 20)
+  assert.equal(awards.length, 35)
+  assert.deepEqual(awards.slice(0, 20).map(([id]) => id), [
+    'coin', 'hide', 'vent', 'slip', 'chest', 'night', 'clear', 'challenge',
+    'sneak', 'escape', 'joker', 'secret', 'tiptoe', 'noTracks', 'outRun',
+    'unseen', 'worksite', 'goodDog', 'district', 'pair',
+  ])
 })

@@ -1,0 +1,47 @@
+#play:has(#event:not([hidden])) {
+  grid-template-rows: var(--hud) auto minmax(0, 1fr) var(--controls);
+}
+#event {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  max-width: 100%;
+  margin: 0 0 6px;
+  padding: 2px 0.6em;
+  border: 2px solid #6befdb;
+  border-radius: 0.7em;
+  color: #fff9e6;
+  background: #182743;
+  font-size: clamp(13px, 2.2vmin, 20px);
+  line-height: 1.15;
+  pointer-events: none;
+}
+#event[data-state="soon"] {
+  border-color: #ffe365;
+}
+#event[data-state="end"] {
+  border-color: #ff8475;
+}
+#event canvas {
+  width: 2em;
+  height: 2em;
+  image-rendering: pixelated;
+}
+#event strong {
+  display: block;
+  color: #ffe365;
+}
+#event b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 1.1em;
+}
+@media (min-width: 610px), (max-height: 420px) {
+  #event strong {
+    display: inline;
+    margin-right: 0.6em;
+  }
+}

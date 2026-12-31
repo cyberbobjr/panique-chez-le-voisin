@@ -24,7 +24,7 @@ test('reload preserves the running simulation, including patrol paths and collec
   for (const mode of [0, 1, 2, 3]) {
     const store = storage(),
       s = new Session(store)
-    const g = new Game(mode, 2507, 11, 45)
+    const g = new Game(mode, 2507, 11, 45, undefined, [], 2)
     g.night = true
     g.costume = 3
     g.theme = 2
@@ -89,7 +89,7 @@ test('a write failure keeps in-memory progress', () => {
   assert.equal(s.saved, game)
 })
 test('translations support all six languages and locale variants', () => {
-  assert.equal(help.length, 15)
+  assert.equal(help.length, 17)
   const play = languages.map((code) => {
     setLanguage(code)
     return t('▶ Jouer')

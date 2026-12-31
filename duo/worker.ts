@@ -1,5 +1,7 @@
 import { daily } from '../frontend/domain/mischief.ts'
 import { Duo, still } from '../frontend/domain/duo.ts'
+import { Game } from '../frontend/domain/game.ts'
+import { chooseTheme } from '../frontend/domain/settings.ts'
 import { validRules } from '../frontend/domain/rules.ts'
 
 // Only the Pages binding can open a room. No public Worker endpoint.
@@ -44,16 +46,22 @@ export class Room {
     const live = params.has('live')
     // A cached client without a briefing cannot acknowledge a start.
     // Reject it before it can reserve a seat and strand the other child.
-    if (!live || params.get('intro') !== '1')
+    if (!live || params.get('intro') !== '1' || params.get('houses') !== '1')
       return new Response(null, { status: 409 })
     if (params.has('resume') && !this.seats.includes(secret))
       return new Response(null, { status: 409 })
     if (!this.game) {
-      if (mode === null || !/^[0-3]$/.test(mode))
+      const theme = params.get('theme') ?? '0'
+      const last = params.get('lastTheme') ?? ''
+      if (mode === null || !/^[0-4]$/.test(mode) || !/^[0-6]$/.test(theme))
         return new Response(null, { status: 404 })
       const rules = JSON.parse(request.headers.get('X-Game-Rules') || 'null')
       if (!validRules(rules)) return new Response(null, { status: 503 })
-      this.game = new Duo(Number(mode), rules)
+      const seed = Math.floor(Math.random() * 4294967296)
+      const lead = new Game(Number(mode), seed, 1, 0, rules, [],
+        chooseTheme(rules, Number(mode), Number(theme), seed, /^[0-5]$/.test(last) ? Number(last) : -1))
+      lead.night = params.get('night') === '1'
+      this.game = new Duo(Number(mode), rules, lead)
       this.game.players[0].feats.mission = daily(Date.now())
       this.deadline = now + 300000
     } else if (mode !== null || (this.deadline && now > this.deadline))
@@ -174,7 +182,7 @@ export class Room {
     this.sockets.forEach((s, i) =>
       s?.send(
         JSON.stringify({
-          preview: this.game!.frame(i),
+          preview: this.game!.frame(i,true),
           ready: this.ready[i],
         }),
       ),

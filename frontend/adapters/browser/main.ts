@@ -12,10 +12,12 @@ import { Session } from '../../application/session.ts'
 import { local } from '../storage/local.ts'
 import { t, setLanguage, languages, help } from './i18n'
 import { Soundtrack } from './music'
+import { playEffect } from './effects'
 import { framing, cameraOffset } from './camera'
-import { Game, icons } from '../../domain/game'
+import { Game } from '../../domain/game'
+import { effectIcons } from './power-icons'
 import { setupShop } from './shop'
-import { themes } from '../../domain/profile'
+import { themeChoices } from '../../domain/profile'
 import { draw, mount, renderMode, resetSprites } from './art'
 
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!
@@ -96,6 +98,10 @@ function translate() {
     button.setAttribute('aria-pressed', String(button.value === language.value))
   for (const { node, key } of staticText) node.textContent = t(key)
   for (const { el, key } of aria) el.setAttribute('aria-label', t(key))
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('#links a')) {
+    link.title = t('Nouvel onglet')
+    link.ariaLabel = link.firstChild!.textContent!.trim() + ' · ' + link.title
+  }
   updates.translate()
   news.translate()
   $('#sound').ariaLabel = t(muted ? 'Activer le son' : 'Couper le son')
@@ -125,7 +131,7 @@ function translate() {
 const modes = [...document.querySelectorAll<HTMLButtonElement>('#modes button')]
 let state: 'menu' | 'play' | 'pause' | 'end' = 'menu'
 let game: Game,
-  level = session.saved?.round ? 3 : (session.saved?.difficulty ?? 0),
+  level = session.saved?.mode ?? 0,
   last = 0,
   mounted = false,
   muted = false
@@ -170,39 +176,7 @@ document.addEventListener('pointerup', activateAudio, true)
 document.addEventListener('keydown', activateAudio, true)
 document.addEventListener('click', activateAudio, true)
 function sound(name: string) {
-  if (!audio || muted) return
-  const ctx = audio
-  const notes: Record<string, number[]> = {
-    coin: [880, 1320],
-    bonus: [530, 790, 1060],
-    alert: [340, 250],
-    end: [392, 294],
-    win: [520, 650, 780, 1040],
-    step: [115],
-    bark: [214, 315, 175],
-    tick: [660],
-    action: [440, 550],
-  }
-  notes[name].forEach((frequency, i) => {
-    const at = ctx.currentTime + i * 0.085,
-      osc = ctx.createOscillator(),
-      gain = ctx.createGain()
-    osc.type = name === 'bark' ? 'sawtooth' : 'triangle'
-    osc.frequency.value = frequency
-    if (name === 'bark') {
-      osc.frequency.exponentialRampToValueAtTime(frequency * 1.65, at + 0.022)
-      osc.frequency.exponentialRampToValueAtTime(frequency * 0.48, at + 0.115)
-    }
-    gain.gain.setValueAtTime(
-      name === 'step' || name === 'bark' ? 0.035 : 0.085,
-      at,
-    )
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18)
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start(at)
-    osc.stop(at + 0.19)
-  })
+  if (audio && !muted && !document.hidden) playEffect(audio, name)
 }
 $('#sound').onclick = () => {
   muted = !muted
@@ -217,16 +191,16 @@ function saveProfile() {
   if (!session.saveProfile()) $('#unsaved').hidden = false
 }
 function checkpoint() {
-  session.invalidSave = false
-  $('#saveError').textContent = t('Sauvegarde indisponible sur ce navigateur.')
+  if (!session.invalidSave)
+    $('#saveError').textContent = t('Sauvegarde indisponible sur ce navigateur.')
   const ok = session.checkpoint(game)
   $('#saveError').hidden = ok
   return ok
 }
 function syncOptions() {
-  $('#theme').textContent = t(themes[profile.theme])
+  $('#theme').textContent = t(themeChoices[profile.theme])
   $('#theme').ariaLabel =
-    t(themes[profile.theme]) + ', ' + t('Changer de maison')
+    t(themeChoices[profile.theme]) + ', ' + t('Changer de maison')
   $('#night').textContent = profile.night ? t('🌙 Nuit') : t('☀️ Jour')
   $('#night').setAttribute('aria-pressed', String(profile.night))
   $('#shop').textContent = t('Boutique') + ' · ' + profile.coins + ' 🪙'
@@ -238,7 +212,7 @@ setupShop(profile, () => {
   sound('bonus')
 })
 $('#theme').onclick = () => {
-  profile.theme = (profile.theme + 1) % themes.length
+  profile.theme = (profile.theme + 1) % themeChoices.length
   saveProfile()
   syncOptions()
 }
@@ -273,10 +247,16 @@ function encounter(g: Game) {
 }
 
 function progress(g: Game, shared = false) {
+  const paid = session.payEvent(g)
+  if (paid === null) $('#unsaved').hidden = false
+  if (paid !== false) nextSave = 0
   for (const key of g.neighborhood.awards)
     if (!profile.unlocked.includes(key)) reward(key, 0)
   if (g.result === 'Toutes les pièces !' && !g.wonRecorded) {
     if (session.victory(g)) reward('pair', 0)
+    const badges = session.houseRewards(g)
+    for (const id of badges) reward(id, 0)
+    messages.complete(g, badges)
     saveProfile()
   }
   messages.update(g, shared)
@@ -291,6 +271,7 @@ function refresh() {
   $('#last').textContent = String(previous)
   $('#best').textContent = '★ ' + best
   const duration = modeFor(session.configuration.current, level).seconds
+  const floors = level === 4 ? 2 : level + 1
   $('#details').textContent =
     level === 3
       ? t(
@@ -303,9 +284,9 @@ function refresh() {
             String(duration % 60).padStart(2, '0')
           : duration / 60 + ' min') +
         ' · ' +
-        (level ? t('{0} niveaux', level + 1) : t('1 niveau')) +
+        (level === 4 ? t('Normal avec des événements') : floors === 1 ? t('1 niveau') : t('{0} niveaux', floors)) +
         ' · ' +
-        20 * (level + 1) +
+        20 * floors +
         ' ' +
         t('pièces')
   modes.forEach((b, i) => b.setAttribute('aria-pressed', String(i === level)))
@@ -414,6 +395,7 @@ function show(next: typeof state) {
   $('#result').hidden = state === 'menu'
   const saved = state === 'menu' && session.saved
   $('#preferences').hidden = state !== 'menu'
+  $('#links').hidden = state !== 'menu'
   $('#continue').hidden = !saved
   $('#home').textContent = t(
     state === 'pause' && $('#saveError').hidden
@@ -475,7 +457,7 @@ $('#continue').onclick = () => {
   if (session.saved) startGame(session.saved)
 }
 $('#go').onclick = () => {
-  if (state === 'menu' && (session.saved || session.invalidSave)) {
+  if (state === 'menu' && session.saved) {
     replace.showModal()
     $('#cancel').focus()
     return
@@ -488,7 +470,7 @@ function startGame(saved: Game | null = null) {
   function begin() {
     closeBriefing()
     game = pending
-    level = game.round ? 3 : game.difficulty
+    level = game.mode
     if (!mounted) {
       mount(view)
       mounted = true
@@ -496,7 +478,7 @@ function startGame(saved: Game | null = null) {
     overview = false
 
     void identity.usage({
-      mode: level,
+      mode: level === 4 ? 8 : level,
       event: !saved || !game.elapsed ? 'start' : 'resume',
     })
     encounter(game)
@@ -573,7 +555,7 @@ window.onkeydown = (e) => {
 window.onkeyup = (e) => keys.delete(e.code)
 function finish() {
   void identity.usage({
-    mode: level,
+    mode: level === 4 ? 8 : level,
     event:
       game.result === 'Attrapé !'
         ? 'caught'
@@ -608,7 +590,7 @@ function finish() {
     $('#result').textContent +=
       ' · +' + game.bonusCoins + ' 🪙 ' + t('en boutique')
   sound(record || game.score === game.total ? 'win' : 'end')
-  if (record || game.score === game.total)
+  if ((record || game.score === game.total) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     for (let i = 0; i < 36; i++) {
       const spark = document.createElement('i')
       spark.className = 'spark'
@@ -624,7 +606,6 @@ function label(id: string, value: string) {
   if (el.textContent !== value) el.textContent = value
 }
 const view = $('#view')
-let barking = false
 const duo = lobby(
   (g) => {
     if (!mounted) {
@@ -632,7 +613,6 @@ const duo = lobby(
       mounted = true
     }
     game = g
-    barking = false
     encounter(g)
     overview = false
     show('play')
@@ -643,11 +623,13 @@ const duo = lobby(
   () => show('menu'),
   identity.usage,
   (g) => {
-    if (g.neighborhood.dog?.phase === 'bark' && !barking) sound('bark')
-    barking = g.neighborhood.dog?.phase === 'bark'
     progress(g, true)
+    if (g.result && g.mode === 4) session.finishDuo(g)
   },
   profile,
+  sound,
+  (night) => session.records(9, night),
+  () => session.lastTheme,
 )
 const overviewButton = $('#overview')
 let overview = false
@@ -698,7 +680,7 @@ function hud() {
     'pop',
     game.flash > 0.45 && game.message === '+1',
   )
-  progress(game)
+  progress(game, duo.active)
   $('#floor').classList.toggle('secret', game.secret)
   label('#score', game.score + ' / ' + game.total)
   label(
@@ -760,7 +742,7 @@ function hud() {
         ? '<div style="--pct:' +
           Math.ceil((100 * v) / (i >= 2 ? 10 : 5)) +
           '%">' +
-          (i === 3 ? '🪶' : icons[i]) +
+          effectIcons[i] +
           ' ' +
           Math.ceil(v) +
           's</div>'

@@ -1,5 +1,5 @@
 import { showBriefing, closeBriefing, waitingBriefing } from './briefing'
-import type { Profile } from '../../domain/profile'
+import { themeChoices, type Profile } from '../../domain/profile'
 import { report as renderReport } from './exploits'
 import QRCode from 'qrcode'
 import QrScanner from 'qr-scanner'
@@ -11,7 +11,8 @@ import { t } from './i18n'
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.querySelector<T>('#' + id)!
-const modes = ['Facile', 'Normal', 'Difficile', 'Défi']
+const modes = ['Facile', 'Normal', 'Difficile', 'Défi', 'Surprises']
+const usageMode = (mode: number) => mode === 4 ? 9 : mode + 4
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const valid = (s: string) => /^[A-Z2-9]{6}$/.test(s)
 export function lobby(
@@ -20,6 +21,9 @@ export function lobby(
   report: (data: Usage) => void,
   progress: (g: Game) => void,
   profile: Profile,
+  sound: (name: string) => void,
+  records: (night: boolean) => number[],
+  lastTheme: () => number,
 ) {
   const panel = get<HTMLDialogElement>('lobby'),
     code = get<HTMLInputElement>('roomCode')
@@ -96,6 +100,12 @@ export function lobby(
   }
   function choose(n: number) {
     mode = n
+    const details = [t(themeChoices[profile.theme]), t(profile.night ? '🌙 Nuit' : '☀️ Jour')]
+    if (mode === 4) {
+      const [previous, best] = records(profile.night)
+      details.push(t('Normal avec des événements'), t('Dernier score') + ' ' + previous, t('Record') + ' ' + best)
+    }
+    get('duoDetails').textContent = details.join(' · ')
     buttons.forEach((b, i) => {
       b.textContent = t(modes[i])
       b.setAttribute('aria-pressed', String(i === mode))
@@ -118,6 +128,8 @@ export function lobby(
       frame.round,
       frame.bank,
       frame.rules,
+      [],
+      frame.self.theme,
     )
     Object.assign(preview, frame.self)
     frame.owners.forEach((o, i) => Object.assign(preview.owners[i], o))
@@ -145,6 +157,8 @@ export function lobby(
         frame.round,
         frame.bank,
         frame.rules,
+        [],
+        frame.self.theme,
       )
     const g = game!
     Object.assign(g, frame.self)
@@ -173,12 +187,13 @@ export function lobby(
       play(g)
       // The first player can have put the tablet to sleep while waiting.
       if (document.hidden && socket?.readyState === 1) socket.send('pause')
-      usage({ mode: frame.mode + 4, event: 'start' })
+      usage({ mode: usageMode(frame.mode), event: 'start' })
     }
+    frame.sounds.forEach(sound)
     progress(g)
     if (g.result) {
       usage({
-        mode: frame.mode + 4,
+        mode: usageMode(frame.mode),
         event:
           g.result === 'Attrapé !'
             ? 'caught'
@@ -192,6 +207,7 @@ export function lobby(
         ready.textContent = t('Maison suivante ›')
       } else {
         disconnect()
+        choose(mode)
         display('')
       }
       status.textContent = result
@@ -240,12 +256,19 @@ export function lobby(
     url.searchParams.set('room', room)
     url.searchParams.set('live', '1')
     url.searchParams.set('intro', '1')
+    url.searchParams.set('houses', '1')
     if (rejoining) url.searchParams.set('resume', '1')
     else {
       url.searchParams.set('animal', String(profile.animal))
       url.searchParams.set('costume', String(profile.equipped))
     }
-    if (create) url.searchParams.set('create', String(mode))
+    if (create) {
+      url.searchParams.set('create', String(mode))
+      url.searchParams.set('theme', String(profile.theme))
+      if (profile.theme === 6 && lastTheme() >= 0)
+        url.searchParams.set('lastTheme', String(lastTheme()))
+      url.searchParams.set('night', profile.night ? '1' : '0')
+    }
     const ws = new WebSocket(url, ['raton', token])
     socket = ws
     let live = false,
@@ -273,7 +296,7 @@ export function lobby(
       } else if (msg.event === 'lost') display('Reconnexion…', true)
       else if (typeof msg.seat === 'number') {
         if (retryUntil && game && !introducing)
-          usage({ mode: msg.mode + 4, event: 'resume' })
+          usage({ mode: usageMode(msg.mode), event: 'resume' })
         clearRetry()
         admitted = true
         live = !!msg.live

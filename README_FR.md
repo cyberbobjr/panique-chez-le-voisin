@@ -24,10 +24,13 @@ Chaque maison est générée avec ses pièces, ses meubles, ses cachettes et ses
 | Normal | 40 pièces, 2 niveaux, 3 minutes |
 | Difficile | 60 pièces, 3 niveaux, 3 minutes |
 | Défi | Série de maisons sans fin. Toutes les pièces sont requises pour passer à la suivante, et le score se cumule. |
+| Surprises | 40 pièces sur deux étages, avec une annonce avant chaque événement. En solo ou à deux. |
 
 En Défi, deux propriétaires patrouillent dès la maison 11. Les maisons 5, 10, 15 et suivantes sont secrètes et cachent un trésor facultatif par étage.
 
-Quatre décors sont proposés : villa, maison des robots, château et aquarium. Chacun se joue de jour ou de nuit, avec des records séparés.
+Choisis la villa, la maison des robots, le château, l’aquarium, la pâtisserie ou le magasin de jouets, ou laisse le jeu choisir. Marche doucement sur le parquet, découvre un passage secret ou saute par-dessus une allée. Les records sont séparés entre le jour et la nuit.
+
+En Surprises et au fil du Défi, guette la panne, la pluie de pièces, le chien, le grand ménage et les ballons d’anniversaire. Les pièces bonus et les ballons rapportent des pièces de boutique. Tu peux gagner sans les ramasser.
 
 ### Voisins
 
@@ -56,7 +59,7 @@ Une mission du jour et un bilan des exploits complètent chaque maison.
 
 ### Boutique et collection
 
-Les pièces ramassées servent à débloquer 6 animaux et 11 costumes, tous combinables. La boutique contient aussi 20 succès et l’album gratuit des 7 personnages rencontrés.
+Les pièces ramassées servent à débloquer 6 animaux et 11 costumes, tous combinables. La boutique contient aussi 35 succès et l’album gratuit des 7 personnages rencontrés.
 
 | Animaux | Costumes |
 | --- | --- |
@@ -129,7 +132,9 @@ Le projet est écrit en TypeScript, avec Three.js pour le rendu et un secours Ca
 | `frontend/application/` | Sessions, records, sauvegardes et contrats externes |
 | `frontend/adapters/` | Interface, entrées, rendu, son, traductions et stockage local |
 | `duo/` | Serveur des salons à deux |
-| `functions/`, `server/`, `migrations/` | API, profils et base de données |
+| `functions/`, `server/api.ts` | Points d’entrée et traitement des requêtes HTTP |
+| `server/application/`, `server/adapters/` | Ports de persistance et adaptateur D1 injecté depuis `server/cloudflare.ts` |
+| `migrations/` | Schéma de la base |
 | `dashboard/`, `admin/` | Pilotage des réglages et diagnostic local |
 | `tests/` | Tests du moteur, des services et du navigateur |
 
@@ -149,6 +154,7 @@ Les noms des services et du domaine correspondent au déploiement d’origine. I
 
 - [Guide du joueur](LISEZ-MOI.txt)
 - [Voisins et équilibrage](docs/VOISINS.md)
+- [Maisons, événements et critères des succès](docs/HOUSES.md)
 - [Services en ligne](docs/EN-LIGNE.md)
 - [Décisions de conception](docs/adr/README.md)
 - [Évolutions prévues](PLAN.md)

@@ -6,16 +6,33 @@ Versions before 1.7.0 were reconstructed from archived guides, screenshots and d
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-31 · Wild houses
+
 ### Added
 
 - MIT license, changelog and screenshots of the current game.
 - Local configuration files created automatically from templates by `npm install`.
+- Bakery and toy store, 17 house mechanics, six illustrated introductions and 15 additional badges.
+- Surprises in solo and duo, five timed events, separate day and night records and configurable Challenge tiers.
+- GitHub and Ko-fi links on the home screen and localized house controls in all six languages.
 
 ### Changed
 
 - README focused on the current game, its installation and how to run it, in English (`README.md`) and French (`README_FR.md`).
 - Changelog written in English.
 - Cloudflare identifiers moved to local files ignored by Git.
+- Typed action, mission and catalog keys separate display language from gameplay. Duo sends mechanisms for the visible floor during play.
+- Each floor keeps its feather and 20 required coins. Additional powers, web traps and event rewards are limited by theme.
+- The HTTP adapter receives typed ports for access, settings, profiles and statistics. D1 queries and batches live in the persistence adapter.
+
+### Fixed
+
+- Moving toys can leave a narrow doorway. The handyman can see the near side of a closed escape door.
+- A stale save or repeated network frame cannot pay a collected event reward twice.
+
+### Compatibility
+
+- Schema 5 keeps the legacy generator for games saved with schemas 1–4. Old profiles, purchases and records keep their identifiers. Duo requires matching house protocol support. No D1 migration.
 
 ## [1.7.0] - 2026-12-31 · Funny neighbors
 

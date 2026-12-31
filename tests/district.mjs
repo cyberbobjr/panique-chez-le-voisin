@@ -99,7 +99,8 @@ test('migration réelle 1.6.1, pas de nouveau voisin imposé en cours de partie'
   )
   assert.deepEqual([...g.floor.items], JSON.parse(raw).game.floors[0].items)
   const saved = JSON.parse(encode(g))
-  assert.equal(saved.schema, 4)
+  assert.equal(saved.schema, 5)
+  assert.equal(saved.game.generator, 1)
   for (const mutate of [
     (s) => (s.owners[0].special.phase = 'sleep'),
     (s) => (s.owners[0].special.job = 'closed'),
@@ -156,7 +157,8 @@ test('album et huit succès gratuits, chaque maison et récompense une seule foi
   }
   resumed.saveProfile()
   const p = new Session(store).profile
-  assert.equal(p.unlocked.length, 9)
+  assert.equal(p.unlocked.length, 24)
+  assert.deepEqual(p.unlocked, ['coin', ...awards.slice(12).map(([id]) => id)])
   assert.equal(p.coins, 57)
   assert.deepEqual(p.owned, [0, 2])
   assert.deepEqual(p.animals, [0, 3])
@@ -245,7 +247,7 @@ test('salon, départ commun, reconnexion avant et après départ, pause et maiso
   const r = new Room()
   function connect(id, suffix = '') {
     const request = new Request(
-      'https://local/api/room?live=1&intro=1' + suffix,
+      'https://local/api/room?live=1&intro=1&houses=1' + suffix,
       {
         headers: {
           'Sec-WebSocket-Protocol': 'raton, ' + id.repeat(32),
@@ -317,4 +319,41 @@ test('salon, départ commun, reconnexion avant et après départ, pause et maiso
   assert(r.game.players[0].elapsed > 0)
   guest.input('leave')
   assert(!r.game)
+
+  // Both seats must survive a lost link while the landing is reserved and
+  // a countdown is about to cross its phase boundary.
+  t.mock.method(Math, 'random', () => 1 / 4294967296)
+  connect('a', '&create=4&theme=5')
+  connect('b')
+  for (const socket of r.sockets) socket.input('begin')
+  const toy = r.game.players[0]
+  const spring = toy.mechanisms[0].find((m) => m.kind === 'spring')
+  toy.p = pos(spring.n)
+  r.sockets[0].input(JSON.stringify({ x: 0, y: 0, action: true }))
+  step()
+  assert(toy.motion.jump > 0)
+  Object.assign(toy.calendar, {
+    phase: 'warning',
+    kind: 'rain',
+    left: 0.025,
+    serial: 1,
+    duration: 15,
+  })
+  for (const [i, id] of ['a', 'b'].entries()) {
+    const frozen = structuredClone([toy.motion, toy.calendar, toy.mechanisms])
+    r.sockets[i].close()
+    step()
+    assert.deepEqual([toy.motion, toy.calendar, toy.mechanisms], frozen)
+    assert.equal(connect(id, '&resume=1').status, 101)
+    step()
+    step()
+    const frame = r.sockets[i].messages.at(-1).frame
+    assert.equal(frame.self.calendar.phase, 'active')
+    assert.equal(frame.self.calendar.serial, 1)
+    assert((i ? frame.partner.jump : frame.self.motion.jump) > 0)
+  }
+  for (let i = 0; i < 12; i++) step()
+  assert.equal(toy.motion.jump, 0)
+  assert.equal(toy.neighborhood.awards.filter((id) => id === 'jump').length, 1)
+  r.sockets[0].input('leave')
 })

@@ -7,7 +7,7 @@ import { Game, pos, cell, distance, start } from '../frontend/domain/game.ts'
 import { Duo, still } from '../frontend/domain/duo.ts'
 import { validRules, defaults } from '../frontend/domain/rules.ts'
 import { validAlias, validIdentity } from '../frontend/domain/identity.ts'
-import { handle } from '../server/api.ts'
+import { handle } from '../server/cloudflare.ts'
 import { authorize } from '../server/access.ts'
 
 const rules = {
@@ -64,7 +64,7 @@ test('cache validé, dernière valeur utilisable hors ligne, séries et reprise 
   assert.deepEqual(new Session(s).configuration.current, defaults)
 })
 test('ancien format et contrôle des limites de configuration', () => {
-  const old = JSON.parse(encode(new Game(3, 10, 11)))
+  const old = JSON.parse(encode(new Game(3, 10, 11, 0, defaults, [], 0, 1)))
   old.schema = 1
   delete old.game.rules
   assert.equal(decode(JSON.stringify(old)).owners.length, 2)

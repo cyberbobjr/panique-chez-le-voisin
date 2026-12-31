@@ -1,5 +1,5 @@
-import { settings } from '../../server/api.ts'
-import type { Env } from '../../server/api.ts'
+import { settings } from '../../server/cloudflare.ts'
+import type { Env } from '../../server/cloudflare.ts'
 import type { DurableObjectNamespace } from '@cloudflare/workers-types'
 
 export async function onRequest({

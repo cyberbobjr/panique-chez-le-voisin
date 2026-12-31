@@ -99,9 +99,9 @@ export function setupProfiles(refresh: () => void) {
     const body = table.tBodies[0]
     body.replaceChildren()
     const modes = ['Facile', 'Normal', 'Difficile', 'Défi']
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       const row = body.insertRow()
-      row.insertCell().textContent = (i >= 4 ? '② ' : '') + t(modes[i % 4])
+      row.insertCell().textContent = (i >= 4 && i !== 8 ? '② ' : '') + t(i >= 8 ? 'Surprises' : modes[i % 4])
       for (const event of ['start', 'resume', 'win', 'caught', 'timeout'])
         row.insertCell().textContent = String(total(event, i))
     }

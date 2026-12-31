@@ -346,6 +346,12 @@
     #neighbors td:first-child { white-space: nowrap; text-align: left; }
     #timings { display:grid; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap:14px; margin-top:1rem }
     #timings label { display:grid; align-content:end; gap:6px; }
+    #houses summary { cursor:pointer; padding: 14px 0; font-weight:700; }
+    #houses details { border-top: 1px solid #8794ab55; }
+    #houses .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:10px 0 22px; }
+    #houses label { display:grid; align-content:end; gap:6px; }
+    #houses input { min-width:0; max-width:100%; }
+    #houses input[type=checkbox] { width:22px; height:22px; }
     #balance input {
       max-width: 142px;
       min-width: 76px;
@@ -503,6 +509,11 @@
               </table>
             </div>
             <div id="timings"></div>
+          </section>
+          <section>
+            <h2 data-t>Maisons en folie</h2>
+            <p data-t>Les poids de 0 à 100 règlent le choix automatique. Le choix manuel reste prioritaire.</p>
+            <div id="houses"></div>
           </section>
           <main>
             <section>

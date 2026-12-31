@@ -1,10 +1,15 @@
 import { animals, costumes } from './profile.ts'
 import { Game, distance, cell, paths } from './game.ts'
 import type { Rules } from './rules.ts'
+import { advanceEvents, endEvents } from './events.ts'
+import { advanceMechanisms, sheltered } from './mechanics.ts'
 
 export type Input = { x: number; y: number; action: boolean }
 export const still = (): Input => ({ x: 0, y: 0, action: false })
 export type Partner = {
+  jump?: number
+  sticky?: number
+  sheltered?: boolean
   p: Game['p']
   z: number
   animal: number
@@ -27,6 +32,7 @@ export function canRescue(g: Game, other: Partner) {
   return here === there || route[here] === there || route[route[here]] === there
 }
 export class Duo {
+  private sounds: string[][] = [[], []]
   players: Game[]
   captured = [false, false]
   mode: number
@@ -41,6 +47,16 @@ export class Duo {
     guest.feats = lead.feats
     guest.owners = lead.owners
     guest.neighborhood = lead.neighborhood
+    guest.calendar = lead.calendar
+    guest.mechanisms = lead.mechanisms
+    guest.night = lead.night
+    lead.setPeer(guest)
+    guest.setPeer(lead)
+    for (const g of [lead, guest]) g.sound = (name) => {
+      if (['step','coin','action','slip'].includes(name)) return
+      for (const queue of this.sounds)
+        if (queue.length < 6 && !queue.includes(name)) queue.push(name)
+    }
     guest.p.y -= 1
     guest.costume = 3
     guest.theme = lead.theme
@@ -67,6 +83,9 @@ export class Duo {
       hidden,
       boxed: this.players[i].kit.box,
       captured: this.captured[i],
+      jump: this.players[i].motion.jump,
+      sticky: this.players[i].motion.sticky,
+      sheltered: sheltered(this.players[i]),
     }
   }
   next() {
@@ -80,8 +99,10 @@ export class Duo {
     a.time = Math.max(0, a.time - dt)
     if (!a.time) {
       a.result = b.result = 'Temps écoulé !'
+      endEvents(this.players)
       return
     }
+    advanceMechanisms(this.players, dt)
     for (const [i, g] of this.players.entries()) {
       const input = inputs[i],
         other = this.players[1 - i]
@@ -103,6 +124,7 @@ export class Duo {
     }
     b.score = a.score
     b.time = a.time
+    advanceEvents(this.players, dt, this.captured)
     if (this.captured[0]) b.advancePatrols(dt)
     else a.advancePatrols(dt, this.captured[1] ? undefined : b)
     this.players.forEach((g, i) => {
@@ -110,8 +132,9 @@ export class Duo {
     })
     if (this.captured.every(Boolean)) a.result = b.result = 'Attrapé !'
     else if (a.score === a.total) a.result = b.result = 'Toutes les pièces !'
+    if (a.result) endEvents(this.players)
   }
-  frame(i: number) {
+  frame(i: number, preview = false) {
     const g = this.players[i]
     const {
       p,
@@ -139,11 +162,16 @@ export class Duo {
     const f = g.floor
     return {
       seed: g.seed,
+      sounds: this.sounds[i].splice(0),
       mode: this.mode,
       round: g.round,
       bank: g.bank,
       rules: g.rules,
       self: {
+        calendar: g.calendar,
+        mechanisms: preview ? g.mechanisms : g.mechanisms.map((list,z)=>z === g.z ? list : []),
+        motion: g.motion,
+        night: g.night,
         feats: g.feats,
         kit: g.kit,
         quiet: g.quiet,

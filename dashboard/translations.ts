@@ -9,6 +9,21 @@ const language = setLanguage(
 document.documentElement.lang = language
 const index = languages.indexOf(language)
 const rows = `
+Les poids de 0 à 100 règlent le choix automatique. Le choix manuel reste prioritaire.|Weights from 0 to 100 control automatic selection. Manual choices take priority.|Os pesos de 0 a 100 controlam a seleção automática. A escolha manual tem prioridade.|Los pesos de 0 a 100 controlan la selección automática. La elección manual tiene prioridad.|Gewichte von 0 bis 100 steuern die automatische Auswahl. Die manuelle Auswahl hat Vorrang.|I pesi da 0 a 100 regolano la selezione automatica. La scelta manuale ha la precedenza.
+Vérifie les poids des maisons et les paliers.|Check the house weights and tiers.|Verifica os pesos das casas e os níveis.|Revisa los pesos de las casas y los niveles.|Prüfe die Hausgewichte und Stufen.|Controlla i pesi delle case e i livelli.
+@houses.density|Densité|Density|Densidade|Densidad|Dichte|Densità
+@houses.speed|Mobiles (%)|Moving objects (%)|Objetos móveis (%)|Objetos móviles (%)|Bewegliche Objekte (%)|Oggetti mobili (%)
+@houses.range|Portée (cases)|Range (tiles)|Alcance (casas)|Alcance (casillas)|Reichweite (Felder)|Portata (caselle)
+@houses.cycle|Cycle (s)|Cycle (s)|Ciclo (s)|Ciclo (s)|Zyklus (s)|Ciclo (s)
+@houses.slide|Glissade (%)|Sliding (%)|Deslize (%)|Deslizamiento (%)|Rutschen (%)|Scivolata (%)
+@houses.jet|Jet (1/100)|Water jet (1/100)|Jato (1/100)|Chorro (1/100)|Wasserstrahl (1/100)|Getto (1/100)
+@houses.sticky|Vitesse collée (%)|Sticky speed (%)|Velocidade com chocolate (%)|Velocidad con chocolate (%)|Tempo mit Schokolade (%)|Velocità con cioccolato (%)
+@houses.steps|Pas de farine|Flour steps|Passos de farinha|Pasos de harina|Mehlspuren|Passi nella farina
+@houses.delay|Début calme (s)|Quiet start (s)|Início calmo (s)|Inicio tranquilo (s)|Ruhiger Start (s)|Inizio tranquillo (s)
+@houses.warning|Annonce (s)|Warning (s)|Aviso (s)|Aviso (s)|Vorwarnung (s)|Avviso (s)
+@houses.rest|Accalmie (s)|Rest (s)|Descanso (s)|Descanso (s)|Ruhezeit (s)|Tregua (s)
+@houses.duration|Effet hors pluie (s)|Effect except rain (s)|Efeito sem chuva (s)|Efecto salvo lluvia (s)|Effekt außer Regen (s)|Effetto esclusa pioggia (s)
+@houses.reward|Gain par objet|Reward per item|Ganho por objeto|Premio por objeto|Gewinn pro Objekt|Premio per oggetto
 Poids de 0 à 100. Zéro désactive le voisin. Pour le chien, indique un pourcentage.|Weights from 0 to 100. Zero disables a neighbor. Enter a percentage for the dog.|Pesos de 0 a 100. Zero desativa o vizinho. Para o cão, indica uma percentagem.|Pesos de 0 a 100. Cero desactiva al vecino. Para el perro, indica un porcentaje.|Gewichte von 0 bis 100. Null deaktiviert den Nachbarn. Für den Hund gilt ein Prozentsatz.|Pesi da 0 a 100. Zero disattiva il vicino. Per il cane indica una percentuale.
 Le chien accompagne un ou deux voisins et se repose après chaque visite.|The dog joins one or two neighbors and rests for one game after each visit.|O cão acompanha um ou dois vizinhos e descansa uma partida após cada visita.|El perro acompaña a uno o dos vecinos y descansa una partida después de cada visita.|Der Hund begleitet ein oder zwei Nachbarn und setzt nach jedem Besuch eine Runde aus.|Il cane accompagna uno o due vicini e riposa per una partita dopo ogni visita.
 Sommeil|Sleep|Sono|Sueño|Schlaf|Sonno
@@ -90,5 +105,12 @@ Version dépassée. Actualise la page.|Stale version. Refresh the page.|Versão 
   .trim()
   .split('\n')
   .map((s) => s.split('|'))
-export const t = (key: string) =>
-  rows.find((r) => r[0] === key)?.[index] ?? game(key)
+const messages = new Map<string,string>()
+for (const cells of rows) {
+  const key = cells[0].startsWith('@') ? cells.shift()!.slice(1) : cells[0]
+  if (cells.length !== languages.length || cells.some(v=>!v)) throw Error('Translation: '+key)
+  messages.set(key,cells[index])
+}
+export const t = (key:string) => messages.get(key) ?? game(key)
+export const modeTitle = (mode:number) => t(['Facile','Normal','Difficile','Défi','Surprises'][mode])
+export const tierTitle = () => t('Dès la maison')

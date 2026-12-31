@@ -1,3 +1,5 @@
+import { Action } from '../../domain/actions.ts'
+
 export const languages = ['fr', 'en', 'pt', 'es', 'de', 'it']
 const table = new Map<string, string[]>()
 let index = 0
@@ -13,11 +15,84 @@ export function t(key: string, ...values: number[]) {
 }
 const rows = `
 Nouveautés|What’s new|Novidades|Novedades|Neuigkeiten|Novità
-Drôles de voisins|Funny neighbors|Vizinhos divertidos|Vecinos curiosos|Lustige Nachbarn|Vicini buffi
-Rencontre le dormeur, le détective, le sportif, la mamie et le bricoleur !|Meet the sleepyhead, detective, athlete, granny and handyman!|Conheça o dorminhoco, o detetive, o atleta, a vovó e o faz-tudo!|¡Conoce al dormilón, al detective, al deportista, a la abuela y al manitas!|Lerne die Schlafmütze, den Detektiv, den Sportler, die Oma und den Tüftler kennen!|Conosci il dormiglione, il detective, lo sportivo, la nonna e il tuttofare!
-Le chien pisteur a du flair ! Trouve une friandise pour le distraire.|The tracker dog has a great nose! Find a treat to distract him.|O cão farejador tem um ótimo faro! Ache um petisco para distraí-lo.|¡El perro rastreador tiene buen olfato! Busca una golosina para distraerlo.|Der Spürhund hat eine gute Nase! Finde ein Leckerli, um ihn abzulenken.|Il cane da fiuto ha un gran naso! Cerca un bocconcino per distrarlo.
-Avant chaque maison, découvre qui t’attend et comment lui échapper.|Before each house, see who’s waiting and how to get away.|Antes de cada casa, veja quem está lá e como escapar.|Antes de entrar en cada casa, descubre quién te espera y cómo escapar.|Sieh vor jedem Haus, wer dort wartet und wie du entkommst.|Prima di ogni casa scopri chi ti aspetta e come scappare.
-Remplis ton album gratuit dans l’onglet Voisins et gagne 8 nouveaux succès !|Fill your free album in the Neighbors tab and earn 8 new badges!|Complete o álbum grátis na aba Vizinhos e ganhe 8 novas conquistas!|¡Completa tu álbum gratis en la pestaña Vecinos y consigue 8 logros nuevos!|Fülle dein kostenloses Album unter Nachbarn und sammle 8 neue Erfolge!|Completa il tuo album gratuito nella scheda Vicini e ottieni 8 nuovi premi!
+Maisons en folie|Wild houses|Casas malucas|Casas alocadas|Verrückte Häuser|Case pazze
+Explore la Pâtisserie et le Magasin de jouets !|Explore the Bakery and Toy Shop!|Explore a Confeitaria e a Loja de brinquedos!|¡Explora la Pastelería y la Juguetería!|Entdecke die Konditorei und den Spielzeugladen!|Esplora la Pasticceria e il Negozio di giocattoli!
+Saute sur les trampolines, évite les jets et trouve les passages secrets.|Bounce on trampolines, dodge water jets and find secret passages.|Pule nos trampolins, desvie dos jatos e ache passagens secretas.|Salta en trampolines, esquiva chorros y descubre pasadizos secretos.|Hüpf auf Trampolinen, weich Wasserstrahlen aus und finde Geheimgänge.|Salta sui trampolini, evita i getti e trova i passaggi segreti.
+En mode Surprises et en Défi, guette la pluie de pièces et les ballons !|In Surprises and Challenge, look out for coin showers and balloons!|Em Surpresas e no Desafio, fique de olho na chuva de moedas e nos balões!|¡En Sorpresas y en el Reto, busca la lluvia de monedas y los globos!|Achte bei Überraschungen und in der Serie auf Münzregen und Luftballons!|In Sorprese e nella Sfida, cerca la pioggia di monete e i palloncini!
+Gagne 15 nouveaux succès dans les six maisons.|Earn 15 new badges across all six houses.|Ganhe 15 novas conquistas nas seis casas.|Consigue 15 logros nuevos en las seis casas.|Sammle in den sechs Häusern 15 neue Erfolge.|Ottieni 15 nuovi premi nelle sei case.
+Liens externes|External links|Links externos|Enlaces externos|Externe Links|Link esterni
+Nouvel onglet|New tab|Nova aba|Nueva pestaña|Neuer Tab|Nuova scheda
+@theme.bakery|🧁 Pâtisserie|🧁 Bakery|🧁 Confeitaria|🧁 Pastelería|🧁 Konditorei|🧁 Pasticceria
+@theme.toys|🧸 Magasin de jouets|🧸 Toy Shop|🧸 Loja de brinquedos|🧸 Juguetería|🧸 Spielzeugladen|🧸 Negozio di giocattoli
+@theme.auto|🎲 Automatique|🎲 Automatic|🎲 Automático|🎲 Automático|🎲 Automatisch|🎲 Automatico
+Surprises|Surprises|Surpresas|Sorpresas|Überraschungen|Sorprese
+Des surprises en chemin !|Surprises ahead!|Surpresas a caminho!|¡Sorpresas en camino!|Überraschungen warten!|Sorprese in arrivo!
+Normal avec des événements|Normal with events|Normal com eventos|Normal con eventos|Normal mit Ereignissen|Normale con eventi
+@action.revealPassage|Révéler|Reveal|Revelar|Revelar|Entdecken|Svela
+@action.crossPassage|Traverser|Cross|Atravessar|Cruzar|Durchqueren|Attraversa
+@action.jump|Sauter|Jump|Pular|Saltar|Springen|Salta
+Réception occupée !|Landing spot taken!|Pouso ocupado!|¡Destino ocupado!|Landeplatz besetzt!|Arrivo occupato!
+@ev.soon|Bientôt|Soon|Em breve|Pronto|Bald|Tra poco
+@ev.end|Dernières secondes|Last seconds|Últimos segundos|Últimos segundos|Letzte Sekunden|Ultimi secondi
+@ev.blackout|Panne de courant|Power cut|Apagão|Apagón|Stromausfall|Blackout
+@ev.rain|Pluie de pièces|Coin shower|Chuva de moedas|Lluvia de monedas|Münzregen|Pioggia di monete
+@ev.dog|Chien en liberté|Dog on the loose|Cão solto|Perro suelto|Hund unterwegs|Cane libero
+@ev.clean|Grand ménage|Clean-up time|Faxina|Gran limpieza|Großputz|Grandi pulizie
+@ev.party|Anniversaire|Birthday|Aniversário|Cumpleaños|Geburtstag|Compleanno
+@ev.tip.blackout|Avance doucement !|Go slowly!|Vá devagar!|¡Ve despacio!|Geh langsam!|Vai piano!
+@ev.tip.rain|Attrape les bonus !|Catch the bonuses!|Pegue os bônus!|¡Atrapa los extras!|Sammle Boni!|Prendi i bonus!
+@ev.tip.dog|Trouve une friandise !|Find a treat!|Ache um petisco!|¡Busca una golosina!|Such ein Leckerli!|Cerca un bocconcino!
+@ev.tip.clean|Évite les robots !|Dodge the robots!|Desvie dos robôs!|¡Esquiva los robots!|Weich den Robotern aus!|Evita i robot!
+@ev.tip.party|Éclate les ballons !|Pop the balloons!|Estoure os balões!|¡Explota los globos!|Lass Ballons platzen!|Scoppia i palloncini!
+@mech.vacuum|Laisse passer l’aspirateur.|Let the vacuum pass.|Deixe o aspirador passar.|Deja pasar la aspiradora.|Lass den Saugroboter vorbei.|Lascia passare l’aspirapolvere.
+@mech.creak|Marche sur la pointe des pieds sur le parquet.|Tiptoe on the creaky floor.|Passe de mansinho pelo piso de madeira.|Camina de puntillas por el parqué.|Schleich über die knarrenden Dielen.|Vai in punta di piedi sul parquet.
+@mech.sleepDog|Chut, le chien dort !|Shh, the dog is asleep!|Psiu, o cão está dormindo!|¡Silencio, el perro duerme!|Psst, der Hund schläft!|Ssh, il cane dorme!
+@mech.gate|Regarde les voyants de la porte automatique.|Watch the lights on the automatic door.|Observe as luzes da porta automática.|Mira las luces de la puerta automática.|Achte auf die Lichter der Automatiktür.|Guarda le luci della porta automatica.
+@mech.belt|Suis les flèches du tapis pour accélérer.|Follow the belt arrows to speed up.|Siga as setas da esteira para acelerar.|Sigue las flechas de la cinta para acelerar.|Folge den Pfeilen auf dem Band für mehr Tempo.|Segui le frecce sul nastro per accelerare.
+@mech.sensor|Évite le faisceau du capteur.|Dodge the sensor beam.|Desvie do feixe do sensor.|Evita el rayo del sensor.|Meide den Sensorstrahl.|Evita il raggio del sensore.
+@mech.passage|Cherche un indice pour ouvrir un passage secret.|Look for a clue to open a secret passage.|Procure uma pista para abrir uma passagem secreta.|Busca una pista para abrir un pasadizo secreto.|Such einen Hinweis zum Geheimgang.|Cerca un indizio per aprire un passaggio segreto.
+@mech.armor|Attention aux armures, elles tombent avec fracas !|Watch out for armor. It falls with a crash!|Cuidado com as armaduras, elas caem com um estrondo!|¡Cuidado con las armaduras, hacen ruido al caer!|Vorsicht, Rüstungen fallen laut um!|Attenzione, le armature cadono con un gran botto!
+@mech.bridge|Pont levé ? Fais le tour !|Bridge up? Go around!|Ponte levantada? Dê a volta!|¿Puente levantado? ¡Da un rodeo!|Brücke oben? Nimm den Umweg!|Ponte alzato? Fai il giro!
+@mech.wet|Tourne plus tôt sur le sol glissant.|Turn early on slippery floors.|Vire antes no piso escorregadio.|Gira antes en el suelo resbaladizo.|Bieg auf glattem Boden früher ab.|Curva prima sul pavimento scivoloso.
+@mech.jet|Attends la fin du jet d’eau.|Wait for the water jet to stop.|Espere o jato de água parar.|Espera a que pare el chorro.|Warte, bis der Wasserstrahl aufhört.|Aspetta che il getto d’acqua finisca.
+@mech.tunnel|Dans le tunnel, personne ne te voit.|Nobody can see you in the tunnel.|Ninguém vê você no túnel.|Nadie te ve en el túnel.|Im Tunnel sieht dich niemand.|Nel tunnel nessuno ti vede.
+@mech.chocolate|Évite le chocolat, il colle aux pattes !|Avoid chocolate. It sticks to your paws!|Evite o chocolate, ele gruda nas patas!|¡Evita el chocolate, se pega a las patas!|Schokolade klebt an den Pfoten!|Evita il cioccolato, si attacca alle zampe!
+@mech.flour|La farine laisse des traces. Contourne-la !|Flour leaves tracks. Go around!|Farinha deixa pegadas. Dê a volta!|La harina deja huellas. ¡Rodéala!|Mehl hinterlässt Spuren. Geh außen herum!|La farina lascia impronte. Aggirala!
+@mech.car|Laisse filer les petites voitures.|Let the toy cars zip by.|Deixe os carrinhos passarem.|Deja pasar los cochecitos.|Lass die Spielzeugautos vorbei.|Lascia passare le macchinine.
+@mech.train|Attends le dernier wagon pour traverser.|Cross after the last train car.|Atravesse depois do último vagão.|Cruza tras el último vagón.|Warte auf den letzten Wagen.|Attraversa dopo l’ultimo vagone.
+@mech.spring|Utilise le trampoline pour sauter.|Use the trampoline to jump.|Use o trampolim para pular.|Usa el trampolín para saltar.|Spring mit dem Trampolin.|Usa il trampolino per saltare.
+@award.quietFloor|Pas un bruit|Not a sound|Nem um ruído|Ni un ruido|Kein Laut|Senza far rumore
+@award.tip.quietFloor|Traverse le parquet sans le faire grincer.|Cross the floor without a creak.|Atravesse o piso sem fazê-lo ranger.|Cruza el parqué sin que cruja.|Überquere die Dielen ohne Knarren.|Attraversa il parquet senza farlo scricchiolare.
+@award.sleepDog|Dors bien|Sleep tight|Bons sonhos|Dulces sueños|Schlaf gut|Sogni d’oro
+@award.tip.sleepDog|Passe près du chien sans le réveiller.|Pass the dog without waking it up.|Passe perto do cão sem acordá-lo.|Pasa junto al perro sin despertarlo.|Geh am Hund vorbei, ohne ihn zu wecken.|Passa accanto al cane senza svegliarlo.
+@award.laser|Entre les lasers|Between the lasers|Entre os lasers|Entre los láseres|Zwischen den Lasern|Tra i laser
+@award.tip.laser|Traverse la zone sans alerter le capteur.|Cross the area without tripping the sensor.|Atravesse a área sem ativar o sensor.|Cruza la zona sin activar el sensor.|Durchquere den Bereich unbemerkt vom Sensor.|Attraversa la zona senza attivare il sensore.
+@award.royal|Passage de roi|Royal shortcut|Atalho real|Atajo real|Königsweg|Scorciatoia reale
+@award.tip.royal|Découvre un passage secret.|Discover a secret passage.|Descubra uma passagem secreta.|Descubre un pasadizo secreto.|Entdecke einen Geheimgang.|Scopri un passaggio segreto.
+@award.armor|Quelle pagaille !|What a mess!|Que bagunça!|¡Qué lío!|So ein Chaos!|Che disastro!
+@award.tip.armor|Fais tomber une armure.|Knock over a suit of armor.|Derrube uma armadura.|Derriba una armadura.|Wirf eine Rüstung um.|Fai cadere un’armatura.
+@award.fish|Comme un poisson|Like a fish|Como um peixe|Como pez en el agua|Wie ein Fisch|Come un pesce
+@award.tip.fish|Traverse tout un tunnel.|Go all the way through a tunnel.|Atravesse um túnel inteiro.|Atraviesa un túnel entero.|Geh durch einen ganzen Tunnel.|Attraversa tutto un tunnel.
+@award.chocolate|Pattes chocolatées|Chocolate paws|Patas de chocolate|Patas de chocolate|Schokopfoten|Zampe di cioccolato
+@award.tip.chocolate|Traverse le chocolat puis termine la maison.|Cross the chocolate and finish the house.|Atravesse o chocolate e complete a casa.|Cruza el chocolate y completa la casa.|Lauf durch Schokolade und schließe das Haus ab.|Passa nel cioccolato e completa la casa.
+@award.flour|Tout en farine|Covered in flour|Cheio de farinha|Cubierto de harina|Voller Mehl|Tutto infarinato
+@award.tip.flour|Sème le détective après avoir laissé des traces de farine.|Lose the detective after leaving flour tracks.|Despiste o detetive após deixar pegadas de farinha.|Despista al detective tras dejar huellas de harina.|Schüttle den Detektiv nach einer Mehlspur ab.|Semina il detective dopo aver lasciato impronte di farina.
+@award.train|Attention au train !|Watch the train!|Cuidado com o trem!|¡Cuidado con el tren!|Achtung, Zug!|Occhio al treno!
+@award.tip.train|Traverse après le dernier wagon.|Cross after the last carriage.|Atravesse após o último vagão.|Cruza después del último vagón.|Überquere die Gleise nach dem letzten Wagen.|Passa dopo l’ultimo vagone.
+@award.jump|Quel bond !|What a leap!|Que salto!|¡Qué salto!|Was für ein Sprung!|Che salto!
+@award.tip.jump|Réussis ton atterrissage après un saut.|Land safely after a jump.|Pouse bem depois de um salto.|Aterriza bien después de un salto.|Lande sicher nach einem Sprung.|Atterra bene dopo un salto.
+@award.stars|Sous les étoiles|Under the stars|Sob as estrelas|Bajo las estrellas|Unter den Sternen|Sotto le stelle
+@award.tip.stars|Termine une maison pendant la panne.|Finish a house during a power cut.|Complete uma casa durante um apagão.|Completa una casa durante un apagón.|Schließe ein Haus beim Stromausfall ab.|Completa una casa durante il blackout.
+@award.pockets|Plein les poches|Full pockets|Bolsos cheios|Bolsillos llenos|Volle Taschen|Tasche piene
+@award.tip.pockets|Ramasse 3 bonus dans la même pluie.|Collect 3 bonuses in one coin shower.|Pegue 3 bônus na mesma chuva.|Recoge 3 extras en la misma lluvia.|Sammle 3 Boni im selben Münzregen.|Raccogli 3 bonus nella stessa pioggia.
+@award.birthday|Joyeux anniversaire !|Happy birthday!|Feliz aniversário!|¡Feliz cumpleaños!|Alles Gute zum Geburtstag!|Buon compleanno!
+@award.tip.birthday|Éclate 3 ballons à la même fête.|Pop 3 balloons at one party.|Estoure 3 balões na mesma festa.|Explota 3 globos en la misma fiesta.|Lass 3 Ballons auf einer Party platzen.|Fai scoppiare 3 palloncini alla stessa festa.
+@award.explorer|Grand explorateur|Great explorer|Grande explorador|Gran explorador|Großer Entdecker|Grande esploratore
+@award.tip.explorer|Termine une maison de chaque thème.|Finish a house in every theme.|Complete uma casa de cada tema.|Completa una casa de cada tema.|Schließe zu jedem Thema ein Haus ab.|Completa una casa per ogni tema.
+@award.surprise|Roi des surprises|King of surprises|Rei das surpresas|Rey de las sorpresas|König der Überraschungen|Re delle sorprese
+@award.tip.surprise|Gagne en mode Surprises après au moins un événement.|Win in Surprises after at least one event.|Vença em Surpresas após pelo menos um evento.|Gana en Sorpresas tras al menos un evento.|Gewinne bei Überraschungen nach mindestens einem Ereignis.|Vinci in Sorprese dopo almeno un evento.
+🎈 En Surprises et en Défi, guette les annonces. Les ballons et la pluie de pièces rapportent des bonus de boutique. Tu peux les ignorer.|🎈 Watch for alerts in Surprises and Challenge. Balloons and coin showers give optional shop bonuses.|🎈 Preste atenção aos avisos em Surpresas e no Desafio. Balões e chuvas de moedas dão bônus opcionais da loja.|🎈 Fíjate en los avisos en Sorpresas y en el Reto. Los globos y la lluvia de monedas dan extras opcionales para la tienda.|🎈 Achte bei Überraschungen und in der Serie auf Hinweise. Ballons und Münzregen bringen freiwillige Ladenboni.|🎈 Fai attenzione agli avvisi in Sorprese e nella Sfida. I palloncini e la pioggia di monete danno bonus facoltativi per il negozio.
+🏠 Chaque maison a ses astuces. Utilise le bouton d’action ou Espace pour sauter, révéler un passage ou traverser un tunnel.|🏠 Each house has its tricks. Use the action button or Space to jump, reveal a passage or cross a tunnel.|🏠 Cada casa tem seus truques. Use o botão de ação ou Espaço para pular, revelar uma passagem ou atravessar um túnel.|🏠 Cada casa tiene sus trucos. Usa el botón de acción o Espacio para saltar, revelar un pasadizo o cruzar un túnel.|🏠 Jedes Haus hat seine Tricks. Mit Aktion oder der Leertaste springst du, entdeckst Geheimgänge oder durchquerst Tunnel.|🏠 Ogni casa ha i suoi trucchi. Usa il tasto azione o Spazio per saltare, svelare un passaggio o attraversare un tunnel.
 Qui habite ici ?|Who lives here?|Quem mora aqui?|¿Quién vive aquí?|Wer wohnt hier?|Chi abita qui?
 Commencer|Start|Começar|Empezar|Los geht’s|Inizia
 Voisins|Neighbors|Vizinhos|Vecinos|Nachbarn|Vicini
@@ -46,50 +121,50 @@ Il te flaire et aboie pour prévenir les voisins.|He sniffs you out and barks to
 Donne-lui une friandise pour le distraire !|Give him a treat to distract him!|Dê um petisco para distraí-lo!|¡Dale una golosina para distraerlo!|Lenk ihn mit einem Leckerli ab!|Dagli un bocconcino per distrarlo!
 Découverte !|New discovery!|Descoberta!|¡Descubrimiento!|Neu entdeckt!|Scoperta!
 Friandise !|Dog treat!|Petisco!|¡Golosina!|Leckerli!|Bocconcino!
-Donner la friandise|Give treat|Dar petisco|Dar golosina|Leckerli geben|Dai bocconcino
+@action.feedDog|Donner la friandise|Give treat|Dar petisco|Dar golosina|Leckerli geben|Dai bocconcino
 Merci !|Thanks!|Obrigado!|¡Gracias!|Danke!|Grazie!
 Trouvé !|Found you!|Achei!|¡Te encontré!|Gefunden!|Trovato!
-Sur la pointe des pieds|On tiptoe|Na ponta dos pés|De puntillas|Auf Zehenspitzen|In punta di piedi
-Passe près du dormeur sans le réveiller.|Sneak past the sleepyhead without waking him.|Passe perto do dorminhoco sem acordá-lo.|Pasa cerca del dormilón sin despertarlo.|Schleich an der Schlafmütze vorbei, ohne sie zu wecken.|Passa accanto al dormiglione senza svegliarlo.
-Sans laisser de traces|Without a trace|Sem deixar rastros|Sin dejar rastro|Spurlos weg|Senza lasciare tracce
-Sème le détective.|Lose the detective.|Despiste o detetive.|Despista al detective.|Schüttle den Detektiv ab.|Semina il detective.
-À bout de souffle|Out of breath|Sem fôlego|Sin aliento|Außer Atem|Senza fiato
-Échappe au sprint du sportif.|Get away when the athlete sprints.|Escape da arrancada do atleta.|Escapa del esprint del deportista.|Entkomme dem Sportler beim Sprint.|Sfuggi allo scatto dello sportivo.
-Pas vu, pas pris|Unseen, uncaught|Ninguém me viu|No me has visto|Knapp entwischt|Nessuno mi ha visto
-Quitte ta cachette avant son inspection.|Leave your hiding place before Granny checks it.|Saia do esconderijo antes que a vovó olhe.|Sal del escondite antes de que la abuela lo revise.|Verlass dein Versteck, bevor die Oma nachsieht.|Esci dal nascondiglio prima che la nonna controlli.
-En plein chantier|Work in progress|Em obras|En obras|Baustelle|Lavori in corso
-Prends une pièce pendant que le bricoleur désamorce un piège.|Grab a coin while the handyman disarms a trap.|Pegue uma moeda enquanto o faz-tudo desarma uma armadilha.|Recoge una moneda mientras el manitas desactiva una trampa.|Hol dir eine Münze, während der Tüftler eine Falle entschärft.|Prendi una moneta mentre il tuttofare disattiva una trappola.
-Bon toutou|Good boy|Bom garoto|Buen perrito|Braver Hund|Bravo cagnolino
-Donne une friandise au chien.|Give the dog a treat.|Dê um petisco ao cão.|Dale una golosina al perro.|Gib dem Hund ein Leckerli.|Dai un bocconcino al cane.
-Tout le quartier|The whole neighborhood|Toda a vizinhança|Todo el barrio|Die ganze Nachbarschaft|Tutto il quartiere
-Rencontre tous les personnages.|Meet all the characters.|Conheça todos os personagens.|Conoce a todos los personajes.|Triff alle Figuren.|Incontra tutti i personaggi.
-Sacré duo|Quite a pair|Que dupla|Vaya pareja|Starkes Duo|Che coppia
-Gagne face à deux voisins différents.|Beat two different neighbors in one house.|Vença dois vizinhos diferentes na mesma casa.|Gana contra dos vecinos distintos en la misma casa.|Besiege zwei verschiedene Nachbarn in einem Haus.|Vinci contro due vicini diversi nella stessa casa.
-Allumer la TV|Turn on TV|Ligar TV|Encender TV|TV an|Accendi TV
-Régler le réveil|Set alarm|Programar alarme|Poner alarma|Wecker stellen|Punta la sveglia
-Se déguiser|Wear box|Usar caixa|Usar caja|Karton an|Usa scatola
-Quitter le carton|Leave box|Sair da caixa|Salir de la caja|Karton aus|Esci dalla scatola
-Prendre le savon|Take soap|Pegar sabão|Coger jabón|Seife nehmen|Prendi sapone
-Prendre la peluche|Take toy|Pegar ursinho|Coger peluche|Teddy nehmen|Prendi peluche
-Poser la peluche|Drop toy|Soltar ursinho|Soltar peluche|Teddy ablegen|Posa peluche
-Savonner|Spread soap|Ensaboar|Enjabonar|Einseifen|Insapona
-Trésor|Treasure|Tesouro|Tesoro|Schatz|Tesoro
+@award.tiptoe|Sur la pointe des pieds|On tiptoe|Na ponta dos pés|De puntillas|Auf Zehenspitzen|In punta di piedi
+@award.tip.tiptoe|Passe près du dormeur sans le réveiller.|Sneak past the sleepyhead without waking him.|Passe perto do dorminhoco sem acordá-lo.|Pasa cerca del dormilón sin despertarlo.|Schleich an der Schlafmütze vorbei, ohne sie zu wecken.|Passa accanto al dormiglione senza svegliarlo.
+@award.noTracks|Sans laisser de traces|Without a trace|Sem deixar rastros|Sin dejar rastro|Spurlos weg|Senza lasciare tracce
+@award.tip.noTracks|Sème le détective.|Lose the detective.|Despiste o detetive.|Despista al detective.|Schüttle den Detektiv ab.|Semina il detective.
+@award.outRun|À bout de souffle|Out of breath|Sem fôlego|Sin aliento|Außer Atem|Senza fiato
+@award.tip.outRun|Échappe au sprint du sportif.|Get away when the athlete sprints.|Escape da arrancada do atleta.|Escapa del esprint del deportista.|Entkomme dem Sportler beim Sprint.|Sfuggi allo scatto dello sportivo.
+@award.unseen|Pas vu, pas pris|Unseen, uncaught|Ninguém me viu|No me has visto|Knapp entwischt|Nessuno mi ha visto
+@award.tip.unseen|Quitte ta cachette avant son inspection.|Leave your hiding place before Granny checks it.|Saia do esconderijo antes que a vovó olhe.|Sal del escondite antes de que la abuela lo revise.|Verlass dein Versteck, bevor die Oma nachsieht.|Esci dal nascondiglio prima che la nonna controlli.
+@award.worksite|En plein chantier|Work in progress|Em obras|En obras|Baustelle|Lavori in corso
+@award.tip.worksite|Prends une pièce pendant que le bricoleur désamorce un piège.|Grab a coin while the handyman disarms a trap.|Pegue uma moeda enquanto o faz-tudo desarma uma armadilha.|Recoge una moneda mientras el manitas desactiva una trampa.|Hol dir eine Münze, während der Tüftler eine Falle entschärft.|Prendi una moneta mentre il tuttofare disattiva una trappola.
+@award.goodDog|Bon toutou|Good boy|Bom garoto|Buen perrito|Braver Hund|Bravo cagnolino
+@award.tip.goodDog|Donne une friandise au chien.|Give the dog a treat.|Dê um petisco ao cão.|Dale una golosina al perro.|Gib dem Hund ein Leckerli.|Dai un bocconcino al cane.
+@award.district|Tout le quartier|The whole neighborhood|Toda a vizinhança|Todo el barrio|Die ganze Nachbarschaft|Tutto il quartiere
+@award.tip.district|Rencontre tous les personnages.|Meet all the characters.|Conheça todos os personagens.|Conoce a todos los personajes.|Triff alle Figuren.|Incontra tutti i personaggi.
+@award.pair|Sacré duo|Quite a pair|Que dupla|Vaya pareja|Starkes Duo|Che coppia
+@award.tip.pair|Gagne face à deux voisins différents.|Beat two different neighbors in one house.|Vença dois vizinhos diferentes na mesma casa.|Gana contra dos vecinos distintos en la misma casa.|Besiege zwei verschiedene Nachbarn in einem Haus.|Vinci contro due vicini diversi nella stessa casa.
+@action.turnOnTv|Allumer la TV|Turn on TV|Ligar TV|Encender TV|TV an|Accendi TV
+@action.setAlarm|Régler le réveil|Set alarm|Programar alarme|Poner alarma|Wecker stellen|Punta la sveglia
+@action.wearBox|Se déguiser|Wear box|Usar caixa|Usar caja|Karton an|Usa scatola
+@action.leaveBox|Quitter le carton|Leave box|Sair da caixa|Salir de la caja|Karton aus|Esci dalla scatola
+@action.takeSoap|Prendre le savon|Take soap|Pegar sabão|Coger jabón|Seife nehmen|Prendi sapone
+@action.takeToy|Prendre la peluche|Take toy|Pegar ursinho|Coger peluche|Teddy nehmen|Prendi peluche
+@action.dropToy|Poser la peluche|Drop toy|Soltar ursinho|Soltar peluche|Teddy ablegen|Posa peluche
+@action.spreadSoap|Savonner|Spread soap|Ensaboar|Enjabonar|Einseifen|Insapona
+@action.takeTreasure|Trésor|Treasure|Tesouro|Tesoro|Schatz|Tesoro
 Maison secrète|Secret house|Casa secreta|Casa secreta|Geheimhaus|Casa segreta
 Mission du jour|Daily mission|Missão do dia|Misión del día|Tagesmission|Missione del giorno
-Ramasse 10 pièces|Collect 10 coins|Pegue 10 moedas|Recoge 10 monedas|Sammle 10 Münzen|Raccogli 10 monete
-Cache-toi 2 fois|Hide twice|Esconda-se 2 vezes|Escóndete 2 veces|Verstecke dich zweimal|Nasconditi 2 volte
-Fais 3 bêtises|Play 3 pranks|Faça 3 travessuras|Haz 3 travesuras|Spiele 3 Streiche|Fai 3 scherzi
-Piège un voisin|Trap a neighbor|Pegue um vizinho na armadilha|Atrapa a un vecino|Stelle eine Falle|Intrappola un vicino
+@mission.coins|Ramasse 10 pièces|Collect 10 coins|Pegue 10 moedas|Recoge 10 monedas|Sammle 10 Münzen|Raccogli 10 monete
+@mission.hides|Cache-toi 2 fois|Hide twice|Esconda-se 2 vezes|Escóndete 2 veces|Verstecke dich zweimal|Nasconditi 2 volte
+@mission.tricks|Fais 3 bêtises|Play 3 pranks|Faça 3 travessuras|Haz 3 travesuras|Spiele 3 Streiche|Fai 3 scherzi
+@mission.trap|Piège un voisin|Trap a neighbor|Pegue um vizinho na armadilha|Atrapa a un vecino|Stelle eine Falle|Intrappola un vicino
 Défi réussi !|Challenge complete!|Desafio concluído!|¡Reto conseguido!|Aufgabe geschafft!|Sfida superata!
 Mission réussie !|Mission complete!|Missão cumprida!|¡Misión cumplida!|Mission geschafft!|Missione compiuta!
-Ni vu ni connu|Out of sight|Bem escondido|Bien escondido|Gut versteckt|Ben nascosto
-Cache-toi deux fois dans une maison.|Hide twice in one house.|Esconda-se duas vezes na mesma casa.|Escóndete dos veces en una casa.|Verstecke dich zweimal im selben Haus.|Nasconditi due volte in una casa.
-Insaisissable|Slippery paws|Escorregadio|Escurridizo|Flinke Pfoten|Sfuggente
-Sème tes poursuivants.|Lose your pursuers.|Despiste quem te persegue.|Despista a tus perseguidores.|Schüttle deine Verfolger ab.|Semina chi ti insegue.
-Farceur|Prankster|Travesso|Bromista|Schelm|Burlone
-Fais trois bêtises dans une maison.|Play three pranks in one house.|Faça três travessuras na mesma casa.|Haz tres travesuras en una casa.|Spiele drei Streiche im selben Haus.|Fai tre scherzi in una casa.
-Pépite|Gold nugget|Pepita|Pepita|Goldstück|Pepita
-Trouve le trésor d’une maison secrète.|Find treasure in a secret house.|Ache o tesouro de uma casa secreta.|Encuentra el tesoro de una casa secreta.|Finde den Schatz im Geheimhaus.|Trova il tesoro in una casa segreta.
+@award.sneak|Ni vu ni connu|Out of sight|Bem escondido|Bien escondido|Gut versteckt|Ben nascosto
+@award.tip.sneak|Cache-toi deux fois dans une maison.|Hide twice in one house.|Esconda-se duas vezes na mesma casa.|Escóndete dos veces en una casa.|Verstecke dich zweimal im selben Haus.|Nasconditi due volte in una casa.
+@award.escape|Insaisissable|Slippery paws|Escorregadio|Escurridizo|Flinke Pfoten|Sfuggente
+@award.tip.escape|Sème tes poursuivants.|Lose your pursuers.|Despiste quem te persegue.|Despista a tus perseguidores.|Schüttle deine Verfolger ab.|Semina chi ti insegue.
+@award.joker|Farceur|Prankster|Travesso|Bromista|Schelm|Burlone
+@award.tip.joker|Fais trois bêtises dans une maison.|Play three pranks in one house.|Faça três travessuras na mesma casa.|Haz tres travesuras en una casa.|Spiele drei Streiche im selben Haus.|Fai tre scherzi in una casa.
+@award.secret|Pépite|Gold nugget|Pepita|Pepita|Goldstück|Pepita
+@award.tip.secret|Trouve le trésor d’une maison secrète.|Find treasure in a secret house.|Ache o tesouro de uma casa secreta.|Encuentra el tesoro de una casa secreta.|Finde den Schatz im Geheimhaus.|Trova il tesoro in una casa segreta.
 Poursuites semées|Chases escaped|Fugas|Escapadas|Entkommen|Fughe riuscite
 Cachettes utilisées|Times hidden|Esconderijos usados|Escondites usados|Versteckt|Nascondigli usati
 Voisins piégés|Neighbors trapped|Vizinhos pegos|Vecinos atrapados|Hereingelegt|Vicini in trappola
@@ -167,10 +242,10 @@ Couper le son|Mute|Silenciar|Silenciar|Ton aus|Disattiva audio
 Changer de maison|Change house|Mudar de casa|Cambiar de casa|Haus wechseln|Cambia casa
 🌙 Nuit|🌙 Night|🌙 Noite|🌙 Noche|🌙 Nacht|🌙 Notte
 ☀️ Jour|☀️ Day|☀️ Dia|☀️ Día|☀️ Tag|☀️ Giorno
-🏡 Villa|🏡 Villa|🏡 Vila|🏡 Villa|🏡 Villa|🏡 Villa
-🤖 Maison des robots|🤖 Robot house|🤖 Casa dos robôs|🤖 Casa de robots|🤖 Roboterhaus|🤖 Casa dei robot
-🏰 Château|🏰 Castle|🏰 Castelo|🏰 Castillo|🏰 Burg|🏰 Castello
-🐠 Aquarium|🐠 Aquarium|🐠 Aquário|🐠 Acuario|🐠 Aquarium|🐠 Acquario
+@theme.villa|🏡 Villa|🏡 Villa|🏡 Vila|🏡 Villa|🏡 Villa|🏡 Villa
+@theme.robots|🤖 Maison des robots|🤖 Robot house|🤖 Casa dos robôs|🤖 Casa de robots|🤖 Roboterhaus|🤖 Casa dei robot
+@theme.castle|🏰 Château|🏰 Castle|🏰 Castelo|🏰 Castillo|🏰 Burg|🏰 Castello
+@theme.aquarium|🐠 Aquarium|🐠 Aquarium|🐠 Aquário|🐠 Acuario|🐠 Aquarium|🐠 Acquario
 Toutes les pièces · {0} s au départ · Sans fin|All coins · {0} s to start · Endless|Todas as moedas · {0} s no início · Sem fim|Todas las monedas · {0} s al inicio · Sin fin|Alle Münzen · Start mit {0} s · Endlos|Tutte le monete · {0} s iniziali · Senza fine
 1 niveau|1 floor|1 andar|1 planta|1 Etage|1 piano
 {0} niveaux|{0} floors|{0} andares|{0} plantas|{0} Etagen|{0} piani
@@ -201,12 +276,12 @@ On t’entend !|They hear you!|Ouviram você!|¡Te oyen!|Man hört dich!|Ti sent
 Pas discrets|Quiet steps|Passos leves|Pasos suaves|Leise Schritte|Passi leggeri
 Glisse le pouce gauche|Slide your left thumb|Deslize o polegar esquerdo|Desliza el pulgar izquierdo|Linken Daumen bewegen|Muovi il pollice sinistro
 Flèches ou ZQSD · Échap pour la pause|Arrows or WASD · Esc to pause|Setas ou WASD · Esc para pausar|Flechas o WASD · Esc para pausa|Pfeile oder WASD · Esc für Pause|Frecce o WASD · Esc per pausa
-Sortir|Leave|Sair|Salir|Raus|Esci
-Monter|Up|Subir|Subir|Hoch|Sali
-Descendre|Down|Descer|Bajar|Runter|Scendi
-Conduit|Vent|Duto|Túnel|Schacht|Tubo
-Se cacher|Hide|Esconder|Ocultarse|Versteck|Nasconditi
-🍌 Poser|🍌 Drop|🍌 Soltar|🍌 Dejar|🍌 Legen|🍌 Posa
+@action.leaveHiding|Sortir|Leave|Sair|Salir|Raus|Esci
+@action.goUp|Monter|Up|Subir|Subir|Hoch|Sali
+@action.goDown|Descendre|Down|Descer|Bajar|Runter|Scendi
+@action.useVent|Conduit|Vent|Duto|Túnel|Schacht|Tubo
+@action.hide|Se cacher|Hide|Esconder|Ocultarse|Versteck|Nasconditi
+@action.dropPeel|🍌 Poser|🍌 Drop|🍌 Soltar|🍌 Dejar|🍌 Legen|🍌 Posa
 Passage secret !|Secret passage!|Passagem secreta!|¡Paso secreto!|Geheimgang!|Passaggio segreto!
 Piège posé !|Trap set!|Armadilha pronta!|¡Trampa lista!|Falle bereit!|Trappola pronta!
 Il te voit !|They see you!|Ele te vê!|¡Te ve!|Er sieht dich!|Ti vede!
@@ -226,42 +301,45 @@ Boutique et succès|Shop and badges|Loja e conquistas|Tienda y logros|Laden und 
 Animaux|Animals|Animais|Animales|Tiere|Animali
 Choisir|Choose|Escolher|Elegir|Wählen|Scegli
 Choisi|Selected|Escolhido|Elegido|Gewählt|Scelto
-Raton laveur|Raccoon|Guaxinim|Mapache|Waschbär|Procione
-Souris|Mouse|Camundongo|Ratón|Maus|Topo
-Singe|Monkey|Macaco|Mono|Affe|Scimmia
-Renard|Fox|Raposa|Zorro|Fuchs|Volpe
-Lapin|Rabbit|Coelho|Conejo|Kaninchen|Coniglio
-Panda|Panda|Panda|Panda|Panda|Panda
+@animal.raccoon|Raton laveur|Raccoon|Guaxinim|Mapache|Waschbär|Procione
+@animal.mouse|Souris|Mouse|Camundongo|Ratón|Maus|Topo
+@animal.monkey|Singe|Monkey|Macaco|Mono|Affe|Scimmia
+@animal.fox|Renard|Fox|Raposa|Zorro|Fuchs|Volpe
+@animal.rabbit|Lapin|Rabbit|Coelho|Conejo|Kaninchen|Coniglio
+@animal.panda|Panda|Panda|Panda|Panda|Panda|Panda
 Fermer|Close|Fechar|Cerrar|Schließen|Chiudi
 Costumes|Outfits|Roupas|Trajes|Kostüme|Costumi
 Succès|Badges|Conquistas|Logros|Erfolge|Premi
 Porté|Wearing|Em uso|En uso|Angezogen|In uso
 Porter|Wear|Usar|Usar|Anziehen|Indossa
 Acheter|Buy|Comprar|Comprar|Kaufen|Compra
-Classique|Classic|Clássico|Clásico|Klassisch|Classico
-Couronne|Crown|Coroa|Corona|Krone|Corona
-Casquette|Cap|Boné|Gorra|Kappe|Cappello
-Chef|Chef|Chef|Chef|Koch|Chef
-Grenouille|Frog|Sapo|Rana|Frosch|Rana
-Explorateur|Explorer|Explorador|Explorador|Entdecker|Esploratore
-Astronaute|Astronaut|Astronauta|Astronauta|Astronaut|Astronauta
-Pilote|Pilot|Piloto|Piloto|Pilot|Pilota
-Premier butin|First loot|Primeiro tesouro|Primer botín|Erste Beute|Primo bottino
-Ramasse ta première pièce.|Find your first coin.|Pegue sua primeira moeda.|Recoge tu primera moneda.|Sammle deine erste Münze.|Prendi la prima moneta.
-Cache-cache|Hide and seek|Esconde-esconde|Escondite|Versteckspiel|Nascondino
-Utilise une cachette.|Use a hiding place.|Use um esconderijo.|Usa un escondite.|Nutze ein Versteck.|Usa un nascondiglio.
-Petit courant d’air|A little breeze|Uma brisa|Una brisa|Frische Luft|Brezza
-Traverse un conduit.|Travel through a vent.|Atravesse um duto.|Cruza un túnel.|Nutze einen Schacht.|Attraversa un tubo.
-Patinage surprise|Surprise slide|Patinação surpresa|Patinaje sorpresa|Rutschpartie|Pattinaggio
-Fais glisser un propriétaire.|Make a neighbor slip.|Faça o vizinho escorregar.|Haz resbalar al vecino.|Lass den Nachbarn ausrutschen.|Fai scivolare il vicino.
-As des clés|Key master|Mestre das chaves|As de llaves|Schlüsselprofi|Asso delle chiavi
-Ouvre un coffre-fort.|Open a safe.|Abra um cofre.|Abre una caja fuerte.|Öffne einen Tresor.|Apri una cassaforte.
-Oiseau de nuit|Night owl|Coruja|Ave nocturna|Nachteule|Nottambulo
-Ramasse 10 pièces dans une maison de nuit.|Collect 10 coins in one house at night.|Pegue 10 moedas numa casa à noite.|Recoge 10 monedas en una casa de noche.|Sammle nachts 10 Münzen in einem Haus.|Prendi 10 monete in una casa di notte.
-Sans en laisser une|Every last one|Todas elas|Sin dejar ni una|Alle erwischt|Proprio tutte
-Ramasse toutes les pièces d’une maison.|Collect every coin in a house.|Pegue todas as moedas de uma casa.|Recoge todas las monedas de una casa.|Sammle alle Münzen in einem Haus.|Prendi tutte le monete di una casa.
-Triplé|Hat trick|Triplo|Triplete|Dreierpack|Tripletta
-Termine la troisième maison du Défi.|Beat house 3 in Challenge.|Complete a casa 3 no Desafio.|Supera la casa 3 del Reto.|Schaffe Haus 3 in der Serie.|Completa la casa 3 nella Sfida.
+@costume.classic|Classique|Classic|Clássico|Clásico|Klassisch|Classico
+@costume.ninja|Ninja|Ninja|Ninja|Ninja|Ninja|Ninja
+@costume.crown|Couronne|Crown|Coroa|Corona|Krone|Corona
+@costume.cap|Casquette|Cap|Boné|Gorra|Kappe|Cappello
+@costume.chef|Chef|Chef|Chef|Chef|Koch|Chef
+@costume.frog|Grenouille|Frog|Sapo|Rana|Frosch|Rana
+@costume.explorer|Explorateur|Explorer|Explorador|Explorador|Entdecker|Esploratore
+@costume.dj|DJ|DJ|DJ|DJ|DJ|DJ
+@costume.dino|Dino|Dino|Dino|Dino|Dino|Dino
+@costume.astronaut|Astronaute|Astronaut|Astronauta|Astronauta|Astronaut|Astronauta
+@costume.pilot|Pilote|Pilot|Piloto|Piloto|Pilot|Pilota
+@award.coin|Premier butin|First loot|Primeiro tesouro|Primer botín|Erste Beute|Primo bottino
+@award.tip.coin|Ramasse ta première pièce.|Find your first coin.|Pegue sua primeira moeda.|Recoge tu primera moneda.|Sammle deine erste Münze.|Prendi la prima moneta.
+@award.hide|Cache-cache|Hide and seek|Esconde-esconde|Escondite|Versteckspiel|Nascondino
+@award.tip.hide|Utilise une cachette.|Use a hiding place.|Use um esconderijo.|Usa un escondite.|Nutze ein Versteck.|Usa un nascondiglio.
+@award.vent|Petit courant d’air|A little breeze|Uma brisa|Una brisa|Frische Luft|Brezza
+@award.tip.vent|Traverse un conduit.|Travel through a vent.|Atravesse um duto.|Cruza un túnel.|Nutze einen Schacht.|Attraversa un tubo.
+@award.slip|Patinage surprise|Surprise slide|Patinação surpresa|Patinaje sorpresa|Rutschpartie|Pattinaggio
+@award.tip.slip|Fais glisser un propriétaire.|Make a neighbor slip.|Faça o vizinho escorregar.|Haz resbalar al vecino.|Lass den Nachbarn ausrutschen.|Fai scivolare il vicino.
+@award.chest|As des clés|Key master|Mestre das chaves|As de llaves|Schlüsselprofi|Asso delle chiavi
+@award.tip.chest|Ouvre un coffre-fort.|Open a safe.|Abra um cofre.|Abre una caja fuerte.|Öffne einen Tresor.|Apri una cassaforte.
+@award.night|Oiseau de nuit|Night owl|Coruja|Ave nocturna|Nachteule|Nottambulo
+@award.tip.night|Ramasse 10 pièces dans une maison de nuit.|Collect 10 coins in one house at night.|Pegue 10 moedas numa casa à noite.|Recoge 10 monedas en una casa de noche.|Sammle nachts 10 Münzen in einem Haus.|Prendi 10 monete in una casa di notte.
+@award.clear|Sans en laisser une|Every last one|Todas elas|Sin dejar ni una|Alle erwischt|Proprio tutte
+@award.tip.clear|Ramasse toutes les pièces d’une maison.|Collect every coin in a house.|Pegue todas as moedas de uma casa.|Recoge todas las monedas de una casa.|Sammle alle Münzen in einem Haus.|Prendi tutte le monete di una casa.
+@award.challenge|Triplé|Hat trick|Triplo|Triplete|Dreierpack|Tripletta
+@award.tip.challenge|Termine la troisième maison du Défi.|Beat house 3 in Challenge.|Complete a casa 3 no Desafio.|Supera la casa 3 del Reto.|Schaffe Haus 3 in der Serie.|Completa la casa 3 nella Sfida.
 Sauvegarde indisponible sur ce navigateur.|This browser cannot save your game.|Este navegador não pode salvar o jogo.|Este navegador no puede guardar la partida.|Speichern im Browser nicht möglich.|Questo browser non può salvare.
 Comment jouer|How to play|Como jogar|Cómo jugar|Spielanleitung|Come giocare
 À toi de jouer !|Your turn!|Sua vez!|¡Te toca!|Du bist dran!|Tocca a te!
@@ -288,13 +366,17 @@ près des escaliers, du lit, du canapé, de l’armoire, des WC ou du lavabo. Ca
 export const help: string[] = []
 for (const row of rows) {
   const cells = row.split('|')
+  // An explicit key keeps the French translation independent of the identifier.
+  const key = cells[0].startsWith('@') ? cells.shift()!.slice(1) : cells[0]
   if (
+    !key ||
     cells.length !== languages.length ||
     cells.some((v) => !v) ||
-    table.has(cells[0])
+    table.has(key)
   )
-    throw Error('Translation: ' + cells[0])
-  table.set(cells[0], cells)
-  if (/^(📺|📦|💎|🎵|🪙|👀|🍌 Pose la|↔|🔑|🌙 La|🏆|👂|⚡|Ⅱ)/u.test(cells[0]))
-    help.push(cells[0])
+    throw Error('Translation: ' + key)
+  table.set(key, cells)
+  if (key === 'Fermer') table.set(Action.closeDoor, cells)
+  if (/^(🎈|🏠|📺|📦|💎|🎵|🪙|👀|🍌 Pose la|↔|🔑|🌙 La|🏆|👂|⚡|Ⅱ)/u.test(key))
+    help.push(key)
 }

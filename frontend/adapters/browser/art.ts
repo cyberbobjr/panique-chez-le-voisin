@@ -2,10 +2,18 @@ import type { Partner } from '../../domain/duo'
 import { animals, costumes } from '../../domain/profile'
 import { t as translate } from './i18n'
 import { createBoard, type Region, type Point } from './board'
-import { Game, W, H, pos, icons } from '../../domain/game'
+import { Game, W, H, pos } from '../../domain/game'
+import { powerIds } from '../../domain/supplies'
+import { powerIcon } from './power-icons'
 import { kinds, timing, type Kind } from '../../domain/neighbors'
 import { asleep, behavior } from '../../domain/behavior'
-import { neighborSprite, sign, signNames } from './neighbor-art'
+import { neighborSprite, sign, signNames, sleepingDog, paw } from './neighbor-art'
+import { makeStamps, paintMotif, themedFloor, themedFurniture, emblems } from './house-art'
+import { eventBanner } from './event-banner'
+import { sensorRange, sensorBeam, trainCars, sheltered } from '../../domain/mechanics'
+import type { Mechanism } from '../../domain/placement'
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const banner = eventBanner()
 const S = 40
 function layer(w = W * S, h = H * S) {
   const canvas = document.createElement('canvas')
@@ -60,14 +68,15 @@ function bake(key: string, w: number, h: number, paint: () => void) {
   left += w + 4
   dirty = true
 }
-function stamp(key: string, x: number, y: number, sx = 1, sy = 1, alpha = 1) {
+function stamp(key: string, x: number, y: number, sx = 1, sy = 1, alpha = 1, angle = 0) {
   const r = frames.get(key)!
   if (gpu) {
-    gpu.stamp(r, x, y, r.w * sx, r.h * sy, alpha)
+    gpu.stamp(r, x, y, r.w * sx, r.h * sy, alpha, angle)
     return
   }
   c.save()
   c.translate(x, y)
+  if (angle) c.rotate(angle)
   c.scale(sx, sy)
   c.globalAlpha = alpha
   c.drawImage(atlas, r.x, r.y, r.w, r.h, -r.w / 2, -r.h / 2, r.w, r.h)
@@ -228,7 +237,7 @@ function furniture(kind: number) {
 function decorate(g: Game) {
   const wall = g.secret
     ? '#47336a'
-    : ['#4e4656', '#433460', '#5a627b', '#145682'][g.theme]
+    : ['#4e4656', '#433460', '#5a627b', '#145682', '#853d4c', '#255572'][g.theme]
   const planks = g.secret
     ? ['#efc477', '#eab463', '#ffdb95', '#f1b85e']
     : [
@@ -243,7 +252,9 @@ function decorate(g: Game) {
     const x = (n % W) * S,
       y = Math.floor(n / W) * S,
       kind = rooms[n]
-    if (kind === 4 || kind === 8) {
+    if (!g.secret && g.theme !== 0 && g.theme !== 2) {
+      themedFloor(c, g.theme, x, y, n)
+    } else if (!g.secret && (kind === 4 || kind === 8)) {
       box(x, y, S, S, '#978f88')
       for (let i = 0; i < 4; i++)
         box(
@@ -268,7 +279,7 @@ function decorate(g: Game) {
           box(x + (i % 2) * 20, y + i * 10, 1, 9, '#ab754462')
         }
     }
-    if (kind === 5 || kind === 6 || kind === 9) {
+    if (!g.secret && g.theme < 4 && (kind === 5 || kind === 6 || kind === 9)) {
       const thread = kind === 6 ? '#9e494f' : kind === 9 ? '#327477' : '#536a91'
       if (
         rooms[n - 1] === kind &&
@@ -341,13 +352,13 @@ function decorate(g: Game) {
       panel(x + 11, y + 10, 18, 19, '#cf7636')
       box(x + 14, y + 14, 12, 10, '#fff6b8')
     }
-    if (
-      v === 1 &&
-      g.theme &&
-      (n % W) % 5 === 1 &&
-      (n < W || n >= W * (H - 1))
-    ) {
-      text(['', '🤖', '🛡️', '🐠'][g.theme], x + 20, y + 20, 26)
+    if (v === 1 && g.theme >= 4) {
+      for (let i = 0; i < 4; i++) {
+        const color = g.theme === 4 ? (i % 2 ? '#f88a8e' : '#ffebc5')
+          : ['#f86469', '#44aedd', '#efbe57', '#53bc99'][i]
+        box(x + 5 + i * 8, y + 4, 7, g.theme === 4 ? 7 + (i % 2) * 3 : 7, color)
+        box(x + 6 + i * 8, y + 5, 4, 2, '#fff9dd99')
+      }
     }
     if (v === 1 && g.theme === 3 && tiles[n + 1] === 1) {
       for (const [dx, dy, r] of [
@@ -384,12 +395,14 @@ function decorate(g: Game) {
     if (v > 1) {
       c.save()
       c.translate(x + 20, y + 20)
-      if (tiles[n + W] === 1 && v !== 10) c.scale(1, -1)
-      if (v === 5 && tiles[n + 2] === 1) {
-        c.translate(40, 0)
-        c.scale(-1, 1)
+      if (!themedFurniture(c, g.theme, v, n)) {
+        if (tiles[n + W] === 1 && v !== 10) c.scale(1, -1)
+        if (v === 5 && tiles[n + 2] === 1) {
+          c.translate(40, 0)
+          c.scale(-1, 1)
+        }
+        furniture(v)
       }
-      furniture(v)
       c.restore()
     }
   }
@@ -1003,6 +1016,20 @@ function prankSprites() {
 }
 function prepare() {
   prankSprites()
+  makeStamps((key, name, frame) =>
+    bake(key, 40, 40, () => paintMotif(c, name, frame)),
+  )
+  for (const step of [0, 1])
+    bake('nap' + step, 72, 72, () => sleepingDog(c, step))
+  bake('whitePaw', 20, 20, () => paw(c, true))
+  bake('stickyPaw', 20, 20, () => paw(c, false))
+  bake('outage', 216, 120, () => {
+    const shade = c.createRadialGradient(0, 0, 5, 0, 0, 18)
+    shade.addColorStop(0, '#08194700')
+    shade.addColorStop(1, '#07123ce0')
+    c.fillStyle = shade
+    c.fillRect(-108, -60, 216, 120)
+  })
   bake('shade', 432, 240, () => {
     const light = c.createRadialGradient(0, 0, 14, 0, 0, 44)
     light.addColorStop(0, '#06133308')
@@ -1025,13 +1052,13 @@ function prepare() {
       c.arc(0, 0, 53, 0, 7)
       c.stroke()
     })
-  for (const color of [...fillColors, ...lineColors])
+  for (const color of [...fillColors, ...lineColors, '#f4498c7d', '#ffdbec'])
     bake(color, 6, 6, () => box(-3, -3, 6, 6, color))
-  for (const item of icons)
+  for (const item of powerIds)
     bake(item, 44, 44, () => {
       dot(0, 0, 18, '#3b2465')
       dot(0, 0, 15, '#8664c4')
-      text(item, 0, 0, 22)
+      text(powerIcon[item], 0, 0, 22)
     })
   bake('coin', 38, 38, coin)
   bake('sparkle', 12, 12, () => {
@@ -1108,12 +1135,15 @@ function beam(g: Game, o: Game['owners'][number]) {
   const index = o.hunt > 0 ? 0 : o.second ? 1 : 2
   const fill = fillColors[index + (g.night && index ? 2 : 0)],
     line = lineColors[index]
+  cone(fill, line)
+}
+function cone(fill: string, line: string) {
   if (gpu) {
     gpu.cone(rays, frames.get(fill)!, frames.get(line)!)
     return
   }
   c.beginPath()
-  c.moveTo(x, y)
+  c.moveTo(rays[0].x, rays[0].y)
   for (const point of rays) c.lineTo(point.x, point.y)
   c.closePath()
   c.fillStyle = fill
@@ -1139,11 +1169,11 @@ function drawTricks(g: Game) {
         (p.x + 0.5) * S,
         p.y * S,
         1,
-        0.85 + 0.15 * Math.sin(g.elapsed * 11),
+        0.85 + 0.15 * Math.sin((reduce.matches ? 0 : g.elapsed) * 11),
       )
     }
   } else put(f.tv, f.screen ? 'tvOn' : 'tv')
-  put(f.alarm, 'alarm', f.ring ? 1 + 0.14 * Math.sin(g.elapsed * 23) : 1)
+  put(f.alarm, 'alarm', f.ring ? 1 + 0.14 * Math.sin((reduce.matches ? 0 : g.elapsed) * 23) : 1)
   put(f.toy, 'toy')
   put(f.soap, 'soap')
   put(f.box, 'box')
@@ -1154,7 +1184,7 @@ function drawTricks(g: Game) {
   put(f.gold, 'gold')
   if (f.gold >= 0) {
     const p = pos(f.gold)
-    stamp('sparkle', p.x * S + 13, p.y * S - 16 + 4 * Math.sin(g.elapsed * 5))
+    stamp('sparkle', p.x * S + 13, p.y * S - 16 + 4 * Math.sin((reduce.matches ? 0 : g.elapsed) * 5))
   }
 }
 
@@ -1163,13 +1193,13 @@ function traces(g: Game) {
   const { tracks, scents } = g.neighborhood
   for (const p of tracks)
     if (p.z === g.z)
-      stamp('footprint', p.x * S, p.y * S + 5, 1, 1, Math.sqrt(p.left / p.life))
+      stamp(p.flour ? 'whitePaw' : 'footprint', p.x * S, p.y * S + 5, 1, 1, Math.sqrt(p.left / p.life))
   for (const p of scents)
     if (p.z === g.z)
       stamp(
         'scent',
         p.x * S + 8,
-        p.y * S - 10 + Math.sin(g.elapsed * 6 + p.id) * 2,
+        p.y * S - 10 + Math.sin((reduce.matches ? 0 : g.elapsed) * 6 + p.id) * 2,
         1,
         1,
         Math.sqrt(p.left / p.life),
@@ -1177,7 +1207,7 @@ function traces(g: Game) {
 }
 
 function drawOwner(g: Game, o: Owner) {
-  const t = g.elapsed
+  const t = (reduce.matches ? 0 : g.elapsed)
   const { phase } = o.special
   const x = Math.round(o.enemy.x * S),
     y = Math.round(o.enemy.y * S)
@@ -1228,7 +1258,7 @@ function bubble(key: string, x: number, y: number) {
 // Draw warnings last so a hidden player's label cannot cover the inspected spot.
 function signalOwner(g: Game, o: Owner) {
   const { phase, left, focus } = o.special
-  const t = g.elapsed,
+  const t = (reduce.matches ? 0 : g.elapsed),
     x = o.enemy.x * S,
     y = o.enemy.y * S
   const top = Math.max(19, y - 47 + 2 * Math.sin(t * 9))
@@ -1274,10 +1304,17 @@ function drawDog(g: Game, layer: 'body' | 'signal') {
   const { p, phase, left } = dog
   const x = Math.round(p.x * S),
     y = Math.round(p.y * S)
-  const step = Math.floor(g.elapsed * 6) % 2
+  const step = reduce.matches ? 0 : Math.floor(g.elapsed * (phase === 'sleep' ? 1.6 : 6)) % 2
   if (layer === 'body') {
+    if (phase === 'sleep') {
+      stamp('nap' + step, x, y, 0.75, 0.75)
+      return
+    }
     const sniff = phase === 'sniff' || phase === 'eat'
-    stamp('dog' + step + Number(sniff), x, y - step * 2, 0.75, 0.75)
+    const rise = phase === 'wake' && !reduce.matches ? Math.sin(Math.PI * left / behavior.wake) : 0
+    stamp('dog' + step + Number(sniff), x, y - step * 2 - 7 * rise, 0.75, 0.75 + 0.12 * rise)
+  } else if (phase === 'sleep' || phase === 'wake') {
+    bubble(phase, x, Math.max(19, y - 40 - 4 * step))
   } else if (phase === 'eat') {
     bubble('treat', x, y - 43)
     countdown(x, y + 24, left / behavior.eat)
@@ -1291,11 +1328,177 @@ function drawDog(g: Game, layer: 'body' | 'signal') {
   }
 }
 
+function scanBeam(g: Game, m: Mechanism) {
+  const x = m.p.x * S, y = m.p.y * S
+  rays[0].x = x
+  rays[0].y = y
+  for (let i = 1; i < rays.length; i++) {
+    const angle = m.angle + sensorBeam * (2 * (i - 1) / (rays.length - 2) - 1)
+    const d = sensorRange(g, m, angle) * S
+    rays[i].x = x + d * Math.cos(angle)
+    rays[i].y = y + d * Math.sin(angle)
+  }
+  cone('#f4498c7d', '#ffdbec')
+}
+
+function crossing(m: Mechanism, x: number, y: number) {
+  const cars = trainCars(m)
+  const dx = cars[0].x - cars[1].x, dy = cars[0].y - cars[1].y
+  const angle = Math.atan2(dy, dx)
+  const width = Math.hypot(dx, dy)
+  const blocked = m.phase === 'active'
+  if (blocked || m.phase === 'warning') {
+    const opening = blocked ? 0 : 1 - Math.min(1, m.t / 0.9)
+    for (const sign of [-1, 1]) {
+      const shift = sign * opening * 13
+      stamp('crossing', x + shift * Math.cos(angle), y + shift * Math.sin(angle),
+        1, 1, 1, angle + (sign < 0 ? Math.PI : 0))
+    }
+    if (!blocked) stamp('!', x, y)
+  }
+  for (let i = 0; i < cars.length; i++) {
+    stamp(i === 0 ? 'train' : i === 1 ? 'wagon' : 'caboose',
+      cars[i].x * S, cars[i].y * S, width, 0.74, 1, angle)
+  }
+}
+
+function mechanisms(g: Game, t: number) {
+  const frame = Math.floor(t * 7) % 3
+  for (const m of g.mechanisms[g.z]) {
+    const { angle, cells, kind, phase, pulse } = m
+    const active = phase === 'active', warning = phase === 'warning'
+    const x = m.p.x * S, y = m.p.y * S
+    const last = cells[cells.length - 1]
+    for (const n of cells) {
+      const u = (n % W + 0.5) * S, v = (Math.floor(n / W) + 0.5) * S
+      switch (kind) {
+        case 'wet':
+          stamp('wet' + frame, u, v)
+          break
+        case 'tunnel':
+          stamp('tunnel', u, v, 1, 1, 1, angle)
+          if (n === m.n || n === last)
+            stamp('mouth', u, v, 1, 1, 1, n === m.n ? angle : angle + Math.PI)
+          else if (frame === 1) stamp('sparkle', u + 6, v - 4)
+          break
+        case 'belt':
+          stamp('belt' + frame, u, v, 1, 1, 1, angle)
+          break
+        case 'train':
+          stamp('rails', u, v, 1, 1, 1, angle)
+          break
+        case 'car':
+          stamp('lane', u, v, 1, 1, 0.72, angle)
+          stamp('chevron', u, v, 0.7, 0.7, 0.72, angle)
+          break
+        case 'passage': {
+          const opening = phase === 'open' && m.t < 0.5 && !reduce.matches
+          const scale = opening ? 0.4 + 1.2 * m.t : 1
+          stamp(phase === 'open' ? 'revealed' : kind, u, v, scale, 1)
+          if (phase === 'open') stamp('sparkle', u + 10, v - 11 + frame)
+          break
+        }
+        case 'spring':
+          if (n === m.n) {
+            const s = pulse > 0.5 && !reduce.matches ? 0.82 : 1
+            stamp('spring', u, v, s, s)
+          } else if (n === last) stamp('landing', u, v)
+          else stamp('chevron', u, v, 0.6, 0.6, 0.65, angle)
+          break
+        case 'gate':
+          stamp(active ? 'closedGate' : warning ? 'warningGate' + frame : kind,
+            u, v, 1, 1, 1, angle)
+          if (warning) stamp('!', u, v)
+          if (active) stamp('stop', u, v, 0.65, 0.65)
+          break
+        case 'bridge': {
+          stamp('moat' + frame, u, v, 1, 1, 1, angle)
+          const progress = !reduce.matches && (active || phase === 'recovery')
+            ? Math.min(1, m.t / 0.35) : 1
+          const length = active ? 1 - progress : progress
+          if (length > 0) stamp('bridge', u, v, length, 1, 1, angle + Math.PI / 2)
+          if (warning) stamp('!', u, v)
+          if (active) stamp('stop', u, v, 0.75, 0.75)
+          break
+        }
+        case 'chocolate':
+        case 'flour':
+        case 'creak':
+          stamp(kind, u, v)
+          break
+        case 'jet': {
+          const dx = Math.cos(angle), dy = Math.sin(angle)
+          stamp('jet', u - dx * 9, v - dy * 9, 0.64, 0.64, 1, angle)
+          if (active) stamp('spray' + frame, u + 6 * dx, v + 6 * dy, 0.8, 1, 1, angle)
+          if (warning || phase === 'recovery') {
+            stamp('drops' + frame, u + 8 * dx, v + 8 * dy, 0.75, 0.75)
+            if (warning) stamp('!', u + 10 * dx, v + 10 * dy)
+          }
+          break
+        }
+        case 'armor': {
+          const tilt = active && !reduce.matches
+            ? 0.3 * Math.sin(m.t * 25) + Math.max(0, m.t - 0.27) * 4 : 0
+          stamp(phase === 'fallen' ? phase : kind, u, v, 1, 1, 1, tilt)
+          break
+        }
+      }
+    }
+    if (kind === 'train') crossing(m, x, y)
+    else if (kind === 'sensor') {
+      scanBeam(g, m)
+      stamp(kind, x, y, 1, 1, 1, angle)
+      if (pulse > 0) stamp('!', x, y - 25)
+    } else if (kind === 'vacuum' || kind === 'car') {
+      const scale = m.temporary && !reduce.matches
+        ? Math.min(1, 0.6 + Math.min(g.calendar.duration - g.calendar.left, g.calendar.left)) : 1
+      stamp(kind === 'car' ? kind : kind + frame, x, y, scale, scale, 1, angle)
+      if (pulse) stamp('sparkle', x, y - 17)
+    }
+    if (pulse && (kind === 'creak' || kind === 'armor' || kind === 'passage')) {
+      const scale = reduce.matches ? 0.75 : 0.52 + 0.6 - pulse
+      stamp(kind === 'passage' ? '#fff4c4' : '#ff7b32', x, y, scale, scale, Math.min(1, pulse * 3))
+    }
+  }
+}
+
+function eventItems(g: Game, t: number) {
+  const { kind, phase, items, left, duration } = g.calendar
+  if (phase !== 'active') return
+  for (const item of items) {
+    if (item.z !== g.z || (item.taken && !item.pop)) continue
+    const x = (item.n % W + 0.5) * S, y = (Math.floor(item.n / W) + 0.5) * S
+    if (item.taken) {
+      const scale = reduce.matches ? 1.8 : 2.4 - item.pop * 2
+      stamp('confetti', x, y, scale, scale, Math.min(1, item.pop * 4))
+    } else {
+      const scale = reduce.matches ? 1 : Math.min(1, 0.45 + left * 2, 0.45 + (duration - left) * 2)
+      const bob = reduce.matches ? 0 : Math.round(3 * Math.sin(t * 4 + item.n))
+      stamp(kind, x, y + bob, scale, scale)
+    }
+  }
+}
+
+function jumpScale(jump: number, x: number, y: number) {
+  if (!jump) return 1
+  stamp('shadow', x, y + 9, 1.5, 1.3)
+  if (reduce.matches) return 1
+  if (jump > 0.5) return 1 - 0.18 * Math.sin((jump - 0.5) * Math.PI * 10)
+  if (jump < 0.09) stamp('confetti', x, y, 1.9, 1.9)
+  return 1 + 0.32 * Math.sin(jump * 2 * Math.PI)
+}
+
+function stickyPaws(x: number, y: number, t: number) {
+  const step = Math.round(Math.sin(t * 15) * 3)
+  stamp('stickyPaw', x - 12, y + 17 + step)
+  stamp('stickyPaw', x + 12, y + 17 - step)
+}
+
 let cached: Game['floor'] | undefined
 let version = ''
 export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
   const f = g.floor
-  const next = [f.key, f.banana, f.unlocked, f.webs.size, ...f.peels].join(',')
+  const next = [g.theme, f.key, f.banana, f.unlocked, f.webs.size, ...f.peels].join(',')
   const changed = cached !== f || version !== next
   if (changed) {
     decorate(g)
@@ -1306,14 +1509,22 @@ export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
     version = next
   }
   playerPortrait(g)
-  const t = g.elapsed
+  const t = reduce.matches ? 0 : g.elapsed
+  banner(g.calendar)
   if (!gpu) c.drawImage(background, 0, 0)
+  for (let col = 1; col < W - 1; col += 5) {
+    const bob = reduce.matches ? 0 : Math.round(2 * Math.sin(t * 3 + col))
+    stamp(emblems[g.theme], (col + 0.5) * S, 19 + bob, 0.8, 0.8)
+    if (col !== 11) stamp(emblems[g.theme], (col + 0.5) * S, H * S - 20 - bob, 0.8, 0.8)
+  }
+  mechanisms(g, t)
+  eventItems(g, t)
   for (const [n, item] of f.items) {
     const x = ((n % W) + 0.5) * S,
-      y = (Math.floor(n / W) + 0.5) * S + 2 * Math.sin(t * 4 + n)
+      y = (Math.floor(n / W) + 0.5) * S + (reduce.matches ? 0 : 2 * Math.sin(t * 4 + n))
     if (item === 'coin') {
-      stamp(item, x, y, 0.87 + 0.13 * Math.cos((t + n) * 3))
-      if (Math.sin((t + n) * 3) > 0.32) stamp('sparkle', x + 10, y - 11)
+      stamp(item, x, y, reduce.matches ? 1 : 0.87 + 0.13 * Math.cos((t + n) * 3))
+      if (!reduce.matches && Math.sin((t + n) * 3) > 0.32) stamp('sparkle', x + 10, y - 11)
     } else stamp(item, x, y)
   }
   drawTricks(g)
@@ -1321,6 +1532,10 @@ export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
     px = Math.round(focus.x * S),
     py = Math.round(focus.y * S)
   if (g.night) stamp('shade', px, py, 5, 5)
+  if (g.calendar.phase === 'active' && g.calendar.kind === 'blackout') {
+    const { left, duration } = g.calendar
+    stamp('outage', px, py, 10, 10, Math.min(1, left, duration - left))
+  }
   for (const o of g.owners)
     if (o.ez === g.z && o.slip <= 0 && !asleep(o)) beam(g, o)
   traces(g)
@@ -1331,8 +1546,9 @@ export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
     stamp(g.heard ? '#ff7b32' : '#fff4c4', px, py, scale, scale, g.pulse / 0.3)
   }
   if (g.magnet > 0) stamp('magnet', px, py)
-  const alpha = g.hidden || g.ghost > 0 ? 0.55 : 1,
-    sy = g.hidden ? 0.62 : 1,
+  const under = sheltered(g)
+  const alpha = g.hidden || g.ghost > 0 ? 0.55 : under ? 0.68 : 1,
+    sy = g.hidden ? 0.62 : under ? 0.76 : jumpScale(g.motion.jump, px, py),
     sx = sy * g.facing
   stamp(g.chased ? '#d93535' : '#197b9e', px, py, sx, sy, alpha)
   const wag = Math.round(Math.sin(t * 6) * 4)
@@ -1359,6 +1575,7 @@ export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
       sy,
       alpha,
     )
+  if (g.motion.sticky && !g.hidden) stickyPaws(px, py, t)
   if (partner) {
     const marker = (n: number, x: number, y: number, held: boolean) => {
       const label = held ? 'SOS' : n === 0 ? '①' : '②'
@@ -1368,14 +1585,16 @@ export function draw(g: Game, partner?: Partner, seat = 0, captured = false) {
     if (partner.z === g.z) {
       const x = partner.p.x * S,
         y = partner.p.y * S
+      const size = partner.sheltered ? 0.76 : jumpScale(partner.jump ?? 0, x, y)
       stamp(
         'face' + (partner.animal ?? 0) + ':' + partner.costume,
         x,
         y,
-        1,
-        1,
-        partner.hidden ? 0.5 : 1,
+        size,
+        size,
+        partner.hidden || partner.sheltered ? 0.5 : 1,
       )
+      if (partner.sticky && !partner.hidden) stickyPaws(x, y, t)
       if (partner.boxed) stamp('box', x, y, 1.58, 1.58)
       marker(1 - seat, x, y, partner.captured)
     }

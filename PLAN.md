@@ -10,13 +10,17 @@ Les [prompts par version](prompts/README.md) regroupent les consignes d’implé
 | --- | --- | --- |
 | 1.6 | Sept bêtises, expressions, victoires par costume, bilan, missions, maisons secrètes, défis et notifications | 0001 à 0014 |
 | 1.7.0 réalisée en local | Drôles de voisins, chien, présentation synchronisée, album, huit succès et pilotage | 0015 à 0020 et 0058 à 0061 |
-| 1.8 | Six maisons à règles propres, mode Surprises et cinq événements | 0021 à 0044 |
+| 1.8.0 published | Six houses, 17 mechanics, Surprises, five events and 15 badges | 0021–0044 and 0062–0064 |
 | 1.9 | Coopération avancée, signaux et duel privé | 0045 à 0050 |
 | 2.0 | Cabane, mobilier, décoration, collections, extensions et compagnons | 0051 à 0057 |
 
+## 1.8.0 acceptance
+
+See the [balance guide](docs/HOUSES.md) and [test matrix](docs/recette-1.8.0/README.md). The HTTPS smoke test passed after publication. Touch controls, audio and performance still need checking on a physical tablet. ADRs 0045–0057 remain open.
+
 ## Recette 1.7.0
 
-Les [réglages initiaux](docs/VOISINS.md) préservent les quatre modes. La progression du Défi introduit les profils entre les maisons 1 et 7, le chien à partir de la huitième et le second propriétaire à la onzième. La [recette locale](docs/recette-1.7.0/README.md) précède les essais sur tablette physique et la décision de publication. Les ADR 0021 à 0057 restent dans le programme des versions suivantes.
+The [initial settings](docs/VOISINS.md) introduce owners in houses 1–7, a dog from house 8 and a second owner from house 11. See the [archived local tests](docs/recette-1.7.0/README.md).
 
 ## Conception initiale
 

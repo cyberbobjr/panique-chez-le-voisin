@@ -1,4 +1,16 @@
-# Panique 1.6.0 · Guide d’exploitation
+# Panique · Operations
+
+## 1.8.0 · Published on 2026-12-31
+
+[Production](https://raton.promptima.app/) serves 1.8.0. Five modes are available in solo and duo. The [house guide](HOUSES.md) describes the eight settings rows, event flags, defaults and compatibility. Missing `houses` and `surprises` fields are supported. No D1 schema migration is required. Existing usage modes 0–7 keep their meaning. Surprises uses 8 for solo and 9 for duo. Only the host contributes to aggregate duo totals. A guest needs a valid proof for personal statistics.
+
+The HTTP handler receives access, settings, profiles and usage ports from `server/cloudflare.ts`. SQL and transactional batches live in `server/adapters/d1.ts`. Existing origin, role, revision and audit checks still apply. Use the local preview with fictitious accounts for all tests. The standalone file requires no service.
+
+Both clients must support `live`, `intro=1` and `houses=1`. A stale client receives HTTP 409 before taking a seat. Refresh both clients. The room waits for separate confirmations, then sends each client its visible mechanisms and the shared calendar. A reconnect keeps the original rules and suspends the simulation while either seat is missing.
+
+For an authorized release, keep matching Worker and Pages Functions versions together. Before rollback, drain active rooms and republish the previous compatible settings without the two optional fields using the current revision. Restore the matching Pages and Worker builds. Keep D1, its audit history and all browser storage intact. A 1.7 client cannot read schema 5. Retain the 1.8 standalone copy and use a compatible corrective build for affected saves. Keep usage rows 8 and 9 even if an older dashboard does not display them.
+
+The following operational notes include earlier deployment history.
 
 ## Production publiée le 31 décembre 2026
 
@@ -40,7 +52,7 @@ Utiliser Node 22.18 ou ultérieur. Depuis le projet, lancer `npm ci` sur une ins
 
 ## Réglages et compteurs
 
-Les trois lignes Facile, Normal et Difficile règlent chacune le nombre de propriétaires (1 à 8), la durée (15 à 1 800 s) et la poursuite en solo et duo. Les anciennes règles sans tableau `modes` gardent un propriétaire, 180 secondes et la poursuite commune. Le curseur du Défi s’applique à ses propres paliers.
+Easy, Normal, Hard and Surprises support 1–8 owners, 15–1,800 seconds and an independent chase speed. Legacy rules default to one owner and 180 seconds. Challenge uses its own stages.
 
 La vitesse de poursuite va de 25 à 200 % de la vitesse dynamique d’origine, dans tous les modes. Les patrouilles ne changent pas. Une valeur élevée peut rendre la fuite très difficile. Le Défi utilise jusqu’à 100 paliers ordonnés. Le premier démarre à la maison 1 et le dernier continue indéfiniment. Chaque palier définit 1 à 8 propriétaires et 15 à 1 800 secondes. Pour modifier une seule maison, rétablir les valeurs au palier suivant. Les boutons de restauration et d’ajout modifient le formulaire. Seule la publication confirmée écrit dans D1. Une révision dépassée impose une actualisation pour éviter d’écraser un changement concurrent.
 
@@ -60,9 +72,9 @@ Le pseudo est composé de deux mots prédéfinis et de deux chiffres, avec sept 
 
 ## Duo
 
-Ouvrir deux fenêtres. Choisir Facile, Normal, Difficile ou Défi. L’hôte crée un salon. L’autre enfant saisit les six caractères ou scanne le QR. Le scanner intégré accepte uniquement les invitations de même origine. L’appareil photo système ouvre un lien qui préremplit le code, puis le joueur confirme. Ne partager l’invitation qu’avec son partenaire.
+Open two windows and select a mode. Have the host create a room. Join with the six-character code or scan the same-origin QR invitation. Share the invitation only with the other player.
 
-Un Durable Object par salon arbitre les déplacements, collectes, étages, poursuites, captures et le chrono. Le client prédit le déplacement local. Chaque raton possède son propre écran, son identifiant ① ou ② et ses bonus. Le butin est commun. Le raton libre rejoint le repère SOS et appuie sur Libérer. Les deux bénéficient de deux secondes de protection. La double capture ou le temps écoulé termine la partie. Le Défi conserve les points et débloque la maison suivante après la dernière pièce. Le duo utilise des avatars fixes et ne crédite pas les records ni la boutique solo.
+One Durable Object arbitrates movement, loot, stairs, patrols, capture, events and time. The free player can rescue a partner at the SOS marker. Both get two seconds of protection. A double capture or timeout ends the run. Challenge carries the score to the next house. Event bonuses credit the local wallet and duo Surprises has separate day and night records.
 
 Le salon attend cinq minutes. La pause est commune, limitée à cinq minutes. Le navigateur signale immédiatement une perte de réseau connue. Un échange toutes les deux secondes détecte une liaison silencieuse en environ sept à huit secondes. Côté serveur, une direction non renouvelée expire après une seconde. Dès détection, les deux ratons et le chrono s’arrêtent. Le salon réserve la place jusqu’à une minute. Le même onglet réessaie avec le secret de siège, dès le retour en ligne ou avec des délais de une à cinq secondes. La reprise conserve la maison et le butin. Une pause manuelle reste active. Quitter interrompt les tentatives. Le serveur garde la simulation en mémoire, sans reprise après fermeture de page, redémarrage du serveur ou remplacement du Worker. Une troisième place est refusée.
 

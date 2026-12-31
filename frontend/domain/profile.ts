@@ -2,62 +2,48 @@ import { kinds, type Kind } from './neighbors.ts'
 
 // Stable indices for the collection, saved games and duo frames.
 export const animals = [
-  { name: 'Raton laveur', price: 0 },
-  { name: 'Souris', price: 10 },
-  { name: 'Singe', price: 20 },
-  { name: 'Renard', price: 30 },
-  { name: 'Lapin', price: 40 },
-  { name: 'Panda', price: 50 },
-]
+  { name: 'animal.raccoon', price: 0 },
+  { name: 'animal.mouse', price: 10 },
+  { name: 'animal.monkey', price: 20 },
+  { name: 'animal.fox', price: 30 },
+  { name: 'animal.rabbit', price: 40 },
+  { name: 'animal.panda', price: 50 },
+] as const
 export const costumes = [
-  { name: 'Classique', price: 0 },
-  { name: 'Ninja', price: 10 },
-  { name: 'Couronne', price: 25 },
-  { name: 'Casquette', price: 40 },
-  { name: 'Pilote', price: 60 },
-  { name: 'Chef', price: 15 },
-  { name: 'Grenouille', price: 25 },
-  { name: 'Explorateur', price: 35 },
-  { name: 'DJ', price: 45 },
-  { name: 'Dino', price: 55 },
-  { name: 'Astronaute', price: 75 },
-]
+  { name: 'costume.classic', price: 0 },
+  { name: 'costume.ninja', price: 10 },
+  { name: 'costume.crown', price: 25 },
+  { name: 'costume.cap', price: 40 },
+  { name: 'costume.pilot', price: 60 },
+  { name: 'costume.chef', price: 15 },
+  { name: 'costume.frog', price: 25 },
+  { name: 'costume.explorer', price: 35 },
+  { name: 'costume.dj', price: 45 },
+  { name: 'costume.dino', price: 55 },
+  { name: 'costume.astronaut', price: 75 },
+] as const
 export const themes = [
-  '🏡 Villa',
-  '🤖 Maison des robots',
-  '🏰 Château',
-  '🐠 Aquarium',
-]
-export const awards = [
-  ['coin', 'Premier butin', 'Ramasse ta première pièce.'],
-  ['hide', 'Cache-cache', 'Utilise une cachette.'],
-  ['vent', 'Petit courant d’air', 'Traverse un conduit.'],
-  ['slip', 'Patinage surprise', 'Fais glisser un propriétaire.'],
-  ['chest', 'As des clés', 'Ouvre un coffre-fort.'],
-  ['night', 'Oiseau de nuit', 'Ramasse 10 pièces dans une maison de nuit.'],
-  ['clear', 'Sans en laisser une', 'Ramasse toutes les pièces d’une maison.'],
-  ['challenge', 'Triplé', 'Termine la troisième maison du Défi.'],
-  ['sneak', 'Ni vu ni connu', 'Cache-toi deux fois dans une maison.'],
-  ['escape', 'Insaisissable', 'Sème tes poursuivants.'],
-  ['joker', 'Farceur', 'Fais trois bêtises dans une maison.'],
-  ['secret', 'Pépite', 'Trouve le trésor d’une maison secrète.'],
-  [
-    'tiptoe',
-    'Sur la pointe des pieds',
-    'Passe près du dormeur sans le réveiller.',
-  ],
-  ['noTracks', 'Sans laisser de traces', 'Sème le détective.'],
-  ['outRun', 'À bout de souffle', 'Échappe au sprint du sportif.'],
-  ['unseen', 'Pas vu, pas pris', 'Quitte ta cachette avant son inspection.'],
-  [
-    'worksite',
-    'En plein chantier',
-    'Prends une pièce pendant que le bricoleur désamorce un piège.',
-  ],
-  ['goodDog', 'Bon toutou', 'Donne une friandise au chien.'],
-  ['district', 'Tout le quartier', 'Rencontre tous les personnages.'],
-  ['pair', 'Sacré duo', 'Gagne face à deux voisins différents.'],
-]
+  'theme.villa',
+  'theme.robots',
+  'theme.castle',
+  'theme.aquarium',
+  'theme.bakery',
+  'theme.toys',
+] as const
+// Only concrete themes count for exploration. The last preference is a draw.
+export const themeChoices = [...themes, 'theme.auto'] as const
+
+const awardIds = [
+  'coin', 'hide', 'vent', 'slip', 'chest', 'night', 'clear', 'challenge',
+  'sneak', 'escape', 'joker', 'secret',
+  'tiptoe', 'noTracks', 'outRun', 'unseen', 'worksite', 'goodDog', 'district', 'pair',
+  'quietFloor', 'sleepDog', 'laser', 'royal', 'armor', 'fish', 'chocolate', 'flour',
+  'train', 'jump', 'stars', 'pockets', 'birthday', 'explorer', 'surprise',
+] as const
+export const awards = awardIds.map(
+  (id) => [id, `award.${id}`, `award.tip.${id}`] as const,
+)
+
 export class Profile {
   album = Object.fromEntries(
     kinds.map((kind) => [kind, { met: 0, won: 0 }]),
@@ -69,6 +55,8 @@ export class Profile {
   owned = [0]
   equipped = 0
   unlocked: string[] = []
+  visited: number[] = []
+  receipts: Record<string, number> = {}
   theme = 0
   night = false
   constructor(raw?: string | null) {
@@ -90,8 +78,18 @@ export class Profile {
       this.unlocked = awards
         .map(([key]) => key)
         .filter((key) => data.unlocked?.includes(key))
-      if (Number.isInteger(data.theme) && themes[data.theme])
+      if (Number.isInteger(data.theme) && themeChoices[data.theme])
         this.theme = data.theme
+      if (Array.isArray(data.visited))
+        this.visited = [...new Set<number>(data.visited)].filter(
+          (id) => Number.isInteger(id) && id >= 0 && id < themes.length,
+        )
+      if (data.receipts && typeof data.receipts === 'object' && !Array.isArray(data.receipts))
+        this.receipts = Object.fromEntries(
+          Object.entries<number>(data.receipts)
+            .filter(([id, value]) => /^\d+-\d+-\d+$/.test(id) && Number.isSafeInteger(value) && value > 0)
+            .slice(-16),
+        )
       this.night = data.night === true
       for (const kind of kinds) {
         const stats = data.album?.[kind]
@@ -111,7 +109,7 @@ export class Profile {
   get completeAlbum() {
     return kinds.every((kind) => this.album[kind].met > 0)
   }
-  private unlock(i: number, catalog: typeof costumes, owned: number[]) {
+  private unlock(i: number, catalog: readonly { price: number }[], owned: number[]) {
     const item = catalog[i]
     if (!Number.isInteger(i) || !item) return false
     if (!owned.includes(i)) {

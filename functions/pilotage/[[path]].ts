@@ -1,6 +1,6 @@
 import { authorize } from '../../server/access.ts'
-import { handle } from '../../server/api.ts'
-import type { Env } from '../../server/api.ts'
+import { handle } from '../../server/cloudflare.ts'
+import type { Env } from '../../server/cloudflare.ts'
 import html from '../../server/dashboard.generated.ts'
 
 export async function onRequest({

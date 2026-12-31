@@ -1,14 +1,30 @@
+import { Action, type Interaction } from './actions.ts'
 import {
   advanceProps,
   drop,
   newFeats,
   perform,
-  props,
   soaped,
   trick,
-  type Props,
 } from './mischief.ts'
 import { defaults, modeFor, stageFor } from './rules.ts'
+import { rotateTheme, settings } from './settings.ts'
+import { install, type Mechanism } from './placement.ts'
+import {
+  advanceMechanisms,
+  advanceMotion,
+  blocked,
+  contact,
+  modifyMotion,
+  newMotion,
+  mechanicAction,
+  mechanicInteraction,
+  moveJump,
+  opaque,
+  resetCrossing,
+  sheltered,
+} from './mechanics.ts'
+import { advanceEvents, endEvents, newCalendar } from './events.ts'
 import type { Rules } from './rules.ts'
 import { cast, type Kind } from './neighbors.ts'
 import {
@@ -20,93 +36,52 @@ import {
   behavior,
   canFeed,
   collecting,
+  dogCells,
   feed,
   intervention,
   leaveTraces,
   leaving,
   newNeighborhood,
-  newSpecial,
   pace,
   rest,
   track,
+  wakeDog,
 } from './behavior.ts'
-export const W = 27,
-  H = 15,
-  start = 13 * W + 13
-export const icons = ['⚡', '🕶️', '🧲', '⏰', '🪶']
-export const cell = (x: number, y: number) => Math.floor(y) * W + Math.floor(x)
-export const pos = (n: number) => ({
-  x: (n % W) + 0.5,
-  y: Math.floor(n / W) + 0.5,
-})
-type Point = ReturnType<typeof pos>
-export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
-const at = (p: Point) => cell(p.x, p.y)
-const neighbors = [1, -1, W, -W]
-export type Floor = {
-  fun: Props
-  tvSpots: number[]
-  tiles: number[]
-  rooms: number[]
-  items: Map<number, string>
-  vents: [number, number]
-  chest: number
-  key: number
-  unlocked: boolean
-  webs: Set<number>
-  banana: number
-  peels: Set<number>
-  up: number
-  down: number
-}
-export function paths(tiles: number[], to: number) {
-  const queue = [to],
-    prev = new Int16Array(W * H).fill(-1)
-  prev[to] = to
-  for (const n of queue)
-    for (const d of neighbors) {
-      const m = n + d
-      if (tiles[m] === 0 && prev[m] === -1) {
-        prev[m] = n
-        queue.push(m)
-      }
-    }
-  return prev
-}
-class Owner {
-  kind: Kind = 'classic'
-  special = newSpecial()
-  enemy: Point
-  angle: number
-  target: number
-  ez = 0
-  goalZ = 0
-  hunt = 0
-  notice = 0
-  heard = 0
-  route?: Int16Array
-  destination = -1
-  waypoint = -1
-  slip = 0
-  second: boolean
-  constructor(second = false) {
-    this.second = second
-    this.enemy = pos(cell(second ? 23 : 2, 2))
-    this.angle = second ? Math.PI : 0
-    this.target = cell(second ? 2 : 23, 2)
-  }
-}
+import { cell, pos, W, H, distance, start, paths, at, neighbors } from './grid.ts'
+import { generateFloor, type Floor } from './floor.ts'
+import { Owner } from './owner.ts'
+import { balanceSupplies, Power } from './supplies.ts'
+
+export { cell, pos, W, H, distance, start, paths } from './grid.ts'
+export type { Floor } from './floor.ts'
+export { powerIds as icons } from './supplies.ts'
 export class Game {
   started = false
   wonRecorded = false
   feats = newFeats()
   neighborhood = newNeighborhood()
+  readonly #dogSites: ReturnType<typeof dogCells>
+  get dogSites() {
+    return this.#dogSites
+  }
   kit = { box: false, toy: false, soap: false, treat: false }
   get secret() {
     return this.round > 0 && this.round % 5 === 0
   }
   night = false
   theme = 0
+  mode: number
+  generator: number
+  mechanisms: Mechanism[][]
+  motion = newMotion()
+  calendar: ReturnType<typeof newCalendar>
+  #peer?: Game
+  get peer() {
+    return this.#peer
+  }
+  setPeer(other: Game) {
+    this.#peer = other
+  }
   animal = 0
   costume = 0
   bananas = 0
@@ -140,7 +115,7 @@ export class Game {
   get duration() {
     return this.round
       ? stageFor(this.rules, this.round).seconds
-      : modeFor(this.rules, this.difficulty).seconds
+      : modeFor(this.rules, this.mode).seconds
   }
   time: number
   speed = 0
@@ -173,21 +148,36 @@ export class Game {
     bank = 0,
     rules = defaults,
     previous: Kind[] = [],
+    theme = 0,
+    generator = 3,
   ) {
+    this.mode = difficulty
+    this.generator = generator
+    this.theme = theme
     this.round = difficulty === 3 ? round : 0
     this.bank = bank
     this.rules = rules
     this.difficulty = this.round
       ? Math.min(2, Math.floor((round - 1) / 2))
-      : difficulty
+      : difficulty === 4
+        ? 1
+        : difficulty
     this.time = this.duration
     this.seed = this.randomState = seed
-    for (let i = 0; i <= this.difficulty; i++)
-      this.floors.push(this.generate(this.floors[i - 1]?.up))
+    for (let i = 0; i <= this.difficulty; i++) {
+      const floor = generateFloor(
+        (limit) => this.random(limit),
+        this.difficulty,
+        this.secret,
+        this.seed,
+        this.floors[i - 1]?.up,
+      )
+      this.floors.push(floor)
+    }
     this.placeOwners(
       this.round
         ? stageFor(rules, this.round).owners
-        : modeFor(rules, this.difficulty).owners,
+        : modeFor(rules, this.mode).owners,
     )
     const kinds = cast(
       rules,
@@ -201,7 +191,12 @@ export class Game {
       owner.kind = kinds[i]
       if (owner.kind === 'sleeper') owner.special.left = behavior.awake
     }
-    if (kinds.includes('dog')) addDog(this)
+    this.#dogSites = dogCells(this)
+    if (kinds.includes('dog')) addDog(this, generator >= 2 && theme === 0)
+    this.mechanisms = this.floors.map((_, z) => install(this, z))
+    if (generator >= 3)
+      this.floors.forEach((f, z) => balanceSupplies(f, theme, this.difficulty, z))
+    this.calendar = newCalendar(this)
   }
   private placeOwners(count: number) {
     if (count < 2) return
@@ -251,10 +246,10 @@ export class Game {
       this.points,
       this.rules,
       previous,
+      rotateTheme(this.rules, this.theme, this.seed, this.round + 1),
     )
     next.sound = this.sound
     next.night = this.night
-    next.theme = (this.theme + 1) % 4
     next.animal = this.animal
     next.costume = this.costume
     next.onReward = this.onReward
@@ -285,6 +280,7 @@ export class Game {
     this.stride -= 1.15
     this.pulse = 0.3
     this.sound('step')
+    wakeDog(this, this.z, at(this.p), settings(this).range)
     for (const o of this.owners) this.listen(o)
   }
   private listen(o: Owner) {
@@ -305,248 +301,6 @@ export class Game {
   get total() {
     return 20 * this.floors.length
   }
-  private generate(down = cell(1, 13)): Floor {
-    const tiles = Array(W * H).fill(0),
-      rooms = tiles.slice(),
-      items = new Map<number, string>()
-    const xs = [0, 7 + this.random(4), 16 + this.random(4), 26],
-      ys = [0, 5 + this.random(2), 10, 14]
-    const up = cell(down % W < 13 ? 25 : 1, this.random(2) ? 1 : 13)
-    const reserved = [up, down, start, cell(2, 2), cell(23, 2), cell(13, 12)]
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++)
-        if (xs.includes(x) || ys.includes(y)) tiles[cell(x, y)] = 1
-    // Keep linked rooms together. Mirror the plan between floors.
-    const plan = [
-      [5, 8, 4],
-      [7, 6, 10],
-      [3, 2, 9],
-    ]
-    if (this.random(2)) for (const row of plan) row.reverse()
-    if (this.random(2)) {
-      // Swap the kitchen and dining room, keeping the entrance below the lounge.
-      const column = plan[0].indexOf(4)
-      plan[0][column] = 10
-      plan[1][column] = 4
-      plan[2].reverse()
-    }
-    const areas = []
-    for (let j = 0; j < 3; j++)
-      for (let i = 0; i < 3; i++) {
-        const left = xs[i] + 1,
-          top = ys[j] + 1,
-          right = xs[i + 1] - 1,
-          bottom = ys[j + 1] - 1
-        const kind = plan[j][i]
-        const door = (n: number, stride: number, len: number) => {
-          const first = n + stride * this.random(len - 1)
-          tiles[first] = tiles[first + stride] = 0
-        }
-        if (i) door(cell(left - 1, top), W, bottom - top + 1)
-        if (j) door(cell(left, top - 1), 1, right - left + 1)
-        for (let y = top; y <= bottom; y++)
-          for (let x = left; x <= right; x++) rooms[cell(x, y)] = kind
-        areas.push({ left, top, right, bottom, kind })
-      }
-    // Reserve both lanes at every doorway, including doors into the next room.
-    const blocked = new Set(reserved)
-    for (let n = 0; n < tiles.length; n++)
-      if (!tiles[n] && !rooms[n]) {
-        for (const d of neighbors) blocked.add(n + d)
-      }
-    for (const { left, top, right, bottom, kind } of areas) {
-      const center = Math.floor((left + right - 1) / 2)
-      const mid = Math.floor((top + bottom) / 2)
-      const wall: number[] = [],
-        corners: number[] = []
-      for (const y of [top, bottom]) {
-        for (const x of [left, right]) corners.push(cell(x, y))
-        for (let x = left; x <= right; x++) wall.push(cell(x, y))
-      }
-      wall.sort(
-        (a, b) => Math.abs((a % W) - center) - Math.abs((b % W) - center),
-      )
-      const place = (id: number, spots: number[]) => {
-        const wide = (id >= 5 && id <= 10) || id === 14
-        for (const n of spots) {
-          const footprint = wide ? [n, n + 1] : [n]
-          if (
-            footprint.some(
-              (k) => rooms[k] !== kind || tiles[k] || blocked.has(k),
-            )
-          )
-            continue
-          if (
-            id !== 10 &&
-            footprint.some(
-              (k) =>
-                tiles[k - W] !== 1 &&
-                tiles[k + W] !== 1 &&
-                tiles[k - 1] !== 1 &&
-                tiles[k + 1] !== 1,
-            )
-          )
-            continue
-          tiles[n] = id
-          if (wide) tiles[n + 1] = -id
-          const reachable = paths(tiles, start)
-          if (!tiles.some((v, i) => !v && reachable[i] < 0)) return n
-          for (const k of footprint) tiles[k] = 0
-        }
-        return -1
-      }
-      const beside = (n: number) => (n < 0 ? [] : [n + 2, n - 1])
-      const opposite = (n: number) =>
-        n < 0
-          ? wall
-          : wall.filter((k) => Math.floor(k / W) !== Math.floor(n / W))
-      switch (kind) {
-        case 5: {
-          // Bed, bedside lamp and wardrobe
-          const bed = place(5, [...corners, ...wall])
-          place(11, beside(bed))
-          place(7, opposite(bed))
-          break
-        }
-        case 6: {
-          // Sofa faces a television
-          const sofa = place(6, wall)
-          place(
-            14,
-            opposite(sofa).sort(
-              (a, b) =>
-                Math.abs((a % W) - (sofa % W)) - Math.abs((b % W) - (sofa % W)),
-            ),
-          )
-          place(11, beside(sofa))
-          break
-        }
-        case 4: {
-          // Stove, worktop, sink, fridge
-          const stove = place(4, wall)
-          place(12, beside(stove).concat(wall))
-          place(13, [...corners, ...wall])
-          place(15, beside(stove))
-          break
-        }
-        case 8: {
-          const bath = place(8, wall)
-          place(12, opposite(bath))
-          place(16, [...corners, ...wall])
-          break
-        }
-        case 10:
-          place(
-            10,
-            Array.from({ length: right - left }, (_, k) =>
-              cell(left + k, mid),
-            ).sort(
-              (a, b) => Math.abs((a % W) - center) - Math.abs((b % W) - center),
-            ),
-          )
-          place(15, corners)
-          break
-        case 9: {
-          const desk = place(9, wall)
-          place(11, beside(desk))
-          place(3, corners)
-          break
-        }
-        case 3: {
-          const shelf = place(3, wall)
-          if (shelf >= 0) place(3, [shelf + 1, shelf - 1])
-          place(17, opposite(shelf))
-          break
-        }
-        case 7:
-          place(7, wall)
-          place(17, corners)
-          break
-        case 2:
-          place(17, wall)
-          place(2, corners)
-          break
-      }
-      if (kind !== 4 && kind !== 8) place(2, corners.slice().reverse())
-    }
-    const access = paths(tiles, start)
-    const free = tiles.flatMap((v, n) =>
-      v || !rooms[n] || reserved.includes(n) || access[n] < 0 ? [] : [n],
-    )
-    const bonuses = Array.from(
-      { length: 6 - this.difficulty * 2 },
-      (_, i) => icons[i % 4],
-    )
-    if (this.difficulty === 2) {
-      const first = this.random(4)
-      bonuses.splice(
-        0,
-        2,
-        icons[first],
-        icons[(first + 1 + this.random(3)) % 4],
-      )
-    }
-    for (const item of [...Array(20).fill('coin'), ...bonuses, '🪶'])
-      items.set(free.splice(this.random(free.length), 1)[0], item)
-    // Floor objects occupy distinct walkable squares away from stairs.
-    const options = free.filter((n) =>
-      [up, down, start].every((m) => distance(pos(n), pos(m)) > 1.5),
-    )
-    const take = (accept: (n: number) => boolean = () => true) => {
-      const candidates = options.filter(accept)
-      const pool = candidates.length ? candidates : options
-      const n = pool[this.random(pool.length)]
-      options.splice(options.indexOf(n), 1)
-      return n
-    }
-    const a = take((n) => n % W < 9)
-    const b = take((n) => n % W > 17 && rooms[n] !== rooms[a])
-    const chest = take()
-    const key = take(
-      (n) => rooms[n] !== rooms[chest] && distance(pos(n), pos(chest)) > 8,
-    )
-    const banana = take()
-    const webs = new Set(
-      Array.from({ length: 1 + this.difficulty }, () => take()),
-    )
-    const tv = tiles.indexOf(14)
-    const tvSpots =
-      tv < 0
-        ? []
-        : [tv - W, tv + W, tv - W + 1, tv + W + 1, tv - 1, tv + 2].filter(
-            (n) => tiles[n] === 0,
-          )
-    const doors = tiles.flatMap((v, n) => (!v && !rooms[n] ? [n] : []))
-    const spare = options.filter(
-      (n) =>
-        !tvSpots.includes(n) &&
-        !neighbors.some((d) =>
-          [5, 6, 7, 12, 16].includes(Math.abs(tiles[n + d])),
-        ),
-    )
-    return {
-      tvSpots,
-      fun: props(
-        spare.length >= 7 ? spare : options,
-        doors,
-        W,
-        this.secret,
-        this.seed + down,
-      ),
-      tiles,
-      rooms,
-      items,
-      up,
-      down,
-      vents: [a, b],
-      chest,
-      key,
-      banana,
-      webs,
-      peels: new Set(),
-      unlocked: false,
-    }
-  }
   private nearbySpot() {
     const n = at(this.p)
     return (
@@ -557,41 +311,46 @@ export class Game {
         ) ?? -1
     )
   }
-  interaction() {
-    if (this.hidden) return 'Sortir'
-    if (this.kit.box) return 'Quitter le carton'
+  interaction(): Interaction {
+    if (this.motion.jump > 0) return ''
+    if (this.hidden) return Action.leaveHiding
+    if (this.kit.box) return Action.leaveBox
     if (this.z < this.difficulty && distance(this.p, pos(this.floor.up)) < 1.15)
-      return 'Monter'
+      return Action.goUp
     if (this.z > 0 && distance(this.p, pos(this.floor.down)) < 1.15)
-      return 'Descendre'
+      return Action.goDown
     if (this.floor.vents.some((n) => distance(this.p, pos(n)) < 0.8))
-      return 'Conduit'
-    if (canFeed(this)) return 'Donner la friandise'
+      return Action.useVent
+    if (canFeed(this)) return Action.feedDog
     const n = at(this.p)
     const special = trick(this, n)
     if (special) return special
-    if (this.nearbySpot() >= 0) return 'Se cacher'
+    const mechanic = mechanicInteraction(this, n)
+    if (mechanic) return mechanic
+    if (this.nearbySpot() >= 0) return Action.hide
     const { closed, door, mate } = this.floor.fun
     if (!closed && neighbors.some((d) => n + d === door || n + d === mate))
-      return 'Fermer'
+      return Action.closeDoor
     const item = drop(this, n)
     if (item) return item
-    if (this.bananas && !this.floor.peels.has(at(this.p))) return '🍌 Poser'
+    if (this.bananas && !this.floor.peels.has(at(this.p))) return Action.dropPeel
     return ''
   }
   action() {
     if (this.result) return
     const what = this.interaction()
     if (!what) return
+    if (mechanicAction(this, what)) return
     if (perform(this, at(this.p), what)) {
-      if (what === 'Trésor') this.notify('+10')
+      if (what === Action.takeTreasure) this.notify('+10')
       this.sound('action')
       return
     }
-    if (what === 'Donner la friandise') {
+    if (what === Action.feedDog) {
       feed(this)
       this.notify('Merci !')
-    } else if (what === 'Conduit') {
+    } else if (what === Action.useVent) {
+      resetCrossing(this)
       const [a, b] = this.floor.vents
       this.p = pos(distance(this.p, pos(a)) < 0.8 ? b : a)
       this.grace = 0.9
@@ -599,11 +358,11 @@ export class Game {
       this.stride = 0
       this.notify('Passage secret !')
       this.onReward('vent', 0)
-    } else if (what === '🍌 Poser') {
+    } else if (what === Action.dropPeel) {
       this.floor.peels.add(at(this.p))
       this.bananas--
       this.notify('Piège posé !')
-    } else if (what === 'Se cacher' || what === 'Sortir') {
+    } else if (what === Action.hide || what === Action.leaveHiding) {
       if (
         !this.hidden &&
         this.owners.some((o) => o.hunt > 0 && this.visible(o))
@@ -619,8 +378,8 @@ export class Game {
         this.onReward('hide', 0)
       }
       if (!this.hidden) this.grace = 0.6
-    } else {
-      const up = what === 'Monter'
+    } else if (what === Action.goUp || what === Action.goDown) {
+      const up = what === Action.goUp
       for (const o of this.owners) {
         if (o.ez !== this.z) continue
         if (o.kind === 'detective' && this.visible(o)) {
@@ -633,6 +392,7 @@ export class Game {
       }
       this.pulse = 0
       this.stride = 0
+      resetCrossing(this)
       this.z += up ? 1 : -1
       this.p = pos(up ? this.floor.down : this.floor.up)
       this.grace = 1.2
@@ -644,7 +404,12 @@ export class Game {
     return this.rayDistance(o, Math.cos(a), Math.sin(a), limit)
   }
   // Step between tile boundaries, using the same occlusion for sight and display.
-  rayDistance(o: Owner, dx: number, dy: number, limit = this.sight) {
+  rayDistance(
+    o: Pick<Owner, 'ez' | 'enemy'>,
+    dx: number,
+    dy: number,
+    limit = this.sight,
+  ) {
     const tiles = this.floors[o.ez].tiles,
       { x, y } = o.enemy
     const ix = Math.floor(x),
@@ -659,11 +424,11 @@ export class Game {
     while (Math.min(nx, ny) < limit) {
       if (nx < ny) {
         index += stepX
-        if (tiles[index]) return nx
+        if (tiles[index] || opaque(this, o.ez, index)) return nx
         nx += tx
       } else {
         index += stepY
-        if (tiles[index]) return ny
+        if (tiles[index] || opaque(this, o.ez, index)) return ny
         ny += ty
       }
     }
@@ -673,6 +438,8 @@ export class Game {
     if (
       asleep(o) ||
       o.ez !== this.z ||
+      sheltered(this) ||
+      this.motion.jump > 0 ||
       this.ghost > 0 ||
       this.grace > 0 ||
       this.hidden
@@ -738,25 +505,25 @@ export class Game {
         if (this.night && this.score === 10) this.onReward('night', 0)
         this.notify('+1')
       }
-      if (item === '⚡') {
+      if (item === Power.speed) {
         this.speed = 5
         this.notify('Vitesse !')
       }
-      if (item === '🕶️') {
+      if (item === Power.disguise) {
         this.ghost = 5
         this.notify('Camouflage !')
       }
-      if (item === '🧲') {
+      if (item === Power.magnet) {
         this.magnet = 10
         this.notify('Aimant !')
       }
-      if (item === '🪶') {
+      if (item === Power.feather) {
         this.silence = 10
         this.pulse = 0
         this.stride = 0
         this.notify('Sans bruit !')
       }
-      if (item === '⏰') {
+      if (item === Power.clock) {
         this.time += 15
         this.notify('+15 s')
       }
@@ -764,9 +531,32 @@ export class Game {
     }
   }
   predict(dx: number, dy: number, dt: number) {
-    if (!this.hidden && !this.result) this.move(dx, dy, dt, true)
+    if (!this.hidden && !this.result && !this.motion.jump)
+      this.move(dx, dy, dt, true)
+  }
+  displace(dx: number, dy: number) {
+    const p = this.p
+    const clear = (x: number, y: number) => {
+      for (let i = -0.24; i <= 0.24; i += 0.48)
+        for (let j = -0.24; j <= 0.24; j += 0.48) {
+          const n = cell(x + i, y + j)
+          if (this.floor.tiles[n] !== 0 || blocked(this, this.z, n, this))
+            return false
+        }
+      return true
+    }
+    // Keep fast belts, frame stalls and water impulses inside the same collision envelope.
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
+    dx = Math.max(-W, Math.min(W, dx))
+    dy = Math.max(-H, Math.min(H, dy))
+    const count = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 0.22)
+    for (let i = 0; i < count; i++) {
+      if (dx && clear(p.x + dx / count, p.y)) p.x += dx / count
+      if (dy && clear(p.x, p.y + dy / count)) p.y += dy / count
+    }
   }
   private move(dx: number, dy: number, dt: number, preview = false) {
+    const motion = modifyMotion(this, dx, dy, dt, preview)
     const p = this.p,
       step =
         (dt *
@@ -778,17 +568,13 @@ export class Game {
                 ? 6.7
                 : 4.3)) /
         Math.max(1, Math.hypot(dx, dy))
-    const clear = (x: number, y: number) =>
-      [-0.24, 0.24].every((i) =>
-        [-0.24, 0.24].every((j) => !this.floor.tiles[cell(x + i, y + j)]),
-      )
     const before = { ...p }
     if (dx) this.facing = Math.sign(dx)
-    if (clear(p.x + dx * step, p.y)) p.x += dx * step
-    if (clear(p.x, p.y + dy * step)) p.y += dy * step
+    this.displace(motion.x * step, motion.y * step)
     if (!preview) {
       this.footsteps(distance(before, p), dt)
       leaveTraces(this, before)
+      contact(this, before)
     }
   }
   private patrol(o: Owner, dt: number, players: Game[]) {
@@ -858,6 +644,8 @@ export class Game {
     }
     const here = at(o.enemy)
     if (o.waypoint < 0) o.waypoint = o.route![here]
+    // Automatic gates are not player tricks. The handyman waits like other owners.
+    if (blocked(this, o.ez, o.waypoint)) return
     if (
       fun.closed &&
       [fun.door, fun.mate].some((n) => n === here || n === o.waypoint)
@@ -894,7 +682,7 @@ export class Game {
     if (o.hunt > 0) {
       const percent = this.round
         ? this.rules.chasePercent
-        : modeFor(this.rules, this.difficulty).chasePercent
+        : modeFor(this.rules, this.mode).chasePercent
       speed = ((patrol + 1.12) * percent) / 100
     }
     const move = Math.min(len, dt * speed * factor)
@@ -911,6 +699,11 @@ export class Game {
     this.flash -= dt
     this.grace -= dt
     this.pulse -= dt
+    advanceMotion(this, dt)
+    if (this.motion.jump > 0) {
+      moveJump(this, dt)
+      return
+    }
     if (this.hidden) {
       this.moving = false
       this.stride = 0
@@ -941,8 +734,18 @@ export class Game {
       if (!o.special.escaped || o.hunt > 0 || o.special.phase === 'track')
         continue
       o.special.escaped = false
-      if (!this.caught && !other?.caught)
+      if (!this.caught && !other?.caught) {
         award(this, o.kind === 'detective' ? 'noTracks' : 'outRun')
+        if (
+          o.kind === 'detective' &&
+          (this.motion.floured || other?.motion.floured)
+        )
+          award(this, 'flour')
+      }
+      if (o.kind === 'detective') {
+        this.motion.floured = false
+        if (other) other.motion.floured = false
+      }
     }
     if (
       fleeing &&
@@ -955,6 +758,8 @@ export class Game {
   get caught() {
     return (
       !this.hidden &&
+      !this.motion.jump &&
+      !sheltered(this) &&
       this.ghost <= 0 &&
       this.grace <= 0 &&
       this.owners.some(
@@ -971,9 +776,13 @@ export class Game {
     this.time = Math.max(0, this.time - dt)
     if (!this.time) {
       this.result = 'Temps écoulé !'
+      endEvents([this])
       return
     }
+    const players = [this]
+    advanceMechanisms(players, dt)
     this.advancePlayer(dt, dx, dy)
+    advanceEvents(players, dt)
     this.advancePatrols(dt)
     if (this.caught) this.result = 'Attrapé !'
     else if (this.score === this.total) {
@@ -981,5 +790,6 @@ export class Game {
       this.onReward('clear', 0)
       if (this.round >= 3) this.onReward('challenge', 0)
     }
+    if (this.result) endEvents([this])
   }
 }

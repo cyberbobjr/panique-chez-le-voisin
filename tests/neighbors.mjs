@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Action } from '../frontend/domain/actions.ts'
 import {
   Game,
   W,
@@ -20,7 +21,8 @@ function house(kind, dog = false, mode = 1, seed = 49) {
   neighbors.weights[mode] = kinds.map(
     (k) => +(k === kind || (k === 'dog' && dog)) * 100,
   )
-  const g = new Game(mode, seed, 1, 0, { ...defaults, neighbors })
+  // Use an awake tracker for the original pursuit tests. Villa sleep has its own scenarios.
+  const g = new Game(mode, seed, 1, 0, { ...defaults, neighbors }, [], dog ? 4 : 0)
   assert.equal(g.owners[0].kind, kind)
   assert.equal(!!g.neighborhood.dog, dog)
   return g
@@ -320,7 +322,7 @@ test('friandise accessible et unique, action de proximité, pause de la piste pu
   assert.equal(h.treat, -1)
   g.p = pos(start)
   d.p = { ...g.p }
-  assert.equal(g.interaction(), 'Donner la friandise')
+  assert.equal(g.interaction(), Action.feedDog)
   g.action()
   assert.ok(!g.kit.treat)
   assert.deepEqual(h.awards, ['goodDog'])

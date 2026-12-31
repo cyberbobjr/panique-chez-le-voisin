@@ -37,6 +37,25 @@ visuelle, présenter une maquette avant la question.
 
 ## Architecture hexagonale
 
+- Interdire le couplage fort et les anti-patterns. Respecter l’architecture
+  hexagonale et les principes SOLID, DRY et KISS dans chaque modification.
+  Appliquer les patrons de conception du Gang of Four (GoF) chaque fois
+  qu’ils permettent de résoudre simplement un problème concret. Éviter les
+  abstractions sans usage et les règles dupliquées entre solo, duo et pilotage.
+- Séparer les identifiants métier des textes affichés. Utiliser des clés
+  stables et typées pour les actions, le catalogue et les réglages. Centraliser
+  les libellés dans les traductions des adaptateurs. Une traduction ou une
+  reformulation ne doit changer ni la simulation ni le format de sauvegarde.
+  Vérifier ces frontières en revue et dans les tests.
+- Garder les fichiers de code source sous 800 lignes autant que possible.
+  Au-delà de 800 lignes, considérer la taille comme un signal probable de
+  violation du principe de responsabilité unique (SRP, Single Responsibility
+  Principle). Avant d’ajouter du code, identifier les raisons indépendantes
+  de modifier le fichier et extraire les responsabilités distinctes dans des
+  modules cohérents et testés. Justifier en revue tout dépassement conservé.
+  Éviter les découpages arbitraires et la compression de lignes pour contourner
+  le seuil. Pour les fichiers générés, intervenir sur les sources du générateur.
+
 - `frontend/domain/` contient les règles, la génération des maisons et le profil.
   Garder la simulation indépendante du DOM, de Three.js et de Cloudflare.
 - `frontend/application/` coordonne les sessions, les records et les sauvegardes.
@@ -50,6 +69,10 @@ visuelle, présenter une maquette avant la question.
   sauvegarde évolue indépendamment du numéro SemVer.
 - `admin/` fournit un diagnostic local. Le garder hors du site public.
   Ne jamais effacer les parties ou profils existants pour réaliser un test.
+- Côté serveur, déclarer les ports dans `server/application/ports.ts`.
+  Réserver les requêtes SQL et les appels D1 aux adaptateurs de persistance
+  dans `server/adapters/`. Injecter ces adaptateurs depuis `server/cloudflare.ts`.
+  Les routes HTTP et les règles métier doivent pouvoir être testées sans D1.
 
 ## Documentation
 

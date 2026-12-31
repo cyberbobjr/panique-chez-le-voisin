@@ -1,12 +1,14 @@
+import { Action, type ActionId, type Interaction } from './actions.ts'
 import type { Game } from './game.ts'
-import { alert } from './behavior.ts'
+import { alert, wakeDog } from './behavior.ts'
 
+// Saves store the mission index. Keep this order stable.
 export const missions = [
-  'Ramasse 10 pièces',
-  'Cache-toi 2 fois',
-  'Fais 3 bêtises',
-  'Piège un voisin',
-]
+  'mission.coins',
+  'mission.hides',
+  'mission.tricks',
+  'mission.trap',
+] as const
 export const daily = (time: number) =>
   Math.floor(time / 86400000) % missions.length
 export function newFeats() {
@@ -64,69 +66,70 @@ export function props(
 }
 export type Props = ReturnType<typeof props>
 
-export function trick(g: Game, n: number) {
+export function trick(g: Game, n: number): Interaction {
   const f = g.floor.fun
-  if (n === f.gold) return 'Trésor'
+  if (n === f.gold) return Action.takeTreasure
   if ((n === f.tv || g.floor.tvSpots.includes(n)) && !f.screen)
-    return 'Allumer la TV'
-  if (n === f.alarm && !f.ring) return 'Régler le réveil'
-  if (n === f.box) return 'Se déguiser'
-  if (n === f.soap && !g.kit.soap) return 'Prendre le savon'
-  if (n === f.toy && !g.kit.toy) return 'Prendre la peluche'
-  if ((n === f.door || n === f.mate) && !f.closed) return 'Fermer'
+    return Action.turnOnTv
+  if (n === f.alarm && !f.ring) return Action.setAlarm
+  if (n === f.box) return Action.wearBox
+  if (n === f.soap && !g.kit.soap) return Action.takeSoap
+  if (n === f.toy && !g.kit.toy) return Action.takeToy
+  if ((n === f.door || n === f.mate) && !f.closed) return Action.closeDoor
   return ''
 }
 
-export function drop(g: Game, n: number) {
+export function drop(g: Game, n: number): Interaction {
   const f = g.floor.fun
   if (n === f.decoy || n === f.puddle || g.floor.peels.has(n)) return ''
-  if (g.kit.toy && f.decoy < 0) return 'Poser la peluche'
-  if (g.kit.soap && f.puddle < 0) return 'Savonner'
+  if (g.kit.toy && f.decoy < 0) return Action.dropToy
+  if (g.kit.soap && f.puddle < 0) return Action.spreadSoap
   return ''
 }
 
 function attract(g: Game, z: number, n: number) {
+  wakeDog(g, z, n, 6)
   for (const o of g.owners) if (o.ez === z) alert(o, n)
 }
 
-export function perform(g: Game, n: number, what: string) {
+export function perform(g: Game, n: number, what: ActionId) {
   const f = g.floor.fun
   switch (what) {
-    case 'Allumer la TV':
+    case Action.turnOnTv:
       f.screen = 6
       attract(g, g.z, g.floor.tvSpots[0] ?? f.tv)
       break
-    case 'Régler le réveil':
+    case Action.setAlarm:
       f.ring = 3
       break
-    case 'Fermer':
+    case Action.closeDoor:
       f.closed = 2.5
       break
-    case 'Se déguiser':
+    case Action.wearBox:
       g.kit.box = true
       break
-    case 'Quitter le carton':
+    case Action.leaveBox:
       g.kit.box = false
       return true
-    case 'Prendre le savon':
+    case Action.takeSoap:
       g.kit.soap = true
       f.soap = -1
       return true
-    case 'Prendre la peluche':
+    case Action.takeToy:
       g.kit.toy = true
       f.toy = -1
       return true
-    case 'Poser la peluche':
+    case Action.dropToy:
       g.kit.toy = false
       f.decoy = n
       break
-    case 'Savonner':
+    case Action.spreadSoap:
       g.kit.soap = false
       f.puddle = n
       f.victims = 0
       f.bubbles = 8
       break
-    case 'Trésor':
+    case Action.takeTreasure:
       f.gold = -1
       g.feats.treasures++
       g.bonusCoins += 10

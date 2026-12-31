@@ -85,19 +85,10 @@ export function setupUpdates(button: HTMLButtonElement, inMenu: () => boolean) {
 }
 
 const highlights = [
-  [
-    '🏡',
-    'Rencontre le dormeur, le détective, le sportif, la mamie et le bricoleur !',
-  ],
-  [
-    '🐶',
-    'Le chien pisteur a du flair ! Trouve une friandise pour le distraire.',
-  ],
-  ['👀', 'Avant chaque maison, découvre qui t’attend et comment lui échapper.'],
-  [
-    '📖',
-    'Remplis ton album gratuit dans l’onglet Voisins et gagne 8 nouveaux succès !',
-  ],
+  ['🧁', 'Explore la Pâtisserie et le Magasin de jouets !'],
+  ['🚂', 'Saute sur les trampolines, évite les jets et trouve les passages secrets.'],
+  ['🎈', 'En mode Surprises et en Défi, guette la pluie de pièces et les ballons !'],
+  ['🏆', 'Gagne 15 nouveaux succès dans les six maisons.'],
 ]
 
 export function setupNews(
@@ -110,7 +101,7 @@ export function setupNews(
   const title = panel.querySelector('#newsTitle')!
   panel.querySelector('#releaseNumber')!.textContent = 'v' + version
   function translate() {
-    title.textContent = t('Drôles de voisins')
+    title.textContent = t('Maisons en folie')
     read.textContent = t('Nouveautés') + ' · v' + version
     close.textContent = t('Compris !')
     list.replaceChildren(

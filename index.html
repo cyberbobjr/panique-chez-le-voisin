@@ -28,6 +28,7 @@
         <span id="floor" class="badge"></span>
         <button id="pause" aria-label="Pause">Ⅱ</button>
       </header>
+      <div id="event" role="status" hidden></div>
       <main>
         <div id="view"></div>
         <div id="partner" hidden></div>
@@ -168,9 +169,9 @@
         <div id="settings">
           <div id="modes" role="group" aria-label="Difficulté">
             <button aria-pressed="true">Facile</button><button>Normal</button
-            ><button>Difficile</button><button>Défi</button>
+            ><button>Difficile</button><button>Défi</button><button>Surprises</button>
           </div>
-          <p id="details"></p>
+          <p id="details" aria-live="polite"></p>
           <div id="options">
             <button id="theme" aria-label="Changer de maison"></button
             ><button id="night"></button>
@@ -193,6 +194,10 @@
           <button id="home" hidden>Menu</button>
           <button id="sound" aria-label="Couper le son">🔊</button>
         </div>
+        <nav id="links" aria-label="Liens externes">
+          <a href="https://github.com/cyberbobjr/panique-chez-le-voisin" rel="noopener noreferrer" target="_blank">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="https://ko-fi.com/batmanfr" rel="noopener noreferrer" target="_blank">Ko-fi <span aria-hidden="true">↗</span></a>
+        </nav>
       </article>
     </section>
     <dialog>
@@ -229,12 +234,20 @@
       <small id="unsaved" role="alert" hidden>Sauvegarde indisponible sur ce navigateur.</small>
       <div id="goods" role="tabpanel" tabindex="0"></div>
     </dialog>
-    <dialog id="briefing" aria-labelledby="briefTitle houseTitle" aria-describedby="houseCast">
-      <div>
-        <strong id="houseTitle"></strong>
-        <h2 id="briefTitle"></h2>
+    <dialog id="briefing" aria-labelledby="houseTitle briefTitle" aria-describedby="houseGuide houseCast">
+      <div class="briefHead">
+        <canvas id="houseBadge" width="100" height="100" aria-hidden="true"></canvas>
+        <div>
+          <strong id="houseTitle"></strong>
+          <h2 id="briefTitle"></h2>
+          <small id="houseEvents"></small>
+        </div>
       </div>
-      <div id="houseCast" tabindex="0"></div>
+      <div id="briefBody" tabindex="0">
+        <ul id="houseGuide"></ul>
+        <h3 id="castTitle"></h3>
+        <div id="houseCast"></div>
+      </div>
       <div class="briefActions">
         <button id="leaveHouse"></button>
         <button id="beginHouse" autofocus aria-live="polite"></button>
@@ -249,8 +262,9 @@
         <p data-duo>Choisis un mode pour vous deux</p>
         <div class="pair" id="duoModes">
           <button>Facile</button><button>Normal</button
-          ><button>Difficile</button><button>Défi</button>
+          ><button>Difficile</button><button>Défi</button><button>Surprises</button>
         </div>
+        <p id="duoDetails" aria-live="polite"></p>
         <button id="createRoom" data-duo>Créer un salon</button>
         <hr />
         <p data-duo>Rejoindre un ami</p>

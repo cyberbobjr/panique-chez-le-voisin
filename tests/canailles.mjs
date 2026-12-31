@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { Action } from '../frontend/domain/actions.ts'
 import { Game, start, pos, paths } from '../frontend/domain/game.ts'
 import { Duo } from '../frontend/domain/duo.ts'
 import { defaults } from '../frontend/domain/rules.ts'
@@ -70,17 +71,17 @@ test('objets accessibles, distincts et reproductibles sur 100 maisons', () => {
         assert.ok(route[n] >= 0 && !used.has(n), key)
         used.add(n)
         g.p = pos(n)
-        const labels = {
-          tv: 'Allumer la TV',
-          alarm: 'Régler le réveil',
-          toy: 'Prendre la peluche',
-          soap: 'Prendre le savon',
-          box: 'Se déguiser',
-          door: 'Fermer',
-          mate: 'Fermer',
-          gold: 'Trésor',
+        const actions = {
+          tv: Action.turnOnTv,
+          alarm: Action.setAlarm,
+          toy: Action.takeToy,
+          soap: Action.takeSoap,
+          box: Action.wearBox,
+          door: Action.closeDoor,
+          mate: Action.closeDoor,
+          gold: Action.takeTreasure,
         }
-        assert.equal(g.interaction(), labels[key])
+        assert.equal(g.interaction(), actions[key])
       }
     }
     assert.deepEqual(decode(encode(g)).floors, g.floors)
@@ -114,6 +115,7 @@ test('carton discret, arrêt immédiat et sortie', () => {
   const x = g.p.x
   g.tick(0.1)
   assert.equal(g.p.x, x)
+  assert.equal(g.interaction(), Action.leaveBox)
   g.action()
   assert.ok(!g.kit.box)
 })
@@ -121,6 +123,7 @@ test('savon en chaîne, une fois par voisin, puis expiration', () => {
   const g = new Game(3, 77, 11)
   use(g, 'soap')
   g.p = pos(start)
+  assert.equal(g.interaction(), Action.spreadSoap)
   g.action()
   for (const o of g.owners) o.enemy = pos(start)
   g.tick(0.02)
@@ -142,7 +145,7 @@ test('reprise 1.6.0 sans interrupteur, sans déplacer les autres objets', () => 
   assert.equal('light' in g.floor.fun, false)
   assert.equal('dark' in g.floor.fun, false)
   g.p = pos(167)
-  assert.notEqual(g.interaction(), 'Éteindre')
+  assert.equal(g.interaction(), Action.closeDoor)
   assert.deepEqual(decode(encode(g)).floor.fun, g.floor.fun)
 })
 test('porte temporaire', () => {
@@ -162,6 +165,7 @@ test('peluche masquée par un mur, puis repérée', () => {
     o = g.owners[0]
   use(g, 'toy')
   g.p = pos(start)
+  assert.equal(g.interaction(), Action.dropToy)
   g.action()
   g.ghost = 10
   o.enemy = pos(start - 3)
@@ -224,7 +228,7 @@ test('le vrai téléviseur et sa télécommande attirent vers le salon', () => {
   assert.equal(f.tiles[target], 0)
   f.fun.screen = 0
   g.p = pos(target)
-  assert.equal(g.interaction(), 'Allumer la TV')
+  assert.equal(g.interaction(), Action.turnOnTv)
 })
 test('on peut fermer juste après le passage', () => {
   const g = new Game(0, 34)
@@ -234,12 +238,31 @@ test('on peut fermer juste après le passage', () => {
       .map((d) => f.fun.door + d)
       .find((n) => f.rooms[n] && !f.tiles[n]),
   )
-  assert.equal(g.interaction(), 'Fermer')
+  assert.equal(g.interaction(), Action.closeDoor)
 })
 test('les effets d’une ancienne maison ne se déclenchent pas sur une donnée invalide', () => {
   const data = JSON.parse(encode(new Game(0, 75)))
   data.game.floors[0].fun.gold = start
   assert.throws(() => decode(JSON.stringify(data)))
+})
+test('la langue du bouton ne modifie ni la bêtise ni la sauvegarde', async () => {
+  const { languages, setLanguage, t } =
+    await import('../frontend/adapters/browser/i18n.ts')
+  const g = new Game(0, 113)
+  g.feats.mission = 2
+  g.p = pos(g.floor.fun.tv)
+  const before = encode(g)
+  g.action()
+  const after = encode(g)
+  for (const language of languages) {
+    setLanguage(language)
+    const restored = decode(before)
+    assert.equal(restored.interaction(), Action.turnOnTv)
+    assert.notEqual(t(restored.interaction()), Action.turnOnTv)
+    restored.action()
+    assert.equal(encode(restored), after)
+  }
+  setLanguage('fr')
 })
 test('les quatre missions et les défis sont traduits dans les six langues', async () => {
   const { languages, setLanguage, t } =
@@ -247,7 +270,10 @@ test('les quatre missions et les défis sont traduits dans les six langues', asy
   const { missions } = await import('../frontend/domain/mischief.ts')
   const { awards, Profile } = await import('../frontend/domain/profile.ts')
   const p = new Profile(JSON.stringify({ unlocked: ['coin', 'challenge'] }))
-  assert.equal(p.reward('joker', 0), 'Farceur')
+  const title = p.reward('joker', 0)
+  assert.equal(title, 'award.joker')
+  setLanguage('fr')
+  assert.equal(t(title), 'Farceur')
   assert.equal(p.reward('joker', 0), '')
   assert.deepEqual(new Profile(JSON.stringify(p)).unlocked, [
     'coin',

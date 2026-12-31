@@ -1,4 +1,8 @@
-# Drôles de voisins · Réglages de la 1.7.0
+# Neighbor settings
+
+Surprises uses the Normal cast and two floors. The villa puts a permanent tracker to sleep until a nearby sound wakes it. A temporary tracker cannot join a permanent one or a house with a detective, an athlete or more than two owners. The handyman can repair an escape door and must wait at timed barriers. Flour uses the detective's existing footprint history and does not change dog scent. See [houses and events](HOUSES.md) for all thresholds.
+
+## Original 1.7.0 settings
 
 Dans **Administration et jeu.command**, ouvrir **Drôles de voisins**. Les modifications portent sur les nouvelles parties. Utiliser uniquement le pilotage local de démonstration pour les essais. L’album reste sur l’appareil.
 

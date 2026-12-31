@@ -43,8 +43,9 @@ export function createBoard(
   scene.add(room)
   const geometry = new T.BufferGeometry()
   // x,y,z,u,v,r,g,b,a. Only upload vertices used by this frame.
-  // Eight cones need 8 × 1,011 vertices before drawing the sprites.
-  const data = new T.InterleavedBuffer(new Float32Array(10240 * 9), 9).setUsage(
+  // Up to eight owner cones plus a scanner need 9 × 1,011 vertices.
+  // Leave room for 1,200 sprites (rails, trails, signals and bonus items).
+  const data = new T.InterleavedBuffer(new Float32Array(16384 * 9), 9).setUsage(
     T.DynamicDrawUsage,
   )
   geometry.setAttribute(
@@ -85,21 +86,24 @@ export function createBoard(
     w: number,
     h: number,
     alpha: number,
+    angle = 0,
   ) {
-    const left = x - w / 2,
-      right = x + w / 2,
-      top = y - h / 2,
-      bottom = y + h / 2
+    const cos = angle ? Math.cos(angle) : 1,
+      sin = angle ? Math.sin(angle) : 0
+    const dx = (cos * w - sin * h) / 2,
+      dy = (sin * w + cos * h) / 2,
+      ex = (cos * w + sin * h) / 2,
+      ey = (sin * w - cos * h) / 2
     const u = r.x / atlas.width,
       v = 1 - r.y / atlas.height,
       u2 = u + r.w / atlas.width,
       v2 = v - r.h / atlas.height
-    vertex(left, top, u, v, alpha)
-    vertex(right, top, u2, v, alpha)
-    vertex(left, bottom, u, v2, alpha)
-    vertex(right, top, u2, v, alpha)
-    vertex(left, bottom, u, v2, alpha)
-    vertex(right, bottom, u2, v2, alpha)
+    vertex(x - dx, y - dy, u, v, alpha)
+    vertex(x + ex, y + ey, u2, v, alpha)
+    vertex(x - ex, y - ey, u, v2, alpha)
+    vertex(x + ex, y + ey, u2, v, alpha)
+    vertex(x - ex, y - ey, u, v2, alpha)
+    vertex(x + dx, y + dy, u2, v2, alpha)
   }
   function cone(points: Point[], fill: Region, line: Region) {
     const u = (fill.x + 2) / atlas.width,

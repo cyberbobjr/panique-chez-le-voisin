@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Action } from '../frontend/domain/actions.ts'
 import {
   Game,
   cell,
@@ -29,7 +30,9 @@ test('random houses are reproducible and every collectible and stair is accessib
         assert.notEqual(access[n], -1)
       }
       assert.equal([...f.items.values()].filter((x) => x === 'coin').length, 20)
-      assert.equal(f.items.size, 27 - 2 * (i % 3))
+      assert.equal(f.items.size, 24 - (i % 3))
+      const legacy = new Game(i % 3, i * 71377, 1, 0, undefined, [], 0, 1)
+      assert.equal(legacy.floors[z].items.size, 27 - 2 * (i % 3))
       assert.equal([...f.items.values()].filter((v) => v === '🪶').length, 1)
       assert.ok(f.tiles.some((v) => [5, 6, 7].includes(v)))
     }
@@ -44,6 +47,7 @@ test('stairs preserve coins and connect all three floors', () => {
     assert.ok(!g.floor.items.has(coin))
     if (z !== 2) {
       g.p = pos(g.floor.up)
+      assert.equal(g.interaction(), Action.goUp)
       g.action()
       assert.equal(g.z, z + 1)
     }
@@ -51,6 +55,7 @@ test('stairs preserve coins and connect all three floors', () => {
   assert.equal(g.score, 3)
   for (let z = 2; z > 0; z--) {
     g.p = pos(g.floor.down)
+    assert.equal(g.interaction(), Action.goDown)
     g.action()
     assert.equal(g.z, z - 1)
   }
@@ -302,13 +307,13 @@ test('WC and sinks protect against both owners until the player exits', () => {
       .map((d) => spot + d)
       .find((k) => !g.floor.tiles[k])
     g.p = pos(entrance)
-    assert.equal(g.interaction(), 'Se cacher')
+    assert.equal(g.interaction(), Action.hide)
     g.action()
     assert.deepEqual(g.focus, pos(spot))
     for (const o of g.owners) o.enemy = { ...g.p }
     advance(g, 10, 1)
     assert.equal(g.result, '')
-    assert.equal(g.interaction(), 'Sortir')
+    assert.equal(g.interaction(), Action.leaveHiding)
     g.action()
     assert.deepEqual(g.focus, pos(entrance))
     assert.ok(!g.hidden)

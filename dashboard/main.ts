@@ -5,6 +5,8 @@ import { cloudflareLinks } from '../admin/cloudflare.ts'
 import { showTraffic } from './traffic.ts'
 import { setupProfiles } from './profiles.ts'
 import { neighborControls } from './neighbors.ts'
+import { houseControls } from './houses.ts'
+import { validSettings } from '../frontend/domain/settings.ts'
 import { validBalance } from '../frontend/domain/neighbors.ts'
 import { t } from './translations.ts'
 
@@ -75,9 +77,9 @@ function statistics() {
   const table = get<HTMLTableSectionElement>('#games tbody')
   table.replaceChildren()
   const modes = ['Facile', 'Normal', 'Difficile', 'Défi']
-  ;[...modes, ...modes].forEach((name, mode) => {
+  ;[...modes, ...modes, 'Surprises','Surprises'].forEach((name, mode) => {
     const row = table.insertRow()
-    row.insertCell().textContent = (mode >= 4 ? '② ' : '') + t(name)
+    row.insertCell().textContent = (mode >= 4 && mode !== 8 ? '② ' : '') + t(name)
     for (const event of [
       'start',
       'resume',
@@ -134,7 +136,7 @@ get('#add').onclick = () => {
 }
 speed.oninput = () => (get('output').textContent = speed.value + ' %')
 form.oninput = () => (dirty = true)
-const controls = ['Facile', 'Normal', 'Difficile'].map((name) => {
+const controls = ['Facile', 'Normal', 'Difficile', 'Surprises'].map((name) => {
   const row = get<HTMLTableSectionElement>('#balance tbody').insertRow()
   row.insertCell().textContent = t(name)
   function field(key: string, min: number, max: number) {
@@ -151,10 +153,12 @@ const controls = ['Facile', 'Normal', 'Difficile'].map((name) => {
   }
 })
 const neighbors = neighborControls()
+const houses = houseControls()
 function render(rules: typeof defaults) {
+  houses.render(rules.houses)
   neighbors.render(rules.neighbors)
   controls.forEach((row, i) => {
-    const mode = modeFor(rules, i)
+    const mode = modeFor(rules, i === 3 ? 4 : i)
     row.owners.valueAsNumber = mode.owners
     row.seconds.valueAsNumber = mode.seconds
     row.chasePercent.valueAsNumber = mode.chasePercent
@@ -208,9 +212,12 @@ form.onsubmit = async (e) => {
   const rules = {
     chasePercent: speed.valueAsNumber,
     stages: stages(),
-    modes,
+    modes: modes.slice(0,3),
+    surprises: modes[3],
+    houses: houses.read(),
     neighbors: neighbors.read(),
   }
+  if (!validSettings(rules.houses)) return inform('Vérifie les poids des maisons et les paliers.')
   if (!validBalance(rules.neighbors))
     return inform('Active au moins un voisin par mode dès la première maison.')
   if (!validRules(rules))

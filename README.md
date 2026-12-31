@@ -24,10 +24,13 @@ Each house is generated with its own rooms, furniture, hiding places and occupan
 | Normal | 40 coins, 2 floors, 3 minutes |
 | Hard | 60 coins, 3 floors, 3 minutes |
 | Challenge | An endless series of houses. Every coin is required to reach the next house, and the score adds up. |
+| Surprises | 40 coins on two floors, with a warning before each timed event. Play alone or with a friend. |
 
 In Challenge mode, two owners patrol from house 11 onwards. Houses 5, 10, 15 and so on are secret houses, with one optional treasure per floor.
 
-There are four settings: villa, robot house, castle and aquarium. Each can be played by day or by night, with separate records.
+Pick the villa, robot house, castle, aquarium, bakery or toy store, or let the game choose. Try sneaking over creaky boards, spotting a secret passage or jumping over an aisle. Day and night have separate records.
+
+Surprises and later Challenge houses can bring a blackout, a coin shower, a tracking dog, cleaning robots or birthday balloons. Bonus coins and balloons earn shop credit. You can finish without collecting them.
 
 ### Neighbors
 
@@ -56,7 +59,7 @@ Each house also has a daily mission and a summary of your feats.
 
 ### Shop and collection
 
-Collected coins unlock 6 animals and 11 outfits, which can all be combined. The shop also holds 20 badges and a free album of the 7 characters you meet.
+Collected coins unlock 6 animals and 11 outfits, which can all be combined. The shop also holds 35 badges and a free album of the 7 characters you meet.
 
 | Animals | Outfits |
 | --- | --- |
@@ -129,7 +132,9 @@ The project is written in TypeScript. Three.js handles rendering, with a Canvas 
 | `frontend/application/` | Sessions, records, saves and external contracts |
 | `frontend/adapters/` | Interface, input, rendering, sound, translations and local storage |
 | `duo/` | Server for two-player rooms |
-| `functions/`, `server/`, `migrations/` | API, profiles and database |
+| `functions/`, `server/api.ts` | HTTP entry points and request handling |
+| `server/application/`, `server/adapters/` | Persistence ports and the D1 adapter, wired in `server/cloudflare.ts` |
+| `migrations/` | Database schema |
 | `dashboard/`, `admin/` | Settings control panel and local diagnostics |
 | `tests/` | Engine, service and browser tests |
 
@@ -147,10 +152,11 @@ Service and domain names match the original deployment. Change them to host anot
 
 ## Documentation
 
-These documents are in French.
+The player guide is in French. The house settings guide is in English.
 
 - [Player guide](LISEZ-MOI.txt)
 - [Neighbors and balancing](docs/VOISINS.md)
+- [Houses, events and badge criteria](docs/HOUSES.md)
 - [Online services](docs/EN-LIGNE.md)
 - [Design decisions](docs/adr/README.md)
 - [Planned features](PLAN.md)

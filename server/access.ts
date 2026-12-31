@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
+import type { Operator } from './application/ports.ts'
 
 export interface Access {
   ADMIN_ORIGIN?: string
@@ -11,7 +12,10 @@ export interface Access {
 }
 const keys = new Map<string, ReturnType<typeof createRemoteJWKSet>>()
 
-export async function authorize(request: Request, env: Access) {
+export async function authorize(
+  request: Request,
+  env: Access,
+): Promise<Operator | null> {
   const { origin, protocol } = new URL(request.url)
   if (
     env.LOCAL_DEMO === 'yes' &&

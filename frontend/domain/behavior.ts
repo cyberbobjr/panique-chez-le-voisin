@@ -9,6 +9,7 @@ import {
   type Floor,
 } from './game.ts'
 import { timing } from './neighbors.ts'
+import { blocked } from './mechanics.ts'
 
 export const behavior = {
   awake: 6,
@@ -53,12 +54,13 @@ type Trace = {
   id: number
   left: number
   life: number
+  flour?: boolean
 }
 type Dog = {
   p: Game['p']
   z: number
   angle: number
-  phase: 'patrol' | 'sniff' | 'bark' | 'eat'
+  phase: 'patrol' | 'sniff' | 'bark' | 'eat' | 'sleep' | 'wake'
   left: number
   cooldown: number
   target: number
@@ -94,7 +96,7 @@ export function award(g: Game, id: string) {
   if (!awards.includes(id)) awards.push(id)
 }
 
-export function addDog(g: Game) {
+export function dogCells(g: Game) {
   const f = g.floors[0],
     a = f.fun
   // Reuse a spare floor tile without advancing the map's random stream.
@@ -121,13 +123,28 @@ export function addDog(g: Game) {
   const free = f.tiles.flatMap((v, n) =>
     !v && f.rooms[n] && !used.has(n) ? [n] : [],
   )
-  g.neighborhood.treat = free[(g.seed >>> 0) % free.length]
-  const spawn = free.find((n) => n !== g.neighborhood.treat)!
+  const treat = free[(g.seed >>> 0) % free.length]
+  const spawn = free.find((n) => n !== treat)!
+  const bed =
+    free.find(
+      (n) =>
+        n !== treat &&
+        [start, start - W, f.up, f.down].every(
+          (v) => distance(pos(v), pos(n)) > 2,
+        ) &&
+        [1, -1, W, -W].some((d) => !f.tiles[n + d] && !f.rooms[n + d]),
+    ) ?? spawn
+  return { treat, spawn, bed }
+}
+
+export function addDog(g: Game, sleeping = false) {
+  const { treat, spawn, bed } = g.dogSites
+  g.neighborhood.treat = treat
   g.neighborhood.dog = {
-    p: pos(spawn),
+    p: pos(sleeping ? bed : spawn),
     z: 0,
     angle: 0,
-    phase: 'patrol',
+    phase: sleeping ? 'sleep' : 'patrol',
     left: 0,
     cooldown: 0,
     target: cell(23, 2),
@@ -231,6 +248,21 @@ function nearby(f: Floor, a: Game['p'], radius: number) {
   }
 }
 
+export function wakeDog(g: Game, z: number, source: number, radius: number) {
+  const dog = g.neighborhood.dog
+  if (
+    dog?.phase !== 'sleep' ||
+    dog.z !== z ||
+    !nearby(g.floors[z], dog.p, radius)(pos(source))
+  )
+    return
+  dog.phase = 'wake'
+  dog.left = behavior.wake
+  dog.target = source
+  dog.trail = g.neighborhood.serial
+  if (g.z === z) g.sound('wake')
+}
+
 export function leaveTraces(g: Game, before: Game['p']) {
   if (!g.moving || g.ghost > 0 || g.grace > 0) return
   if (
@@ -245,13 +277,41 @@ export function leaveTraces(g: Game, before: Game['p']) {
     award(g, 'tiptoe')
   if (cell(before.x, before.y) === cell(g.p.x, g.p.y)) return
   const house = g.neighborhood
-  const add = (list: Trace[], life: number) => {
-    list.push({ ...before, z: g.z, id: ++house.serial, left: life, life })
+  const dog = house.dog
+  if (
+    dog?.phase === 'sleep' &&
+    dog.z === g.z &&
+    (g.quiet || g.silence > 0) &&
+    nearby(g.floor, dog.p, behavior.dogRange)(g.p)
+  )
+    award(g, 'sleepDog')
+  const add = (list: Trace[], life: number, white = false) => {
+    const trace: Trace = {
+      ...before,
+      z: g.z,
+      id: ++house.serial,
+      left: life,
+      life,
+    }
+    if (white) trace.flour = true
+    list.push(trace)
     if (list.length > behavior.trailLimit) list.shift()
   }
   const t = timing(g.rules)
-  if (g.owners.some((o) => o.kind === 'detective'))
-    add(house.tracks, t.tracks * (g.quiet ? behavior.quietLife : 1))
+  const white = g.motion.flour > 0
+  if (white) {
+    g.motion.flour--
+    if (
+      g.owners.some((o) => o.kind === 'detective' && o.ez === g.z && o.hunt > 0)
+    )
+      g.motion.floured = true
+  }
+  if (white || g.owners.some((o) => o.kind === 'detective'))
+    add(
+      house.tracks,
+      t.tracks * (g.quiet && !white ? behavior.quietLife : 1),
+      white,
+    )
   if (house.dog) add(house.scents, t.scent)
 }
 
@@ -289,6 +349,7 @@ export function track(g: Game, o: Owner, seen: boolean) {
     behavior.trackRange,
   )
   if (found) {
+    if (found.flour && s.escaped) g.motion.floured = true
     s.trail = found.id
     s.phase = 'track'
     o.goalZ = o.ez
@@ -437,7 +498,20 @@ export function intervention(
       const q = pos(n),
         d = distance(o.enemy, q)
       const angle = Math.atan2(q.y - o.enemy.y, q.x - o.enemy.x)
-      if (g.ray(o, angle, Math.min(g.sight, d)) < d) continue
+      // The visible face of an opaque door is closer than its center.
+      const face =
+        job === 'closed' && g.generator >= 2
+          ? Math.max(
+              0,
+              d -
+                0.5 /
+                  Math.max(
+                    Math.abs(Math.cos(angle)),
+                    Math.abs(Math.sin(angle)),
+                  ),
+            )
+          : d
+      if (g.ray(o, angle, Math.min(g.sight, face)) + 1e-8 < face) continue
       if (d > behavior.reach) {
         if (Math.cos(o.angle - angle) <= Math.cos(g.beam)) continue
         o.goalZ = o.ez
@@ -492,6 +566,12 @@ export function advanceNeighborhood(g: Game, players: Game[], dt: number) {
   dog.cooldown = Math.max(0, dog.cooldown - dt)
   dog.left = Math.max(0, dog.left - dt)
   if (dog.left) return
+  if (dog.phase === 'sleep') return
+  if (dog.phase === 'wake') {
+    dog.phase = 'sniff'
+    // Investigate the sound even when the animal left no scent there.
+    dog.trail = -1
+  }
   const f = g.floors[dog.z]
   const here = cell(dog.p.x, dog.p.y)
   const local = players.filter((p) => p.z === dog.z)
@@ -521,7 +601,7 @@ export function advanceNeighborhood(g: Game, players: Game[], dt: number) {
     dog.target = cell(scent.x, scent.y)
   } else if (
     dog.phase !== 'sniff' ||
-    !h.scents.some((t) => t.id === dog.trail)
+    (dog.trail !== -1 && !h.scents.some((t) => t.id === dog.trail))
   ) {
     if (dog.phase === 'sniff') dog.target = here
     dog.phase = 'patrol'
@@ -530,6 +610,7 @@ export function advanceNeighborhood(g: Game, players: Game[], dt: number) {
   const up = players[0].z > dog.z
   if (stairs) dog.target = up ? f.up : f.down
   if (dog.waypoint < 0) dog.waypoint = paths(f.tiles, dog.target)[here]
+  if (blocked(g, dog.z, dog.waypoint)) return
   if (f.fun.closed && [f.fun.door, f.fun.mate].includes(dog.waypoint)) return
   const q = pos(dog.waypoint),
     len = distance(dog.p, q)

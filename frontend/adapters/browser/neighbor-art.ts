@@ -199,6 +199,29 @@ const hound = [
 ]
 const ear = [' kk', 'kook', 'kock', 'kcbk', 'kbbk', 'kbbk', 'kbbk', ' kk']
 const tail = ['   kk', '  kwwk', '  kwyk', ' kyok', 'kyok', ' kk']
+// Curled up with paws under the chin. The back rises while the eyes stay shut.
+export function sleepingDog(c: Context, step: number) {
+  c.save()
+  c.scale(3, 3)
+  pixels(c, [
+    '    kkkkkkkk',
+    '  kkyyyyyyyykk',
+    ' kyyoooyyyyyyyk',
+    'kyyoooyyywwwwyyk',
+    'kyyyoyyywwwwwwyk',
+    'kyyyyyywwwwwwwwk',
+    'kyyyyywwwwwwwwwk',
+    ' kyyyywwwwwwwwk',
+    '  kkkkkkkkkkkk',
+  ], -5, -8 - step)
+  pixels(c, tail, 5, 0)
+  pixels(c, hound, -9, -6)
+  pixels(c, ['yyywwwyyy', 'yyywwwyyy', 'kkkwwwkkk'], -6, -1)
+  pixels(c, ear, -11, -3)
+  pixels(c, ear, 4, -3)
+  for (const x of [-7, 0]) pixels(c, [' kkk', 'kwlwk', ' kkk'], x, 5)
+  c.restore()
+}
 function puppy(c: Context, step: number, action: boolean) {
   const sniff = action ? 2 : 0
   pixels(c, tail, 15, 10 + step * 2)
@@ -391,6 +414,11 @@ const signs = {
 } satisfies Record<string, Drawing>
 export type Sign = keyof typeof signs
 export const signNames = Object.keys(signs) as Sign[]
+const floured = signs.footprint.map(row => row.replaceAll('p', 'e').replaceAll('m', 'l'))
+const sticky = signs.footprint.map(row => row.replaceAll('p', 'c').replaceAll('m', 'b'))
+export function paw(c: Context, flour: boolean) {
+  pixels(c, flour ? floured : sticky, -9, -9, 2)
+}
 export function sign(c: Context, key: Sign) {
   const size = key === 'footprint' || key === 'scent' ? 2 : 3
   const rows = signs[key]

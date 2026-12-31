@@ -1,4 +1,5 @@
 import { validBalance, type Balance } from './neighbors.ts'
+import { validSettings, type HouseSettings } from './settings.ts'
 export type Stage = { from: number; owners: number; seconds: number }
 export type ModeRules = {
   owners: number
@@ -10,10 +11,13 @@ export type Rules = {
   stages: Stage[]
   modes?: ModeRules[]
   neighbors?: Balance
+  houses?: HouseSettings[]
+  surprises?: ModeRules
 }
 
 // Saves and cached settings from 1.4 and earlier only have the shared chase speed.
 export function modeFor(rules: Rules, difficulty: number): ModeRules {
+  if (difficulty === 4) return rules.surprises ?? modeFor(rules, 1)
   return (
     rules.modes?.[difficulty] ?? {
       owners: 1,
@@ -40,7 +44,15 @@ export function validRules(value: unknown): value is Rules {
   return (
     !!r &&
     Object.keys(r).length ===
-      2 + Number(r.modes !== undefined) + Number(r.neighbors !== undefined) &&
+      2 + Number(r.modes !== undefined) + Number(r.neighbors !== undefined) +
+        Number(r.houses !== undefined) + Number(r.surprises !== undefined) &&
+    (r.houses === undefined || validSettings(r.houses)) &&
+    (r.surprises === undefined || (
+      !!r.surprises && Object.keys(r.surprises).length === 3 &&
+      between(r.surprises.owners, 1, 8) &&
+      between(r.surprises.seconds, 15, 1800) &&
+      between(r.surprises.chasePercent, 25, 200)
+    )) &&
     (r.neighbors === undefined || validBalance(r.neighbors)) &&
     (r.modes === undefined ||
       (Array.isArray(r.modes) &&

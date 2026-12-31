@@ -1,6 +1,6 @@
 import { onRequest as dashboard } from '../functions/pilotage/[[path]].ts'
 import { onRequest as room } from '../functions/api/room.ts'
-import { handle } from '../server/api.ts'
+import { handle } from '../server/cloudflare.ts'
 export { Room } from '../duo/worker.ts'
 
 // Local preview with the isolated D1 binding. Never expose the preview on the network.

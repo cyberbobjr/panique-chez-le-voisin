@@ -150,7 +150,7 @@ test('boutique hors ligne, achat unique, onglets et reprise en costume', async (
   await expect(cards).toHaveCount(11)
   await cards.nth(1).tap()
   await page.tap('#awardsTab')
-  await expect(page.locator('#goods > div')).toHaveCount(20)
+  await expect(page.locator('#goods > div')).toHaveCount(35)
   await page.keyboard.press('Escape')
   await page.tap('#go')
   await page.tap('#beginHouse')
