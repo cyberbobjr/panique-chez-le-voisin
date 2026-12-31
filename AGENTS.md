@@ -53,12 +53,15 @@ visuelle, présenter une maquette avant la question.
 
 ## Documentation
 
+- Rédiger toute la documentation en anglais. Seule exception : `README_FR.md`, la
+  version française du README.
+- Rédiger les messages de commit en anglais, au format `<type>: <description>`.
 - `README.md` est en anglais et `README_FR.md` en français. Mettre à jour les deux
   ensemble. Ils décrivent uniquement le jeu actuel : présentation, captures,
   installation, lancement et architecture. Ne pas y ajouter d’historique, de notes
   de version ou de fonctions retirées.
-- `CHANGELOG.md` reçoit tout changement notable sous « Non publié », dans la
-  rubrique Ajouté, Modifié, Corrigé, Supprimé ou Compatibilité. À la préparation
+- `CHANGELOG.md` reçoit tout changement notable sous « Unreleased », dans la
+  rubrique Added, Changed, Fixed, Removed ou Compatibility. À la préparation
   d’une version, renommer cette section avec le numéro et la date, puis en ouvrir
   une nouvelle.
 - `docs/captures/` contient les images de `README_FR.md` et `docs/captures/en/`

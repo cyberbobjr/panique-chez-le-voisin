@@ -4,7 +4,7 @@
 
 A pixel art stealth game for children under 12. Guide a raccoon through the neighbor’s house, grab the coins and slip away before you get caught. In English, the game is called **Panic Next Door!**
 
-**[Play online](https://raton.promptima.app/)** · [Player guide (French)](LISEZ-MOI.txt) · [Changelog (French)](CHANGELOG.md)
+**[Play online](https://raton.promptima.app/)** · [Player guide (French)](LISEZ-MOI.txt) · [Changelog](CHANGELOG.md)
 
 ![Main menu with the raccoon and the difficulty buttons](docs/captures/en/menu.png)
 

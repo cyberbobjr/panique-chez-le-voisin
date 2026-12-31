@@ -1,103 +1,104 @@
-# Journal des versions
+# Changelog
 
-Les changements notables du jeu sont consignés ici, du plus récent au plus ancien. Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent [SemVer](https://semver.org/lang/fr/).
+Notable changes to the game, newest first. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and version numbers follow [SemVer](https://semver.org/).
 
-Les versions antérieures à la 1.7.0 ont été reconstituées à partir des guides, des captures et des décisions archivées. Aucun contenu fiable n’a été retrouvé pour la 1.1.0. Une date indique la préparation de la version, pas sa mise en production.
+Versions before 1.7.0 were reconstructed from archived guides, screenshots and design decisions. No reliable record of 1.1.0 was found. Dates show when a version was prepared, not when it went live.
 
-## [Non publié]
+## [Unreleased]
 
-### Ajouté
+### Added
 
-- Licence MIT, journal des versions et captures d’écran du jeu actuel.
-- Création automatique des configurations locales à partir de modèles lors de `npm install`.
+- MIT license, changelog and screenshots of the current game.
+- Local configuration files created automatically from templates by `npm install`.
 
-### Modifié
+### Changed
 
-- README recentré sur le jeu actuel, son installation et son lancement, en anglais (`README.md`) et en français (`README_FR.md`).
-- Identifiants Cloudflare déplacés dans des fichiers locaux ignorés par Git.
+- README focused on the current game, its installation and how to run it, in English (`README.md`) and French (`README_FR.md`).
+- Changelog written in English.
+- Cloudflare identifiers moved to local files ignored by Git.
 
-## [1.7.0] - 2026-12-31 · Drôles de voisins
+## [1.7.0] - 2026-12-31 · Funny neighbors
 
-### Ajouté
+### Added
 
-- Cinq nouveaux propriétaires : dormeur, détective, sportif, mamie et bricoleur.
-- Chien pisteur et friandise pour le distraire.
-- Présentation des occupants avant chaque maison. Le temps démarre avec **Commencer**, quand les deux joueurs sont prêts en duo.
-- Album gratuit **Voisins**, avec les rencontres et les victoires.
-- Huit succès, pour un total de vingt.
-- Réglages de présence et de comportement des voisins dans le pilotage.
+- Five new owners: sleepyhead, detective, athlete, granny and handyman.
+- Tracker dog, and a treat to distract it.
+- Introduction of the occupants before each house. The timer starts with **Start**, once both players are ready in two-player mode.
+- Free **Neighbors** album, with encounters and wins.
+- Eight badges, for a total of twenty.
+- Control panel settings for neighbor presence and behavior.
 
-### Compatibilité
+### Compatibility
 
-- Sauvegardes au schéma 4. Les parties des schémas 1 à 3 reprennent avec leurs voisins classiques et leur plan d’origine.
-- Les deux joueurs d’un salon doivent utiliser la 1.7.0 avec le serveur correspondant.
+- Saves use schema 4. Games from schemas 1 to 3 resume with their classic neighbors and original layout.
+- Both players in a room must use 1.7.0 with the matching server.
 
 ## [1.6.1] - 2026-12-31
 
-### Ajouté
+### Added
 
-- Boutique en plein écran avec onglets.
-- Animaux jouables : souris, singe, renard, lapin et panda, combinables avec tous les costumes.
-- Fenêtre des nouveautés après une mise à jour, accessible aussi depuis l’aide.
+- Full-screen shop with tabs.
+- Playable animals: mouse, monkey, fox, rabbit and panda, which can be combined with every outfit.
+- “What’s new” window after an update, also available from the help screen.
 
-### Supprimé
+### Removed
 
-- Interrupteur local de la 1.6.0. Les autres objets des anciennes maisons gardent leur place.
+- Light switch introduced in 1.6.0. Other items in existing houses keep their place.
 
-## [1.6.0] - 2026-12-31 · Les petites canailles
+## [1.6.0] - 2026-12-31 · Little rascals
 
-### Ajouté
+### Added
 
-- Bêtises : télévision, réveil, peluche, savon, interrupteur, portes de fuite et carton mobile.
-- Expressions du raton selon le danger et geste de victoire propre à chaque costume.
-- Bilan des exploits et mission du jour facultative.
-- Maisons secrètes du Défi, avec un trésor facultatif par étage.
-- Quatre succès et messages de réussite.
+- Mischief: television, alarm clock, plush toy, soap, light switch, escape doors and movable cardboard box.
+- Raccoon expressions that change with danger, and a victory move for each outfit.
+- Summary of feats and optional daily mission.
+- Secret houses in Challenge mode, with one optional treasure per floor.
+- Four badges and success messages.
 
-### Compatibilité
+### Compatibility
 
-- Sauvegardes au schéma 3. Les schémas 1 et 2 restent lisibles.
+- Saves use schema 3. Schemas 1 and 2 can still be read.
 
 ## [1.5.0] - 2026-12-31
 
-### Ajouté
+### Added
 
-- Bouton de mise à jour dans le menu quand une version est entièrement téléchargée.
-- Reconnexion automatique en duo, avec une place réservée jusqu’à une minute.
-- Réglages séparés pour Facile, Normal et Difficile dans le pilotage.
-- Console de trafic pour la production.
+- Update button in the menu once a version is fully downloaded.
+- Automatic reconnection in two-player mode, with the seat kept for up to one minute.
+- Separate settings for Easy, Normal and Hard in the control panel.
+- Traffic console for production.
 
 ## [1.4.0] - 2026-12-31
 
-### Ajouté
+### Added
 
-- Vérification automatique du pseudo et synchronisation du profil au retour du réseau.
-- Installation du site et jeu solo hors ligne après le premier chargement.
-- Raccourcis Cloudflare dans le pilotage local.
+- Automatic nickname check, and profile sync when the network returns.
+- Installable site and offline solo play after the first load.
+- Cloudflare shortcuts in the local control panel.
 
 ## [1.3.0] - 2026-12-31
 
-### Ajouté
+### Added
 
-- Création du pseudo par choix de mots ou tirage au hasard, et choix d’un portrait.
-- Suivi des pseudos et statistiques individuelles dans le pilotage.
+- Nickname creation by choosing words or drawing at random, and portrait selection.
+- Nickname tracking and individual statistics in the control panel.
 
 ## [1.2.1] - 2026-12-31
 
-Version connue par deux captures de production, l’administration et le duo. Le détail des correctifs n’a pas été conservé.
+Known only from two production screenshots, of the administration and two-player mode. Details of the fixes were not kept.
 
 ## [1.2.0] - 2026-12-31
 
-### Ajouté
+### Added
 
-- Profils avec pseudo réservé en ligne.
-- Salons privés à deux par code ou QR code, avec butin commun et libération du partenaire.
-- Pilotage des règles du jeu.
+- Profiles with a nickname reserved online.
+- Private two-player rooms joined by code or QR code, with shared loot and partner rescue.
+- Control panel for the game rules.
 
 ## [1.0.0]
 
-### Ajouté
+### Added
 
-- Jeu solo en vue de dessus, avec maisons générées, étages, cachettes et poursuites.
-- Difficultés, chronomètre, bonus et records locaux.
-- Commandes au clavier et au joystick tactile, avec reprise de la partie.
+- Top-down solo game with generated houses, floors, hiding places and chases.
+- Difficulty levels, timer, power-ups and local records.
+- Keyboard and touch joystick controls, with game resume.

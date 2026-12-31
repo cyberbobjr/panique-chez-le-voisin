@@ -4,7 +4,7 @@
 
 Un jeu d’infiltration en pixel art pour les moins de 12 ans. Dirige un raton laveur dans la maison du voisin, ramasse les pièces et file avant de te faire attraper.
 
-**[Jouer en ligne](https://raton.promptima.app/)** · [Guide du joueur](LISEZ-MOI.txt) · [Journal des versions](CHANGELOG.md)
+**[Jouer en ligne](https://raton.promptima.app/)** · [Guide du joueur](LISEZ-MOI.txt) · [Journal des versions (en anglais)](CHANGELOG.md)
 
 ![Menu principal avec le raton laveur et le choix de la difficulté](docs/captures/menu.png)
 
