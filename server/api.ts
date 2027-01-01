@@ -1,20 +1,29 @@
-import { validRules } from '../frontend/domain/rules.ts'
-import { validAlias, validIdentity } from '../frontend/domain/identity.ts'
+import { validRules } from '../shared/domain/rules.ts'
+import { validAlias, validIdentity } from '../shared/domain/identity.ts'
 import {
-  settings,
+  readSettings,
   listProfiles,
   validModeration,
-  usage,
+  isUsage,
 } from './application/service.ts'
 import type {
   Repositories,
   ProfilesPort,
   AccessPort,
+  LogPort,
 } from './application/ports.ts'
 
 export interface Dependencies extends Repositories, AccessPort {
   online: boolean
+  log: LogPort
 }
+const routes = new Set([
+  '/pilotage/data',
+  '/api/rules',
+  '/api/usage',
+  '/api/availability',
+  '/api/player',
+])
 const headers = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -71,7 +80,7 @@ async function dashboard(request: Request, ports: Dependencies, body: unknown) {
   }
   if (request.method === 'GET') {
     return json({
-      ...(await settings(ports.settings)),
+      ...(await readSettings(ports.settings)),
       role: user.role,
       ...(await ports.usage.overview()),
     })
@@ -114,10 +123,10 @@ export async function handle(request: Request, ports: Dependencies) {
     if (pathname === '/pilotage/data')
       return await dashboard(request, ports, body)
     if (pathname === '/api/rules' && method === 'GET')
-      return json((await settings(ports.settings)).rules)
+      return json((await readSettings(ports.settings)).rules)
     if (!ports.online) return error(503)
     if (pathname === '/api/usage' && method === 'POST') {
-      if (!usage(body)) return error(400)
+      if (!isUsage(body)) return error(400)
       const hash = await proof(request)
       if (body.guest && !hash) return error(401)
       await ports.usage.record(body, hash)
@@ -135,7 +144,13 @@ export async function handle(request: Request, ports: Dependencies) {
     if (pathname === '/api/player')
       return await player(request, ports.profiles, body)
     return error(404)
-  } catch {
+  } catch (cause) {
+    // Only the error name is logged: messages may echo aliases, tokens or SQL parameters.
+    ports.log.failure({
+      method,
+      pathname: routes.has(pathname) ? pathname : 'other',
+      name: cause instanceof Error ? cause.name : typeof cause,
+    })
     return error(503)
   }
 }

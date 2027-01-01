@@ -136,8 +136,9 @@ The project is written in TypeScript. Three.js handles rendering, with a Canvas 
 | --- | --- |
 | [`content/`](docs/CATALOGS.md) | One typed file per game entry, with gameplay data, art references and translation keys |
 | [`content/i18n/`](content/i18n/) | One JSON file per language for the game, catalog, control panel and local diagnostics |
-| `frontend/domain/` | Rules, house generation and profile, independent of the browser |
-| `frontend/application/` | Sessions, records, saves and external contracts |
+| `shared/domain/` | Rules, house generation and profile, used by the game, the rooms, the API and the control panel |
+| `shared/application/` | Room messages, their text codec and usage codes |
+| `frontend/application/` | Sessions, records, saves, the room seat and external contracts |
 | `frontend/adapters/` | Interface, input, rendering, sound, translations and local storage |
 | `duo/` | Server for two-player rooms |
 | `functions/`, `server/api.ts` | HTTP entry points and request handling |

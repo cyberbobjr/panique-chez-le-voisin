@@ -1,11 +1,17 @@
 import { events } from './catalog.generated.ts'
-import type { Calendar } from '../../domain/events'
+import type { Calendar } from '../../../shared/domain/calendar'
 import { mechanismBadge } from './house-art'
 import { neighborSprite } from './neighbor-art'
 import { t } from './i18n'
 
 // Keep the banner outside the scrolling board and reserve its own row, even
 // in landscape with side controls. Only announce phase transitions to readers.
+// Banner state: soon during the warning, end in the last three seconds, else active.
+function bannerState(phase: string, left: number) {
+  if (phase === 'warning') return 'soon'
+  return left <= 3 ? 'end' : 'active'
+}
+
 export function eventBanner() {
   const banner = document.getElementById('event')
   if (!banner) return () => {}
@@ -29,7 +35,7 @@ export function eventBanner() {
       return
     }
     if (banner.hidden) banner.hidden = false
-    const state = phase === 'warning' ? 'soon' : left <= 3 ? 'end' : 'active'
+    const state = bannerState(phase, left)
     const name = t(`ev.${kind}`)
     if (last !== state + name) {
       last = state + name

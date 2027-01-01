@@ -1,8 +1,21 @@
-import { animals, awards, costumes, type Profile } from '../../domain/profile'
-import { kinds } from '../../domain/neighbors'
+import { animals, awards, costumes, type Profile } from '../../../shared/domain/profile'
+import { kinds } from '../../../shared/domain/neighbors'
 import { preview } from './art'
 import { showNeighbors } from './briefing'
 import { t } from './i18n'
+
+function shopLabel(
+  selected: boolean,
+  bought: boolean,
+  choosingAnimal: boolean,
+  price: number,
+) {
+  if (selected) {
+    return '✓ ' + t(choosingAnimal ? 'shop.selected' : 'shop.equipped')
+  }
+  if (bought) return t(choosingAnimal ? 'shop.select' : 'shop.equip')
+  return t('shop.buy') + ' · ' + price + ' 🪙'
+}
 
 export function setupShop(profile: Profile, changed: () => void) {
   const panel = document.querySelector<HTMLDialogElement>('#collection')!
@@ -38,11 +51,7 @@ export function setupShop(profile: Profile, changed: () => void) {
         const selected =
           (choosingAnimal ? profile.animal : profile.equipped) === i
         const bought = owned.includes(i)
-        const label = selected
-          ? '✓ ' + t(choosingAnimal ? 'shop.selected' : 'shop.equipped')
-          : bought
-            ? t(choosingAnimal ? 'shop.select' : 'shop.equip')
-            : t('shop.buy') + ' · ' + item.price + ' 🪙'
+        const label = shopLabel(selected, bought, choosingAnimal, item.price)
         button.textContent = label
         button.ariaLabel = t(item.name) + ', ' + label
         button.setAttribute('aria-pressed', String(selected))

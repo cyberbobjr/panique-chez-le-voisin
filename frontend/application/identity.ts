@@ -1,6 +1,7 @@
-import { validIdentity } from '../domain/identity.ts'
-import type { Identity } from '../domain/identity.ts'
-import type { OnlinePort, StoragePort, Usage } from './ports.ts'
+import { validIdentity } from '../../shared/domain/identity.ts'
+import type { Identity } from '../../shared/domain/identity.ts'
+import type { OnlinePort, StoragePort } from './ports.ts'
+import type { Usage } from '../../shared/application/usage.ts'
 
 const key = 'panique-alias-v1'
 type RecordData = {

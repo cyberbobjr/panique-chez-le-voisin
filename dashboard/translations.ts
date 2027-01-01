@@ -7,6 +7,7 @@ import {
   type TextKey,
 } from '../frontend/adapters/browser/i18n.ts'
 import { messages } from './messages.generated.ts'
+import { decodeUsage, type UsageCode } from '../shared/application/usage.ts'
 const language = setLanguage(
   localStorage.getItem('panique-language') || navigator.language,
 )
@@ -22,10 +23,9 @@ export function dashboardKey(key?: string): DashboardKey {
 export const t = (key: DashboardKey): string =>
   own(key) ? messages[key][index] : game(key)
 export const modeTitle = (mode: number) => t(modes[mode])
-// Usage indices 0–3 are solo, 4–7 co-op, 8 and 9 are Surprises.
-export function usageTitle(i: number) {
-  const duo = i >= 4 && i !== 8
-  return (duo ? '② ' : '') + modeTitle(i >= 8 ? 4 : i % 4)
+export function usageTitle(code: UsageCode) {
+  const usage = decodeUsage(code)!
+  return (usage.style === 'coop' ? '② ' : '') + modeTitle(usage.mode)
 }
 export const tierTitle = () => t('stages.from')
 

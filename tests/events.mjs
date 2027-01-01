@@ -1,23 +1,23 @@
-import { playable } from '../frontend/domain/houses.ts'
-import { events } from '../frontend/domain/catalog.generated.ts'
+import { playable } from '../shared/domain/houses.ts'
+import { events } from '../shared/domain/catalog.generated.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Game, pos, paths, start, distance } from '../frontend/domain/game.ts'
-import { Duo, still } from '../frontend/domain/duo.ts'
+import { Game, pos, paths, start, distance } from '../shared/domain/game.ts'
+import { Duo, still } from '../shared/domain/duo.ts'
 import { Session } from '../frontend/application/session.ts'
 import { decode, encode } from '../frontend/application/snapshot.ts'
-import { advanceEvents, eventKinds } from '../frontend/domain/events.ts'
+import { advanceEvents, eventKinds } from '../shared/domain/events.ts'
 import {
   bounds,
   chooseTheme,
   presets,
   rotateTheme,
   settings,
-} from '../frontend/domain/settings.ts'
-import { defaults, validRules } from '../frontend/domain/rules.ts'
-import { standard } from '../frontend/domain/neighbors.ts'
-import { awards } from '../frontend/domain/profile.ts'
+} from '../shared/domain/settings.ts'
+import { defaults, validRules } from '../shared/domain/rules.ts'
+import { standard } from '../shared/domain/neighbors.ts'
+import { awards } from '../shared/domain/profile.ts'
 
 function store() {
   const values = new Map()
@@ -35,15 +35,15 @@ function fixture(kind, theme = 0) {
   const neighbors = structuredClone(standard)
   neighbors.weights[1].fill(0)
   neighbors.weights[1][0] = 100
-  const g = new Game(
-    4,
-    123,
-    1,
-    0,
-    { ...defaults, houses, neighbors },
-    [],
+  const g = new Game({
+    difficulty: 4,
+    seed: 123,
+    round: 1,
+    bank: 0,
+    rules: { ...defaults, houses, neighbors },
+    previous: [],
     theme,
-  )
+  })
   g.started = true
   return g
 }
@@ -74,7 +74,7 @@ test('legacy schemas, original 1.7 house and damaged checkpoint are never overwr
     assert.deepEqual([...f.items], data.items)
     assert.deepEqual(f.fun, data.fun)
     assert.deepEqual(f.vents, data.vents)
-    assert.deepEqual(f.tiles, new Game(3, 7890, 11).floors[z].tiles)
+    assert.deepEqual(f.tiles, new Game({ difficulty: 3, seed: 7890, round: 11 }).floors[z].tiles)
   }
   assert.equal(s.read('panique-run-v1'), text)
   assert.deepEqual(decode(encode(g)).mechanisms, g.mechanisms)
@@ -203,8 +203,16 @@ for (const kind of eventKinds)
     },
   )
 test('permanent dog is preserved and a temporary tracker never doubles it', () => {
-  const g = new Game(3, 31, 11, 460, defaults, [], 0)
-  assert.deepEqual(g.neighborhood, new Game(3, 31, 11, 460).neighborhood)
+  const g = new Game({
+    difficulty: 3,
+    seed: 31,
+    round: 11,
+    bank: 460,
+    rules: defaults,
+    previous: [],
+    theme: 0,
+  })
+  assert.deepEqual(g.neighborhood, new Game({ difficulty: 3, seed: 31, round: 11, bank: 460 }).neighborhood)
   const dog = g.neighborhood.dog
   assert.equal(dog.phase, 'sleep')
   for (let i = 0; i < 500; i++) {
@@ -298,7 +306,7 @@ test('rain can be ignored to win, solo and duo day/night records never overlap N
   assert.deepEqual(s.records(9, false), [0, 0])
 })
 test('malformed hazards and invalid event state rejected', () => {
-  const bad = JSON.parse(encode(new Game(1, 234)))
+  const bad = JSON.parse(encode(new Game({ difficulty: 1, seed: 234 })))
   Object.assign(bad.game.calendar, { earned: 3, serial: 1, lived: true })
   assert.throws(() => decode(JSON.stringify(bad)))
   const g = fixture('party', 5)
@@ -340,7 +348,7 @@ test('a pending solo receipt survives sixteen paid duo houses and reports failed
   assert(s.payEvent(g))
   s.checkpoint(g)
   for (let seed = 1; seed <= 16; seed++) {
-    const game = new Game(4, seed)
+    const game = new Game({ difficulty: 4, seed })
     game.calendar.earned = 1
     assert(s.payEvent(game))
   }

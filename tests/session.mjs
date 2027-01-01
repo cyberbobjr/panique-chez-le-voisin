@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Session } from '../frontend/application/session.ts'
-import { Game, pos } from '../frontend/domain/game.ts'
+import { Game, pos } from '../shared/domain/game.ts'
 import {
   languages,
   setLanguage,
@@ -24,7 +24,14 @@ test('reload preserves the running simulation, including patrol paths and collec
   for (const mode of [0, 1, 2, 3]) {
     const store = storage(),
       s = new Session(store)
-    const g = new Game(mode, 2507, 11, 45, undefined, [], 2)
+    const g = new Game({
+      difficulty: mode,
+      seed: 2507,
+      round: 11,
+      bank: 45,
+      previous: [],
+      theme: 2,
+    })
     g.night = true
     g.costume = 3
     g.theme = 2
@@ -53,7 +60,7 @@ test('reload preserves the running simulation, including patrol paths and collec
 test('completed challenge persists next house once and defeat clears it', () => {
   const store = storage(),
     s = new Session(store)
-  const g = new Game(3, 354, 10, 420)
+  const g = new Game({ difficulty: 3, seed: 354, round: 10, bank: 420 })
   g.score = g.total
   g.result = 'result.victory'
   g.night = true
@@ -129,7 +136,7 @@ test('nouveautés par version, anciens profils et reprise sans toucher aux parti
 })
 
 test('animaux et costumes indépendants, combinables et conservés en Défi', async () => {
-  const { animals } = await import('../frontend/domain/profile.ts')
+  const { animals } = await import('../shared/domain/profile.ts')
   const store = storage()
   store.write(
     'panique-collection-v1',
@@ -177,7 +184,7 @@ test('animaux et costumes indépendants, combinables et conservés en Défi', as
 test('paused pickup and prop timers survive an offline checkpoint and a locale change', () => {
   const store = storage()
   const session = new Session(store)
-  const g = new Game(0, 123)
+  const g = new Game({ difficulty: 0, seed: 123 })
   g.started = true
   g.receive('🪶')
   g.receive('🧲')

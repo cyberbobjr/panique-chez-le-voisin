@@ -1,6 +1,6 @@
-import type { Identity } from '../../frontend/domain/identity.ts'
-import type { Rules } from '../../frontend/domain/rules.ts'
-import type { Usage } from '../../frontend/application/ports.ts'
+import type { Identity } from '../../shared/domain/identity.ts'
+import type { Rules } from '../../shared/domain/rules.ts'
+import type { Usage } from '../../shared/application/usage.ts'
 
 export type Operator = { role: 'admin' | 'reader'; actor: string }
 export interface AccessPort {
@@ -46,4 +46,8 @@ export interface Repositories {
   settings: SettingsPort
   profiles: ProfilesPort
   usage: UsagePort
+}
+export type FailureEntry = { method: string; pathname: string; name: string }
+export interface LogPort {
+  failure(entry: FailureEntry): void
 }

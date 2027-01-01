@@ -1,7 +1,8 @@
 import { residents, devices } from './catalog.generated.ts'
-import type { Game } from '../../domain/game'
-import { tracker, type Kind } from '../../domain/neighbors'
-import { themeChoices, type Profile } from '../../domain/profile'
+import type { Game } from '../../../shared/domain/game'
+import { tracker, type Kind } from '../../../shared/domain/neighbors'
+import { themeChoices, type Profile } from '../../../shared/domain/profile'
+import { GameMode } from '../../../shared/domain/modes'
 import { portrait } from './art'
 import { houseBadge, mechanismBadge } from './house-art'
 import { t } from './i18n'
@@ -99,7 +100,7 @@ export function showBriefing(
     t(g.secret ? 'house.secret' : 'house.title') + ' ' + (g.round || 1),
   ]
   if (g.round) heading.unshift(t('mode.challenge'))
-  if (g.mode === 4) heading.unshift(t('mode.surprises'))
+  if (g.mode === GameMode.Surprises) heading.unshift(t('mode.surprises'))
   if (duo) heading.unshift(t('room.play'))
   panel.querySelector('#houseTitle')!.textContent = heading.join(' · ')
   panel.querySelector('#briefTitle')!.textContent = t(themeChoices[g.theme])

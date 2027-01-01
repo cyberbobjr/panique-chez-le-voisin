@@ -1,11 +1,12 @@
-import { events } from '../frontend/domain/catalog.generated.ts'
+import { events } from '../shared/domain/catalog.generated.ts'
 import {
   fields,
   bounds,
   presets,
   type HouseSettings,
-} from '../frontend/domain/settings.ts'
-import { themes } from '../frontend/domain/profile.ts'
+} from '../shared/domain/settings.ts'
+import { themes } from '../shared/domain/profile.ts'
+import { GameMode, rowModes } from '../shared/domain/modes.ts'
 import { modeTitle, tierTitle, t } from './translations.ts'
 
 export function houseControls() {
@@ -21,9 +22,9 @@ export function houseControls() {
       const title = document.createElement('summary')
       const heading = () =>
         (title.textContent =
-          i < 4
-            ? modeTitle(i === 3 ? 4 : i)
-            : modeTitle(3) + ' · ' + tierTitle() + ' ' + row.from)
+          i < rowModes.length
+            ? modeTitle(rowModes[i])
+            : modeTitle(GameMode.Challenge) + ' · ' + tierTitle() + ' ' + row.from)
       heading()
       panel.append(title)
       root.append(panel)

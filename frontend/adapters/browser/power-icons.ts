@@ -1,10 +1,10 @@
-import type { Game } from '../../domain/game.ts'
+import type { Game } from '../../../shared/domain/game.ts'
 import {
   activePower,
   timers,
   powerFor,
   type PowerId,
-} from '../../domain/supplies.ts'
+} from '../../../shared/domain/supplies.ts'
 import { powers } from './catalog.generated.ts'
 
 export const powerIcon = (token: PowerId) => powers[powerFor(token).id].icon

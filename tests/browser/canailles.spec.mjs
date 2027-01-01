@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Game, pos } from '../../frontend/domain/game.ts'
+import { Game, pos } from '../../shared/domain/game.ts'
 import { encode } from '../../frontend/application/snapshot.ts'
 
 const url = pathToFileURL(resolve('Panique.html')).href
@@ -34,7 +34,7 @@ test('1.6 autonome, bêtises, défi, rotation et reprise', async ({
   await page.goto(url)
   await page.tap('#shuffle')
   await page.tap('#saveProfile')
-  const g = new Game(3, 78, 5, 120)
+  const g = new Game({ difficulty: 3, seed: 78, round: 5, bank: 120 })
   g.started = true
   g.p = pos(g.floor.fun.alarm)
   g.ghost = 25
@@ -74,7 +74,7 @@ test('bilan et victoire, téléphone paysage', async ({ page }, info) => {
   await page.goto(url)
   await page.tap('#shuffle')
   await page.tap('#saveProfile')
-  const g = new Game(0, 93)
+  const g = new Game({ difficulty: 0, seed: 93 })
   g.costume = 10
   g.feats.hides = 2
   g.feats.traps = 3

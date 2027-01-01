@@ -5,14 +5,14 @@ import {
   awards,
   themes,
   themeChoices,
-} from '../../frontend/domain/profile.ts'
-import { avatars } from '../../frontend/domain/identity.ts'
+} from '../../shared/domain/profile.ts'
+import { avatars } from '../../shared/domain/identity.ts'
 import {
   t,
   setLanguage,
   languages,
 } from '../../frontend/adapters/browser/i18n.ts'
-import { Game } from '../../frontend/domain/game.ts'
+import { Game } from '../../shared/domain/game.ts'
 import { encode } from '../../frontend/application/snapshot.ts'
 
 test.use({
@@ -88,7 +88,14 @@ test('menu, external links and actual mechanisms in six languages offline', asyn
     expect(overflow).toEqual([])
     await expect(page.locator('#tools')).toBeInViewport({ ratio: 1 })
     await page.screenshot({ path: info.outputPath('home-' + code + '.png') })
-    const g = new Game(4, 725 + theme, 1, 0, undefined, [], theme)
+    const g = new Game({
+      difficulty: 4,
+      seed: 725 + theme,
+      round: 1,
+      bank: 0,
+      previous: [],
+      theme,
+    })
     await page.evaluate(
       (raw) => localStorage.setItem('panique-run-v1', raw),
       encode(g),

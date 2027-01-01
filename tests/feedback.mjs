@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Game } from '../frontend/domain/game.ts'
-import { Duo } from '../frontend/domain/duo.ts'
-import { defaults } from '../frontend/domain/rules.ts'
-import { GameResult, MessageId } from '../frontend/domain/feedback.ts'
+import { Game } from '../shared/domain/game.ts'
+import { Duo } from '../shared/domain/duo.ts'
+import { defaults } from '../shared/domain/rules.ts'
+import { GameResult, MessageId } from '../shared/domain/feedback.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
 import {
   encodeFrame,
   decodeFrame,
-} from '../frontend/application/feedback-codec.ts'
+} from '../shared/application/feedback-codec.ts'
 import { setLanguage, t } from '../frontend/adapters/browser/i18n.ts'
 
 test('existing checkpoint notifications survive a language change and round trip', () => {
-  const data = JSON.parse(encode(new Game(1, 63)))
+  const data = JSON.parse(encode(new Game({ difficulty: 1, seed: 63 })))
   for (const [old, key] of [
     ['Merci !', MessageId.thanks],
     ['Réception occupée !', MessageId.occupied],

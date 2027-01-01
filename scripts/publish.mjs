@@ -156,7 +156,8 @@ export function publish(
             : 'simulation'),
     )
     run('npm', ['test'])
-    run('npm', ['run', 'build'])
+    // Publication always ships the deployable dashboard, never local Cloudflare links.
+    run('npm', ['run', 'build'], { env: { RATON_LOCAL_LINKS: '0' } })
     if (
       JSON.parse(read('package.json')).version !== version ||
       !read('dist/sw.js').includes("release: '" + version + "'") ||

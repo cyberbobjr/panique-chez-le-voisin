@@ -1,6 +1,6 @@
 # Neighbor settings
 
-Edit a [neighbor definition](../content/neighbors/) to change its tuning, bounds, portrait style or translation keys. Edit the [language file](../content/i18n/) to change the wording. The [authoring guide](CATALOGS.md) explains how to add a variant. [Selection](../frontend/domain/neighbors.ts) uses its own random stream. [Behavior](../frontend/domain/behavior.ts) handles perception, movement and phase changes. The treat uses a free ground-floor tile.
+Edit a [neighbor definition](../content/neighbors/) to change its tuning, bounds, portrait style or translation keys. Edit the [language file](../content/i18n/) to change the wording. The [authoring guide](CATALOGS.md) explains how to add a variant. [Selection](../shared/domain/neighbors.ts) uses its own random stream. [Behavior](../shared/domain/behavior.ts) handles perception, movement and phase changes. The treat uses a free ground-floor tile.
 
 [Private Duel](EN-LIGNE.md) uses a single shared owner regardless of the owner count set for solo and cooperation. Its capture wait and immunity are separate settings. Dogs still alert without catching a player.
 

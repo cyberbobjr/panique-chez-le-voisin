@@ -1,4 +1,4 @@
-import { defaults, validRules } from '../domain/rules.ts'
+import { defaults, validRules } from '../../shared/domain/rules.ts'
 import type { OnlinePort, StoragePort } from './ports.ts'
 
 const key = 'panique-rules-v1'

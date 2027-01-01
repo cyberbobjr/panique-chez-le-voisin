@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { mock } from 'node:test'
 import { parentPort } from 'node:worker_threads'
-import { distance, pos } from '../../frontend/domain/grid.ts'
-import { defaults } from '../../frontend/domain/rules.ts'
-import { Power } from '../../frontend/domain/supplies.ts'
+import { distance, pos } from '../../shared/domain/grid.ts'
+import { defaults } from '../../shared/domain/rules.ts'
+import { Power } from '../../shared/domain/supplies.ts'
 import { roomFixture } from './room.mjs'
 
 // Keep the fake Cloudflare WebSocketPair and timer inside this worker. The

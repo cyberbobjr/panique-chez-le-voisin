@@ -1,16 +1,16 @@
 import * as T from 'three'
-
-export type Region = { x: number; y: number; w: number; h: number }
-export type Point = { x: number; y: number }
+import type { Point, Region, Renderer } from './renderer'
+import type { createSprites } from './sprites'
 
 // Two draw calls: the room, then a single batch of textured triangles.
 // Sprites, lighting and sight cones share the same atlas and alpha blending.
 export function createBoard(
   root: HTMLElement,
   background: HTMLCanvasElement,
-  atlas: HTMLCanvasElement,
+  sprites: ReturnType<typeof createSprites>,
   fallback: () => void,
-) {
+): Renderer {
+  const atlas = sprites.atlas
   const { width, height } = background
   const renderer = new T.WebGLRenderer({
     alpha: false,
@@ -79,7 +79,7 @@ export function createBoard(
     a[i++] = 1
     a[i++] = alpha
   }
-  function stamp(
+  function quad(
     r: Region,
     x: number,
     y: number,
@@ -105,7 +105,7 @@ export function createBoard(
     vertex(x - ex, y - ey, u, v2, alpha)
     vertex(x + dx, y + dy, u2, v2, alpha)
   }
-  function cone(points: Point[], fill: Region, line: Region) {
+  function fan(points: Point[], fill: Region, line: Region) {
     const u = (fill.x + 2) / atlas.width,
       v = 1 - (fill.y + 2) / atlas.height
     const lu = (line.x + 2) / atlas.width,
@@ -153,5 +153,16 @@ export function createBoard(
     once: true,
   })
   root.replaceChildren(renderer.domElement)
-  return { stamp, cone, present, mode }
+  return {
+    mode,
+    begin() {},
+    stamp(key, x, y, sx = 1, sy = 1, alpha = 1, angle = 0) {
+      const r = sprites.frame(key)
+      quad(r, x, y, r.w * sx, r.h * sy, alpha, angle)
+    },
+    cone(points, fill, line) {
+      fan(points, sprites.frame(fill), sprites.frame(line))
+    },
+    present,
+  }
 }

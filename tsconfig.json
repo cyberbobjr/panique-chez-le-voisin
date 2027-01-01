@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["frontend/**/*.ts", "admin/**/*.ts", "dashboard/**/*.ts", "functions/**/*.ts", "server/**/*.ts"]
+  "include": ["frontend/**/*.ts", "shared/**/*.ts", "admin/**/*.ts", "dashboard/**/*.ts", "functions/**/*.ts", "server/**/*.ts"]
 }

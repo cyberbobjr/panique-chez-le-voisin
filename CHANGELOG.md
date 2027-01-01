@@ -6,6 +6,23 @@ Versions before 1.7.0 were reconstructed from archived guides, screenshots and d
 
 ## [Unreleased]
 
+### Changed
+
+- The game rules moved to `shared/domain/` and the room messages to `shared/application/`. The room server and the API no longer import browser code.
+- Solo, cooperation and Duel run one tick pipeline over an explicit shared house. Each play style supplies only its own rules.
+- Large modules are split by responsibility: simulation, rendering, page, room client, room server, saves and collection. Domain modules no longer import each other in cycles.
+
+### Fixed
+
+- The published control panel no longer contains the Cloudflare account and D1 database identifiers. The direct Cloudflare links appear only in local builds.
+- Coins from a surprise event in an outdated tab are added to the stored collection. Unsaved choices in that tab give way to the newer collection.
+- The API logs unexpected failures with the method, the route and the error name, without request data.
+- The game ignores malformed room messages.
+
+### Compatibility
+
+- Save schema 5, room protocol v2, seeded houses, purchases and settings are unchanged. No D1 migration.
+
 ## [1.9.1] - 2027-01-01 · In your language
 
 ### Changed

@@ -56,8 +56,11 @@ visuelle, présenter une maquette avant la question.
   Éviter les découpages arbitraires et la compression de lignes pour contourner
   le seuil. Pour les fichiers générés, intervenir sur les sources du générateur.
 
-- `frontend/domain/` contient les règles, la génération des maisons et le profil.
+- `shared/domain/` contient les règles, la génération des maisons et le profil,
+  partagés avec le Worker de salon `duo/`, l’API `server/` et le tableau de bord.
   Garder la simulation indépendante du DOM, de Three.js et de Cloudflare.
+- `shared/application/` contient les messages du salon, le codec de retour et
+  le contrat d’usage, partagés par le jeu et les Workers.
 - `frontend/application/` coordonne les sessions, les records et les sauvegardes.
   Définir les contrats externes dans `ports.ts`. Injecter les adaptateurs.
 - `frontend/adapters/browser/` gère les entrées, l’interface, les traductions,
@@ -68,6 +71,9 @@ visuelle, présenter une maquette avant la question.
   Garder les identifiants des costumes et succès déjà acquis. Le schéma de
   sauvegarde évolue indépendamment du numéro SemVer.
 - `admin/` fournit un diagnostic local. Le garder hors du site public.
+- `dashboard/` ne dépend pas de `admin/`. Ses liens directs vers Cloudflare ne
+  sont intégrés qu’avec `RATON_LOCAL_LINKS=1`, réservé aux commandes locales.
+  Ne jamais publier un pilotage compilé avec cette variable.
   Ne jamais effacer les parties ou profils existants pour réaliser un test.
 - Côté serveur, déclarer les ports dans `server/application/ports.ts`.
   Réserver les requêtes SQL et les appels D1 aux adaptateurs de persistance

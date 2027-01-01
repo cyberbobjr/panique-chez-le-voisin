@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { Session } from '../frontend/application/session.ts'
 import { Player } from '../frontend/application/identity.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
-import { Game, pos, cell, distance, start } from '../frontend/domain/game.ts'
-import { Duo, still } from '../frontend/domain/duo.ts'
-import { validRules, defaults } from '../frontend/domain/rules.ts'
-import { validAlias, validIdentity } from '../frontend/domain/identity.ts'
+import { Game, pos, cell, distance, start } from '../shared/domain/game.ts'
+import { Duo, still } from '../shared/domain/duo.ts'
+import { validRules, defaults } from '../shared/domain/rules.ts'
+import { validAlias, validIdentity } from '../shared/domain/identity.ts'
 import { handle } from '../server/cloudflare.ts'
 import { authorize } from '../server/access.ts'
 
@@ -64,7 +64,16 @@ test('cache validé, dernière valeur utilisable hors ligne, séries et reprise 
   assert.deepEqual(new Session(s).configuration.current, defaults)
 })
 test('ancien format et contrôle des limites de configuration', () => {
-  const old = JSON.parse(encode(new Game(3, 10, 11, 0, defaults, [], 0, 1)))
+  const old = JSON.parse(encode(new Game({
+    difficulty: 3,
+    seed: 10,
+    round: 11,
+    bank: 0,
+    rules: defaults,
+    previous: [],
+    theme: 0,
+    generator: 1,
+  })))
   old.schema = 1
   delete old.game.rules
   assert.equal(decode(JSON.stringify(old)).owners.length, 2)
@@ -88,9 +97,9 @@ test('ancien format et contrôle des limites de configuration', () => {
 })
 test('huit départs distincts et sûrs, plan inchangé et vitesse réservée à la poursuite', () => {
   for (let seed = 0; seed < 25; seed++) {
-    const g = new Game(3, seed, 4, 50, rules)
+    const g = new Game({ difficulty: 3, seed, round: 4, bank: 50, rules })
     assert.equal(g.time, 230)
-    assert.deepEqual(g.floors, new Game(3, seed, 4).floors)
+    assert.deepEqual(g.floors, new Game({ difficulty: 3, seed, round: 4 }).floors)
     assert.equal(
       new Set(g.owners.map((o) => cell(o.enemy.x, o.enemy.y))).size,
       8,
@@ -103,7 +112,7 @@ test('huit départs distincts et sûrs, plan inchangé et vitesse réservée à 
     assert.equal(decode(encode(g)).owners.length, 8)
   }
   function travel(hunt, config) {
-    const g = new Game(0, 77, 1, 0, config)
+    const g = new Game({ difficulty: 0, seed: 77, round: 1, bank: 0, rules: config })
     const o = g.owners[0]
     const before = { ...o.enemy }
     o.hunt = hunt
@@ -206,7 +215,7 @@ test('duo, pièce unique, étages séparés, capture, libération, double captur
   assert.equal(b.result, a.result)
 })
 test('Défi duo, cumul commun, nouveau palier et temps écoulé', () => {
-  const g = new Game(3, 21, 3, 44, rules)
+  const g = new Game({ difficulty: 3, seed: 21, round: 3, bank: 44, rules })
   const duo = new Duo(3, rules, g)
   g.score = g.total - 1
   g.floor.items.set(start, 'coin')
@@ -366,7 +375,7 @@ test('le bruit et le premier regard ne déclenchent pas le multiplicateur de pou
       chasePercent,
       stages: [{ from: 1, owners: 2, seconds: 180 }],
     }
-    const g = new Game(3, 77, 1, 0, config)
+    const g = new Game({ difficulty: 3, seed: 77, round: 1, bank: 0, rules: config })
     const team = duo ? new Duo(3, config, g) : null
     if (team) team.players[1].ghost = 10
     const [hunter, other] = g.owners
@@ -500,7 +509,7 @@ test('équilibrage par mode isolé du Défi, anciens réglages, solo et duo', as
   }
   const s = store()
   const session = new Session(s)
-  const old = new Game(2, 555, 1, 0, rules)
+  const old = new Game({ difficulty: 2, seed: 555, round: 1, bank: 0, rules })
   assert.equal(old.duration, 180)
   assert.equal(old.owners.length, 1)
   session.checkpoint(old)
@@ -522,7 +531,7 @@ test('équilibrage par mode isolé du Défi, anciens réglages, solo et duo', as
   assert.equal(challenge.time, 97)
   assert.equal(challenge.owners.length, 3)
   function speed(hunt, config) {
-    const game = new Game(2, 555, 1, 0, config)
+    const game = new Game({ difficulty: 2, seed: 555, round: 1, bank: 0, rules: config })
     const owner = game.owners[0]
     const before = { ...owner.enemy }
     owner.hunt = hunt

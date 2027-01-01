@@ -1,7 +1,7 @@
-import { cycle } from '../frontend/domain/houses.ts'
+import { cycle } from '../shared/domain/houses.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Action } from '../frontend/domain/actions.ts'
+import { Action } from '../shared/domain/actions.ts'
 import {
   Game,
   cell,
@@ -9,12 +9,12 @@ import {
   paths,
   start,
   distance,
-} from '../frontend/domain/game.ts'
-import { Profile, awards } from '../frontend/domain/profile.ts'
+} from '../shared/domain/game.ts'
+import { Profile, awards } from '../shared/domain/profile.ts'
 
 test('all special objects have different reachable cells; vents cross rooms', () => {
   for (let i = 0; i < 120; i++) {
-    const game = new Game(i % 4, i * 751)
+    const game = new Game({ difficulty: i % 4, seed: i * 751 })
     for (const f of game.floors) {
       const all = [
         ...f.items.keys(),
@@ -33,7 +33,7 @@ test('all special objects have different reachable cells; vents cross rooms', ()
   }
 })
 test('conduits go both ways without moving the neighbours', () => {
-  const g = new Game(3, 10, 11)
+  const g = new Game({ difficulty: 3, seed: 10, round: 11 })
   const [a, b] = g.floor.vents
   const before = g.owners.map((o) => ({ ...o.enemy }))
   g.p = pos(a)
@@ -48,7 +48,7 @@ test('conduits go both ways without moving the neighbours', () => {
   )
 })
 test('keys are floor-specific and each safe credits five wallet coins just once', () => {
-  const g = new Game(1, 21),
+  const g = new Game({ difficulty: 1, seed: 21 }),
     profile = new Profile()
   g.onReward = profile.reward.bind(profile)
   g.grace = 20
@@ -70,7 +70,7 @@ test('keys are floor-specific and each safe credits five wallet coins just once'
   assert.ok(profile.unlocked.includes('chest'))
 })
 test('banana protects against contact while the owner slips and can only be used once', () => {
-  const g = new Game(0, 20)
+  const g = new Game({ difficulty: 0, seed: 20 })
   g.grace = 0.2
   g.p = pos(g.floor.banana)
   g.tick(0.01)
@@ -98,7 +98,7 @@ test('banana protects against contact while the owner slips and can only be used
   assert.equal(g.result, 'result.caught')
 })
 test('a web slows once and wears off', () => {
-  const g = new Game(0, 51)
+  const g = new Game({ difficulty: 0, seed: 51 })
   const web = [...g.floor.webs][0]
   g.grace = 10
   g.p = pos(web)
@@ -113,7 +113,7 @@ test('a web slows once and wears off', () => {
   assert.ok(g.slow <= 0)
 })
 test('night changes line of sight and challenge rotates themes', () => {
-  const g = new Game(3, 61)
+  const g = new Game({ difficulty: 3, seed: 61 })
   const o = g.owners[0]
   o.enemy = pos(start - 3)
   o.angle = 0.44

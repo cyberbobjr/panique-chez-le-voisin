@@ -41,7 +41,11 @@ test('six décors, signaux, saut, surprises et réduction des animations', async
   info.annotations.push({ type: 'rendu', description: mode })
   for (const theme of [0, 1, 2, 3, 4, 5]) {
     const result = await page.evaluate((theme) => {
-      const g = new art.Game(4, theme ? 1 : 38, 1, 0, undefined, [], theme)
+      const g = new art.Game({
+        difficulty: 4,
+        seed: theme ? 1 : 38,
+        theme,
+      })
       const kinds = new Set(g.mechanisms[0].map((m) => m.kind))
       if (!theme && g.neighborhood.dog?.phase === 'sleep') kinds.add('sleep')
       const badges = new Set()
@@ -89,7 +93,7 @@ test('six décors, signaux, saut, surprises et réduction des animations', async
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const jets = await page.evaluate(() => {
     const ctx = document.querySelector('#view canvas').getContext('2d')
-    const g = new art.Game(4, 1, 1, 0, undefined, [], 3)
+    const g = new art.Game({ difficulty: 4, seed: 1, theme: 3 })
     const devices = g.mechanisms[0]
     const jet = devices.find((m) => m.kind === 'jet')
     const x = jet.p.x * 40, y = jet.p.y * 40
@@ -125,7 +129,7 @@ test('six décors, signaux, saut, surprises et réduction des animations', async
       still = true
     art.setLanguage('de')
     for (const kind of art.eventKinds) {
-      const g = new art.Game(4, 1, 1, 0, undefined, [], 5)
+      const g = new art.Game({ difficulty: 4, seed: 1, theme: 5 })
       g.owners[0].special.phase = 'sleep'
       g.night = true
       art.draw(g)

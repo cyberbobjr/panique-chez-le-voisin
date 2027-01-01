@@ -9,7 +9,7 @@ import {
   objects,
   props,
   traps,
-} from '../../domain/catalog.generated.ts'
+} from '../../../shared/domain/catalog.generated.ts'
 
 export { languageNames }
 export const languages = Object.keys(languageNames)

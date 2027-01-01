@@ -1,8 +1,9 @@
-import { originalLayout } from '../frontend/domain/layout.ts'
-import { houseBadges } from '../frontend/domain/achievements.ts'
+import { originalLayout } from '../shared/domain/layout.ts'
+import { houseBadges } from '../shared/domain/achievements.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Action } from '../frontend/domain/actions.ts'
+import { Action } from '../shared/domain/actions.ts'
+import { isHidingTile } from '../shared/domain/grid.ts'
 import {
   Game,
   W,
@@ -11,11 +12,11 @@ import {
   paths,
   pos,
   start,
-} from '../frontend/domain/game.ts'
-import { Duo, still } from '../frontend/domain/duo.ts'
-import { defaults } from '../frontend/domain/rules.ts'
-import { kinds, standard, timing } from '../frontend/domain/neighbors.ts'
-import { behavior } from '../frontend/domain/behavior.ts'
+} from '../shared/domain/game.ts'
+import { Duo, still } from '../shared/domain/duo.ts'
+import { defaults } from '../shared/domain/rules.ts'
+import { kinds, standard, timing } from '../shared/domain/neighbors.ts'
+import { behavior } from '../shared/domain/neighborhood.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
 
 function house(kind, dog = false, mode = 1, seed = 49) {
@@ -24,17 +25,17 @@ function house(kind, dog = false, mode = 1, seed = 49) {
     (k) => +(k === kind || (k === 'dog' && dog)) * 100,
   )
   // Use an awake tracker for the original pursuit tests. Villa sleep has its own scenarios.
-  const g = new Game(
-    mode,
+  const g = new Game({
+    difficulty: mode,
     seed,
-    1,
-    0,
-    { ...defaults, neighbors },
-    [],
-    dog ? 4 : 0,
-    3,
-    originalLayout,
-  )
+    round: 1,
+    bank: 0,
+    rules: { ...defaults, neighbors },
+    previous: [],
+    theme: dog ? 4 : 0,
+    generator: 3,
+    limits: originalLayout,
+  })
   assert.equal(g.owners[0].kind, kind)
   assert.equal(!!g.neighborhood.dog, dog)
   return g
@@ -412,7 +413,7 @@ test('pause et reprise en milieu de phase pour chaque profil, chien et traces co
       )
     }
     if (kind === 'grandma') {
-      const spot = g.floor.tiles.findIndex((n) => [5, 6, 7, 12, 16].includes(n))
+      const spot = g.floor.tiles.findIndex((n) => isHidingTile(n))
       o.enemy = pos(
         [1, -1, W, -W].map((d) => spot + d).find((n) => !g.floor.tiles[n]),
       )

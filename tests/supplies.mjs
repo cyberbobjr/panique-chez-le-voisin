@@ -1,17 +1,17 @@
-import { originalLayout } from '../frontend/domain/layout.ts'
+import { originalLayout } from '../shared/domain/layout.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Game, pos, distance, start } from '../frontend/domain/game.ts'
-import { Power, powerFor, powerIds } from '../frontend/domain/supplies.ts'
-import { advanceEvents } from '../frontend/domain/events.ts'
+import { Game, pos, distance, start } from '../shared/domain/game.ts'
+import { Power, powerFor, powerIds } from '../shared/domain/supplies.ts'
+import { advanceEvents } from '../shared/domain/events.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
 import {
   timerBars,
   powerIcon,
 } from '../frontend/adapters/browser/power-icons.ts'
-import { Duo, still } from '../frontend/domain/duo.ts'
-import { defaults } from '../frontend/domain/rules.ts'
-import { collect } from '../frontend/domain/pickups.ts'
+import { Duo, still } from '../shared/domain/duo.ts'
+import { defaults } from '../shared/domain/rules.ts'
+import { collect } from '../shared/domain/pickups.ts'
 import {
   languages,
   setLanguage,
@@ -32,9 +32,9 @@ const powers = [
 test('themed power-ups and traps preserve objectives, cast and mechanisms', () => {
   for (const [theme, pool] of powers.entries())
     for (const mode of [0, 1, 2, 3, 4]) {
-      const args = [mode, 31, 11, 0, undefined, [], theme]
-      const game = new Game(...args, 3, originalLayout)
-      const original = new Game(...args, 2)
+      const args = { difficulty: mode, seed: 31, round: 11, bank: 0, theme }
+      const game = new Game({ ...args, generator: 3, limits: originalLayout })
+      const original = new Game({ ...args, generator: 2 })
       assert.deepEqual(original.mechanisms, game.mechanisms)
       assert.deepEqual(original.neighborhood, game.neighborhood)
       for (const g of [game, original])
@@ -59,7 +59,15 @@ test('themed power-ups and traps preserve objectives, cast and mechanisms', () =
 
 test('a save cannot exceed its reward budget on one floor or across the house', () => {
   for (const generator of [2, 3]) {
-    const g = new Game(3, 31, 11, 0, undefined, [], 5, generator)
+    const g = new Game({
+      difficulty: 3,
+      seed: 31,
+      round: 11,
+      bank: 0,
+      previous: [],
+      theme: 5,
+      generator,
+    })
     Object.assign(g.calendar, {
       kind: 'rain',
       phase: 'warning',
@@ -92,7 +100,14 @@ test('temporary rewards keep their spacing and leave three reachable on a dense 
   for (const kind of ['party', 'rain'])
     for (let theme = 0; theme < 6; theme++)
       for (const mode of [3, 4]) {
-        const g = new Game(mode, 31, 11, 0, undefined, [], theme)
+        const g = new Game({
+          difficulty: mode,
+          seed: 31,
+          round: 11,
+          bank: 0,
+          previous: [],
+          theme,
+        })
         Object.assign(g.calendar, {
           kind,
           phase: 'warning',
@@ -114,7 +129,7 @@ test('temporary rewards keep their spacing and leave three reachable on a dense 
 })
 
 test('legacy tokens, timer refresh, immediate accumulation and mid-effect reload', () => {
-  const g = new Game(1, 51)
+  const g = new Game({ difficulty: 1, seed: 51 })
   assert.deepEqual(powerIds.slice(0, 5), ['⚡', '🕶️', '🧲', '⏰', '🪶'])
   for (const token of powerIds) {
     const entry = powerFor(token)
@@ -155,7 +170,7 @@ test('legacy tokens, timer refresh, immediate accumulation and mid-effect reload
 
 test('co-op same tick credits the clock once and only the collector gets a timer or web', () => {
   for (const item of [clock, magnet, speed, feather, disguise, 'web']) {
-    const duo = new Duo(0, defaults, new Game(0, 31))
+    const duo = new Duo(0, defaults, new Game({ difficulty: 0, seed: 31 }))
     const [a, b] = duo.players
     b.p = { ...a.p }
     if (item === 'web') a.floor.webs.add(start)
@@ -174,7 +189,7 @@ test('co-op same tick credits the clock once and only the collector gets a timer
 })
 
 test('magnet extends only the coin radius and locale never changes identification', () => {
-  const g = new Game(0, 31)
+  const g = new Game({ difficulty: 0, seed: 31 })
   g.receive(magnet)
   g.floor.items = new Map([
     [start + 1, clock],
@@ -185,10 +200,10 @@ test('magnet extends only the coin radius and locale never changes identificatio
   assert.equal(g.score, 1)
   assert.equal(g.floor.items.get(start + 1), clock)
   assert(g.floor.webs.has(start + 1))
-  const raw = encode(new Game(4, 51))
+  const raw = encode(new Game({ difficulty: 4, seed: 51 }))
   for (const language of languages) {
     setLanguage(language)
-    assert.equal(encode(new Game(4, 51)), raw)
+    assert.equal(encode(new Game({ difficulty: 4, seed: 51 })), raw)
     assert.equal(t('power.clock'), '+15 s')
     const description = t(help.find((key) => key === 'help.powers'))
     assert.match(description, /\+15 s/)

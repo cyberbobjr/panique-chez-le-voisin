@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Game, pos, start } from '../../frontend/domain/game.ts'
+import { Game, pos, start } from '../../shared/domain/game.ts'
 import { encode } from '../../frontend/application/snapshot.ts'
 
 const url = pathToFileURL(resolve('Panique.html')).href
@@ -29,7 +29,7 @@ async function prepare(page, g) {
 test('maison 11, départ différé, friandise, reprise hors ligne et album', async ({
   page,
 }, info) => {
-  const g = new Game(3, 31, 11, 460)
+  const g = new Game({ difficulty: 3, seed: 31, round: 11, bank: 460 })
   g.kit.treat = true
   g.neighborhood.treat = -1
   g.neighborhood.dog.p = pos(start - 1)
@@ -91,7 +91,7 @@ test('maison 11, départ différé, friandise, reprise hors ligne et album', asy
 test('lecture des trois portraits, téléphone, tablette, clavier et six langues', async ({
   page,
 }) => {
-  await prepare(page, new Game(3, 31, 11, 460))
+  await prepare(page, new Game({ difficulty: 3, seed: 31, round: 11, bank: 460 }))
   await page.tap('#leaveHouse')
   const labels = new Set()
   for (const [i, l] of ['fr', 'en', 'pt', 'es', 'de', 'it'].entries()) {
@@ -126,7 +126,7 @@ test('lecture des trois portraits, téléphone, tablette, clavier et six langues
 test('victoire à deux personnalités et préparation unique de la maison suivante', async ({
   page,
 }) => {
-  const g = new Game(3, 31, 11, 460)
+  const g = new Game({ difficulty: 3, seed: 31, round: 11, bank: 460 })
   const coin = [...g.floor.items].find(([, v]) => v === 'coin')[0]
   for (const f of g.floors)
     for (const [n, v] of f.items)

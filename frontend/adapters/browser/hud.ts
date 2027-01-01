@@ -1,28 +1,32 @@
-import type { Game } from '../../domain/game'
-import type { lobby } from './lobby'
+import type { Game } from '../../../shared/domain/game'
 import { t } from './i18n'
 import { actionLabel } from './interaction-labels'
 import { timerBars } from './power-icons'
+import { coinStatus, floorLabel, hintText, timerUrgency } from './hud-labels'
 import { objects, traps, props } from './catalog.generated.ts'
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!
 function label(id: string, value: string) {
   const el = $(id)
   if (el.textContent !== value) el.textContent = value
 }
-export function paintHud(
-  game: Game,
-  duo: ReturnType<typeof lobby>,
-  touch: boolean,
-) {
+// What the HUD reads from the duo session; lobby() satisfies it.
+export interface DuoHudState {
+  readonly active: boolean
+  readonly captured: boolean
+  readonly rescue: boolean | undefined
+}
+
+function actionText(game: Game, duo: DuoHudState) {
+  if (duo.active && duo.captured) return ''
+  if (duo.rescue) return t('room.rescue')
+  return actionLabel(game)
+}
+
+export function paintHud(game: Game, duo: DuoHudState, touch: boolean) {
   const actionButton = $('#action')
 
   const seconds = Math.ceil(game.time),
-    action =
-      duo.active && duo.captured
-        ? ''
-        : duo.rescue
-          ? t('room.rescue')
-          : actionLabel(game)
+    action = actionText(game, duo)
   $('#coins').classList.toggle(
     'pop',
     game.flash > 0.45 && game.message === objects[game.items.coin.id].name,
@@ -34,54 +38,17 @@ export function paintHud(
     Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
   )
   $('#time').className =
-    'badge ' + (seconds <= 30 ? 'urgent' : seconds <= 60 ? 'warn' : '')
-  label(
-    '#floor',
-    game.round
-      ? (innerWidth < 510
-          ? t('house.title')[0] + game.round
-          : t('house.title') + ' ' + game.round) +
-          ' · ' +
-          (game.z ? t('floor.title')[0] + game.z : t('floor.short'))
-      : game.z
-        ? t('floor.title') + ' ' + game.z
-        : innerWidth > 720
-          ? t('floor.ground')
-          : t('floor.short'),
-  )
+    'badge ' + timerUrgency(seconds)
+  label('#floor', floorLabel(game.round, game.z, innerWidth, t))
   actionButton.hidden = !action
   label('#action', action)
   $('#action').classList.toggle('ready', !!action)
   const remaining = [...game.floor.items.values()].filter(
     (item) => item === 'coin',
   ).length
-  const status =
-    remaining === 0
-      ? t('floor.change')
-      : remaining === 1
-        ? t('floor.lastCoin')
-        : remaining + ' ' + t('floor.coins')
+  const status = coinStatus(remaining, t)
   $('#hint').hidden = duo.active && duo.captured
-  label(
-    '#hint',
-    game.hidden
-      ? t('hud.hidden')
-      : game.chased
-        ? t('hud.run')
-        : action && !touch
-          ? t('hud.space') + ' · ' + action
-          : game.heard
-            ? t('hud.heard')
-            : game.quiet && game.moving
-              ? t('hud.quiet')
-              : game.elapsed < 6 && !game.moving
-                ? touch
-                  ? t('hud.move')
-                  : t('hud.keys')
-                : game.round
-                  ? game.points + ' ' + t('score.short') + ' · ' + status
-                  : status,
-  )
+  label('#hint', hintText(game, action, touch, status, t))
   const bars = timerBars(game)
     .map(
       ({ icon, left, maximum }) =>

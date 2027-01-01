@@ -55,6 +55,8 @@ Les identifiants de déploiement sont conservés dans `docs/PRODUCTION.local.md`
 
 Le lanceur **Administration Production.command** ou `npm run admin:prod` ouvre le service local sur 127.0.0.1 port 8794 avec une session Wrangler autorisée. Le bandeau PRODUCTION identifie la base D1 européenne raton-rafgab-prod. Seuls les réglages confirmés sont publiés. Le jeu récupère les valeurs au retour au premier plan ou pendant son prochain rafraîchissement du menu. Une modification ne change pas les séries déjà commencées. L’administration ne doit jamais être exposée via un tunnel.
 
+Direct Cloudflare dashboard links contain account and database identifiers. They appear only in builds made with `RATON_LOCAL_LINKS=1`, which `preview`, `preprod` and `admin:prod` set. Publishing always builds without them. Never publish a `dist/` folder produced by one of these local commands.
+
 | Composant | Production |
 |---|---|
 | Pages | raton-news-cap, branche main, déploiement (identifiant local) |

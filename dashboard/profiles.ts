@@ -1,7 +1,12 @@
 import { t, usageTitle } from './translations.ts'
-import type { Usage } from '../frontend/application/ports.ts'
+import {
+  countUsage,
+  usageCodes,
+  usageEvents,
+  type UsageCount,
+} from '../shared/application/usage.ts'
 type Profile = { id: string; alias: string; expiry: string; suspended: number }
-type Stat = Usage & { player_id: string; total: number }
+type Stat = UsageCount & { player_id: string }
 type Page = { profiles: Profile[]; stats: Stat[]; total: number; role: string }
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
@@ -67,15 +72,8 @@ export function setupProfiles(refresh: () => void) {
     const details = document.createElement('details'),
       summary = document.createElement('summary')
     const stats = data.stats.filter((s) => s.player_id === profile.id)
-    const total = (event: string, mode?: number) =>
-      stats.reduce(
-        (n, s) =>
-          n +
-          (s.event === event && (mode === undefined || s.mode === mode)
-            ? s.total
-            : 0),
-        0,
-      )
+    const total = (event: UsageCount['event'], mode?: number) =>
+      countUsage(stats, event, mode)
     summary.append(profile.alias)
     for (const text of [
       t(profile.suspended ? 'admin.suspended' : 'admin.active'),
@@ -94,11 +92,11 @@ export function setupProfiles(refresh: () => void) {
     table.removeAttribute('id')
     const body = table.tBodies[0]
     body.replaceChildren()
-    for (let i = 0; i < 10; i++) {
+    for (const code of usageCodes) {
       const row = body.insertRow()
-      row.insertCell().textContent = usageTitle(i)
-      for (const event of ['start', 'resume', 'win', 'caught', 'timeout'])
-        row.insertCell().textContent = String(total(event, i))
+      row.insertCell().textContent = usageTitle(code)
+      for (const event of usageEvents)
+        row.insertCell().textContent = String(total(event, code))
     }
     scroll.append(table)
     const actions = document.createElement('div')

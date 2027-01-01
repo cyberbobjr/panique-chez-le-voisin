@@ -1,12 +1,12 @@
-import { originalLayout } from '../frontend/domain/layout.ts'
-import { standard } from '../frontend/domain/neighbors.ts'
+import { originalLayout } from '../shared/domain/layout.ts'
+import { standard } from '../shared/domain/neighbors.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Game, pos, start } from '../frontend/domain/game.ts'
-import { rotateTheme, presets } from '../frontend/domain/settings.ts'
-import { defaults } from '../frontend/domain/rules.ts'
-import { eventLimit } from '../frontend/domain/supplies.ts'
+import { Game, pos, start } from '../shared/domain/game.ts'
+import { rotateTheme, presets } from '../shared/domain/settings.ts'
+import { defaults } from '../shared/domain/rules.ts'
+import { eventLimit } from '../shared/domain/supplies.ts'
 
 // Recreate the 1.9.0 settings vectors even after new columns are appended.
 const neighbors = structuredClone(standard)
@@ -18,17 +18,17 @@ for (const row of houses) {
 }
 const originalRules = { ...defaults, neighbors, houses }
 function sample(mode, seed, round, theme, previous, generator) {
-  const g = new Game(
-    mode,
+  const g = new Game({
+    difficulty: mode,
     seed,
     round,
-    0,
-    originalRules,
+    bank: 0,
+    rules: originalRules,
     previous,
     theme,
     generator,
-    originalLayout,
-  )
+    limits: originalLayout,
+  })
   return {
     residents: g.residents,
     next: rotateTheme(originalRules, theme, seed, round),
@@ -72,7 +72,7 @@ test('1.9.0 seeded residents, rotation, ordered placements, tokens and event lim
 })
 
 test('1.9.0 pickup and trap effects', () => {
-  const g = new Game(0, 123)
+  const g = new Game({ difficulty: 0, seed: 123 })
   const time = g.time
   for (const token of ['⚡', '🕶️', '🧲', '⏰', '🪶']) g.receive(token)
   assert.deepEqual(

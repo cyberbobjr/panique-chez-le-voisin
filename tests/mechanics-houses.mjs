@@ -1,4 +1,4 @@
-import { devices } from '../frontend/domain/catalog.generated.ts'
+import { devices } from '../shared/domain/catalog.generated.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -9,9 +9,10 @@ import {
   pos,
   distance,
   paths,
-} from '../frontend/domain/game.ts'
-import { advanceMechanisms, blocked } from '../frontend/domain/mechanics.ts'
-import { settings } from '../frontend/domain/settings.ts'
+} from '../shared/domain/game.ts'
+import { advanceMechanisms } from '../shared/domain/mechanics.ts'
+import { blocked } from '../shared/domain/barriers.ts'
+import { settings } from '../shared/domain/settings.ts'
 
 const expected = [
   ['vacuum', 'creak'],
@@ -29,8 +30,8 @@ test('1,020 houses with all crossings shut, then through a full cycle, across ev
       mode = Math.floor(i / 6) % 5
     const seed = i * 65537,
       round = 1 + (Math.floor(i / 30) % 17)
-    const args = [mode, seed, round, 0, undefined, [], theme]
-    const g = new Game(...args)
+    const args = { difficulty: mode, seed, round, bank: 0, theme }
+    const g = new Game(args)
     const where =
       'seed ' +
       seed +
@@ -40,13 +41,13 @@ test('1,020 houses with all crossings shut, then through a full cycle, across ev
       theme +
       ', round ' +
       round
-    const rerolled = new Game(...args)
+    const rerolled = new Game(args)
     assert.deepEqual(g.mechanisms, rerolled.mechanisms, where)
     assert.deepEqual(g.neighborhood, rerolled.neighborhood, where)
     assert.deepEqual(g.floors, rerolled.floors, where)
     if (i < 60) {
-      const legacy = new Game(...args, 1)
-      const original = new Game(...args, 2)
+      const legacy = new Game({ ...args, generator: 1 })
+      const original = new Game({ ...args, generator: 2 })
       assert.deepEqual(original.floors, legacy.floors, where)
       for (const [z, f] of g.floors.entries()) {
         const { items, webs, ...plan } = f

@@ -4,7 +4,7 @@ import {
   defaults,
   duelLimits,
   duelSettings,
-} from '../../frontend/domain/rules.ts'
+} from '../../shared/domain/rules.ts'
 
 const host = 'http://127.0.0.1:8791'
 test.use({

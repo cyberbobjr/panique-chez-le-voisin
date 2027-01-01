@@ -136,8 +136,9 @@ Le projet est écrit en TypeScript, avec Three.js pour le rendu et un secours Ca
 | --- | --- |
 | [`content/`](docs/CATALOGS.md) | Un fichier typé par élément du jeu avec ses règles, ses références visuelles et ses clés de traduction |
 | [`content/i18n/`](content/i18n/) | Un fichier JSON par langue pour le jeu, les catalogues, le pilotage et le diagnostic local |
-| `frontend/domain/` | Règles, génération des maisons et profil, sans dépendance au navigateur |
-| `frontend/application/` | Sessions, records, sauvegardes et contrats externes |
+| `shared/domain/` | Règles, génération des maisons et profil, utilisés par le jeu, les salons, l’API et le pilotage |
+| `shared/application/` | Messages des salons, codec de leurs textes et codes d’usage |
+| `frontend/application/` | Sessions, records, sauvegardes, place dans un salon et contrats externes |
 | `frontend/adapters/` | Interface, entrées, rendu, son, traductions et stockage local |
 | `duo/` | Serveur des salons à deux |
 | `functions/`, `server/api.ts` | Points d’entrée et traitement des requêtes HTTP |

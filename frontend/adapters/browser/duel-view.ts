@@ -1,5 +1,5 @@
-import type { DuoFrame } from '../../domain/duo'
-import { duelSettings, type Rules } from '../../domain/rules'
+import type { DuoFrame } from '../../../shared/domain/duo'
+import { duelSettings, type Rules } from '../../../shared/domain/rules'
 import { preview } from './art'
 import { t } from './i18n'
 
@@ -54,6 +54,17 @@ export function duelHud(d: View, seat: number, total: number, floor: string) {
   change('duelState', state)
 }
 
+function duelTitleKey(winner: number | null, seat: number) {
+  if (winner === null) return 'duel.draw'
+  return winner === seat ? 'duel.win' : 'duel.loss'
+}
+
+function duelStatusKey(reason: string) {
+  if (reason === 'coins') return 'duel.coins'
+  if (reason === 'timeout') return 'result.timeout'
+  return 'duel.forfeit'
+}
+
 export function showDuelResult(frame: DuoFrame, seat: number) {
   const d = frame.duel!
   const { winner, reason } = d.result!
@@ -85,22 +96,10 @@ export function showDuelResult(frame: DuoFrame, seat: number) {
   report.append(shop)
   change(
     'duoTitle',
-    t(
-      winner === null
-        ? 'duel.draw'
-        : winner === seat
-          ? 'duel.win'
-          : 'duel.loss',
-    ),
+    t(duelTitleKey(winner, seat)),
   )
   change(
     'duoStatus',
-    t(
-      reason === 'coins'
-        ? 'duel.coins'
-        : reason === 'timeout'
-          ? 'result.timeout'
-          : 'duel.forfeit',
-    ),
+    t(duelStatusKey(reason)),
   )
 }

@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import * as catalog from '../frontend/domain/catalog.generated.ts'
+import * as catalog from '../shared/domain/catalog.generated.ts'
 import * as art from '../frontend/adapters/browser/catalog.generated.ts'
-import { kinds, standard } from '../frontend/domain/neighbors.ts'
-import { presets, rotateTheme } from '../frontend/domain/settings.ts'
-import { defaults, validRules } from '../frontend/domain/rules.ts'
-import { layout } from '../frontend/domain/layout.ts'
-import { Game } from '../frontend/domain/game.ts'
+import { kinds, standard } from '../shared/domain/neighbors.ts'
+import { presets, rotateTheme } from '../shared/domain/settings.ts'
+import { defaults, validRules } from '../shared/domain/rules.ts'
+import { layout } from '../shared/domain/layout.ts'
+import { Game } from '../shared/domain/game.ts'
 import { decode, encode } from '../frontend/application/snapshot.ts'
 
 test('every authoring file has a stable slot, simulation data and complete adapter resources', async () => {
@@ -51,7 +51,7 @@ test('every authoring file has a stable slot, simulation data and complete adapt
     ids.size,
     Object.values(catalog).reduce((n, g) => n + Object.keys(g).length, 0),
   )
-  const src = readFileSync('frontend/domain/catalog.generated.ts', 'utf8')
+  const src = readFileSync('shared/domain/catalog.generated.ts', 'utf8')
   assert(!/\b(dictionary|style|art|icon|text|palette|color)\b/.test(src))
 })
 
@@ -94,7 +94,7 @@ test('stable settings columns and strict snapshot validation', () => {
   rules.neighbors.weights[1].fill(0)
   assert(!validRules(rules))
   assert.equal(standard.weights[1][0], 20)
-  const saved = JSON.parse(encode(new Game(0, 31)))
+  const saved = JSON.parse(encode(new Game({ difficulty: 0, seed: 31 })))
   for (const key of Object.keys(layout)) {
     for (const limit of [0, 1.5, layout[key] + 1]) {
       const bad = { ...saved, layout: { ...layout, [key]: limit } }

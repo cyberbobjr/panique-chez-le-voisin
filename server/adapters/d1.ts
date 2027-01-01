@@ -5,6 +5,15 @@ import type {
   Overview,
 } from '../application/ports.ts'
 
+// Extra filter per moderation action: restore targets suspended players, suspend targets active ones.
+function suspendedCondition(action: string) {
+  if (action === 'delete') return ''
+  if (action === 'restore') {
+    return ' AND id IN (SELECT player_id FROM suspended_players)'
+  }
+  return ' AND id NOT IN (SELECT player_id FROM suspended_players)'
+}
+
 export function d1Repositories(db: D1Database): Repositories {
   return {
     settings: {
@@ -107,12 +116,7 @@ export function d1Repositories(db: D1Database): Repositories {
           restore: `DELETE FROM suspended_players WHERE player_id IN (${target})`,
           delete: `DELETE FROM players WHERE id IN (${target})`,
         }
-        const condition =
-          action === 'delete'
-            ? ''
-            : action === 'restore'
-              ? ' AND id IN (SELECT player_id FROM suspended_players)'
-              : ' AND id NOT IN (SELECT player_id FROM suspended_players)'
+        const condition = suspendedCondition(action)
         const [, result] = await db.batch([
           db
             .prepare(

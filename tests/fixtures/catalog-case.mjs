@@ -6,21 +6,23 @@ import {
   residents,
   missions,
 } from '../../frontend/adapters/browser/catalog.generated.ts'
-import { devices } from '../../frontend/domain/catalog.generated.ts'
+import { devices } from '../../shared/domain/catalog.generated.ts'
 // Runs in a fresh Node process inside each disposable checkout.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
-import { Game, pos, start } from '../../frontend/domain/game.ts'
-import { Duo } from '../../frontend/domain/duo.ts'
-import { defaults, validRules } from '../../frontend/domain/rules.ts'
-import { alert, behavior, rest } from '../../frontend/domain/behavior.ts'
-import { standard, kinds } from '../../frontend/domain/neighbors.ts'
-import { presets, chooseTheme } from '../../frontend/domain/settings.ts'
-import { Profile } from '../../frontend/domain/profile.ts'
-import { advanceProps } from '../../frontend/domain/mischief.ts'
-import { repairable } from '../../frontend/domain/interactions.ts'
+import { Game, pos, start } from '../../shared/domain/game.ts'
+import { Duo } from '../../shared/domain/duo.ts'
+import { defaults, validRules } from '../../shared/domain/rules.ts'
+import { rest } from '../../shared/domain/behavior.ts'
+import { alert } from '../../shared/domain/hearing.ts'
+import { behavior } from '../../shared/domain/neighborhood.ts'
+import { standard, kinds } from '../../shared/domain/neighbors.ts'
+import { presets, chooseTheme } from '../../shared/domain/settings.ts'
+import { Profile } from '../../shared/domain/profile.ts'
+import { advanceProps } from '../../shared/domain/mischief.ts'
+import { repairable } from '../../shared/domain/interactions.ts'
 import { timerBars } from '../../frontend/adapters/browser/power-icons.ts'
 import { actionLabel } from '../../frontend/adapters/browser/interaction-labels.ts'
 import { decode, encode } from '../../frontend/application/snapshot.ts'
@@ -32,7 +34,15 @@ const slot = Number(process.env.SLOT)
 const choice = slot + 1
 function findGame(theme, matches) {
   for (let seed = 1; seed <= 100; seed++) {
-    const candidate = new Game(0, seed, 1, 0, defaults, [], theme)
+    const candidate = new Game({
+      difficulty: 0,
+      seed,
+      round: 1,
+      bank: 0,
+      rules: defaults,
+      previous: [],
+      theme,
+    })
     if (matches(candidate)) return candidate
   }
   assert.fail('variant never appeared')
@@ -59,7 +69,13 @@ test(id, async (t) => {
     for (const row of [legacy.from, ...legacy.weights]) row.pop()
     assert(validRules({ ...defaults, neighbors: legacy }))
     neighbors.weights[0] = kinds.map((k) => Number(k === id))
-    game = new Game(0, 49, 1, 0, { ...defaults, neighbors })
+    game = new Game({
+      difficulty: 0,
+      seed: 49,
+      round: 1,
+      bank: 0,
+      rules: { ...defaults, neighbors },
+    })
     assert.equal(game.owners[0].kind, id)
     rest(game, game.owners[0], behavior.awake)
     const copy = decode(encode(game))
@@ -83,12 +99,28 @@ test(id, async (t) => {
         .visited,
       [choice],
     )
-    game = new Game(0, 31, 1, 0, rules, [], choice)
+    game = new Game({
+      difficulty: 0,
+      seed: 31,
+      round: 1,
+      bank: 0,
+      rules,
+      previous: [],
+      theme: choice,
+    })
     assert.deepEqual(
       game.mechanisms.map((row) =>
         row.map((m) => [devices[m.kind].effect, m.cells, m.angle]),
       ),
-      new Game(0, 31, 1, 0, rules, [], 3).mechanisms.map((row) =>
+      new Game({
+        difficulty: 0,
+        seed: 31,
+        round: 1,
+        bank: 0,
+        rules,
+        previous: [],
+        theme: 3,
+      }).mechanisms.map((row) =>
         row.map((m) => [devices[m.kind].effect, m.cells, m.angle]),
       ),
     )
@@ -100,7 +132,15 @@ test(id, async (t) => {
       101,
     )
     assert.equal(room.game.players[0].theme, choice)
-    game = new Game(0, 31, 1, 0, rules, [], choice)
+    game = new Game({
+      difficulty: 0,
+      seed: 31,
+      round: 1,
+      bank: 0,
+      rules,
+      previous: [],
+      theme: choice,
+    })
     return
   } else if (id === 'pull') {
     game = findGame(1, (g) => [...g.floor.items.values()].includes('test-pull'))

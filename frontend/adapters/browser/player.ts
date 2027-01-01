@@ -1,7 +1,7 @@
 import { Player } from '../../application/identity.ts'
 import type { OnlinePort, StoragePort } from '../../application/ports.ts'
-import { animals, colors, avatars } from '../../domain/identity.ts'
-import { costumes } from '../../domain/profile.ts'
+import { animals, colors, avatars } from '../../../shared/domain/identity.ts'
+import { costumes } from '../../../shared/domain/profile.ts'
 import { t, type TextKey } from './i18n'
 import { preview } from './art'
 
@@ -47,6 +47,18 @@ const titles = ['profile.animal', 'profile.color', 'profile.number'] as const
 const pick = (items: string[]) =>
   items[Math.floor(Math.random() * items.length)]
 const offline = 'profile.offline'
+
+type Availability = { available: boolean; suspended: boolean }
+
+function availabilityMessage(result: Availability) {
+  if (!result.available) return 'profile.taken'
+  return result.suspended ? 'profile.ready' : 'profile.available'
+}
+
+function availabilityState(result: Availability) {
+  if (!result.available) return 'taken'
+  return result.suspended ? 'suspended' : 'free'
+}
 
 export function setupIdentity(
   store: StoragePort,
@@ -204,18 +216,8 @@ export function setupIdentity(
       suspended = result.suspended
       if (result.available) taken.delete(alias)
       else taken.add(alias)
-      say(
-        !result.available
-          ? 'profile.taken'
-          : result.suspended
-            ? 'profile.ready'
-            : 'profile.available',
-      )
-      return !result.available
-        ? 'taken'
-        : result.suspended
-          ? 'suspended'
-          : 'free'
+      say(availabilityMessage(result))
+      return availabilityState(result)
     } catch {
       deferred = true
       if (taken.has(draft().alias)) {

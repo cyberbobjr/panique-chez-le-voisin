@@ -1,5 +1,5 @@
 import { Room } from '../../duo/worker.ts'
-import { defaults } from '../../frontend/domain/rules.ts'
+import { defaults } from '../../shared/domain/rules.ts'
 
 // Exercise the actual room, changing only the clock and the transport.
 export function roomFixture(t, rules = defaults) {

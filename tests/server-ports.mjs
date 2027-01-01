@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { handle } from '../server/api.ts'
-import { defaults } from '../frontend/domain/rules.ts'
+import { defaults } from '../shared/domain/rules.ts'
 
 const origin = 'https://local.example'
 function request(path, method = 'GET', body) {
@@ -42,6 +42,7 @@ test('in-memory ports preserve revision, validation and access boundaries', asyn
         return { profiles: [], stats: [], total: 0 }
       },
     },
+    log: { failure: () => {} },
   }
   const route = (...args) => handle(request(...args), ports)
   assert.deepEqual(await (await route('/api/rules')).json(), defaults)
@@ -70,4 +71,52 @@ test('in-memory ports preserve revision, validation and access boundaries', asyn
   assert.deepEqual(calls.pop(), [{ mode: 9, event: 'win' }, null])
   ports.settings.read = async () => ({ revision: 4, rules: {} })
   assert.equal((await route('/api/rules')).status, 503)
+})
+
+test('request failures are logged with safe fields and keep the 503 response', async () => {
+  const logged = []
+  const ports = {
+    online: true,
+    authorize: async () => null,
+    settings: {
+      read: async () => {
+        throw new SyntaxError('D1 failed for alias Zoe with token abc')
+      },
+    },
+    usage: { record: async () => {} },
+    profiles: {},
+    log: { failure: (entry) => logged.push(entry) },
+  }
+  const response = await handle(request('/api/rules'), ports)
+  assert.equal(response.status, 503)
+  assert.deepEqual(await response.json(), { error: 503 })
+  assert.deepEqual(logged, [
+    { method: 'GET', pathname: '/api/rules', name: 'SyntaxError' },
+  ])
+})
+
+test('failures on unknown paths log a placeholder instead of the client path', async () => {
+  const logged = []
+  const ports = {
+    online: true,
+    authorize: async () => null,
+    settings: {},
+    usage: {},
+    profiles: {},
+    log: { failure: (entry) => logged.push(entry) },
+  }
+  const unreadable = {
+    url: origin + '/Zoe-alias-token/path',
+    method: 'POST',
+    headers: {
+      get() {
+        throw new TypeError('alias Zoe')
+      },
+    },
+  }
+  const response = await handle(unreadable, ports)
+  assert.equal(response.status, 503)
+  assert.deepEqual(logged, [
+    { method: 'POST', pathname: 'other', name: 'TypeError' },
+  ])
 })

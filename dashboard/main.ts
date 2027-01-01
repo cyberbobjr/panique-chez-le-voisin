@@ -3,17 +3,26 @@ import {
   validRules,
   validDuelSettings,
   modeFor,
-} from '../frontend/domain/rules.ts'
-import type { Stage } from '../frontend/domain/rules.ts'
-import type { Usage } from '../frontend/application/ports.ts'
-import { cloudflareLinks } from '../admin/cloudflare.ts'
+} from '../shared/domain/rules.ts'
+import type { Stage } from '../shared/domain/rules.ts'
+import {
+  countUsage,
+  usageCodes,
+  usageEvents,
+  type Usage,
+  type UsageCount,
+} from '../shared/application/usage.ts'
+import { rowModes } from '../shared/domain/modes.ts'
+import { cloudflareLinks, type CloudflareConfigs } from './cloudflare-links.ts'
 import { showTraffic } from './traffic.ts'
+// Replaced at build time: null in the deployable page, local configs when RATON_LOCAL_LINKS=1.
+declare const __CLOUDFLARE_CONFIGS__: CloudflareConfigs | null
 import { setupProfiles } from './profiles.ts'
 import { neighborControls } from './neighbors.ts'
 import { houseControls } from './houses.ts'
 import { duelControls } from './duel.ts'
-import { validSettings } from '../frontend/domain/settings.ts'
-import { validBalance } from '../frontend/domain/neighbors.ts'
+import { validSettings } from '../shared/domain/settings.ts'
+import { validBalance } from '../shared/domain/neighbors.ts'
 import {
   t,
   dashboardKey,
@@ -23,7 +32,7 @@ import {
   type DashboardKey,
 } from './translations.ts'
 
-type Stats = Usage & { day: string; total: number }
+type Stats = Usage & UsageCount & { day: string }
 type Dashboard = {
   revision: number
   rules: typeof defaults
@@ -63,15 +72,8 @@ function statistics() {
     .toISOString()
     .slice(0, 10)
   const stats = data.stats.filter((r) => r.day >= cutoff)
-  const sum = (event: Usage['event'], mode?: number) =>
-    stats.reduce(
-      (n, r) =>
-        n +
-        (r.event === event && (mode === undefined || mode === r.mode)
-          ? r.total
-          : 0),
-      0,
-    )
+  const sum = (event: UsageCount['event'], mode?: number) =>
+    countUsage(stats, event, mode)
   const tiles = get('#tiles')
   tiles.replaceChildren()
   for (const [label, total] of Object.entries({
@@ -88,17 +90,11 @@ function statistics() {
   }
   const table = get<HTMLTableSectionElement>('#games tbody')
   table.replaceChildren()
-  for (let mode = 0; mode < 10; mode++) {
+  for (const code of usageCodes) {
     const row = table.insertRow()
-    row.insertCell().textContent = usageTitle(mode)
-    for (const event of [
-      'start',
-      'resume',
-      'win',
-      'caught',
-      'timeout',
-    ] as const)
-      row.insertCell().textContent = String(sum(event, mode))
+    row.insertCell().textContent = usageTitle(code)
+    for (const event of usageEvents)
+      row.insertCell().textContent = String(sum(event, code))
   }
 }
 get('#days').onchange = statistics
@@ -152,7 +148,7 @@ get('#add').onclick = () => {
 }
 speed.oninput = () => (get('output').textContent = speed.value + ' %')
 form.oninput = () => (dirty = true)
-const controls = [0, 1, 2, 4].map((mode) => {
+const controls = rowModes.map((mode) => {
   const name = modeTitle(mode)
   const row = get<HTMLTableSectionElement>('#balance tbody').insertRow()
   row.insertCell().textContent = name
@@ -177,7 +173,7 @@ function render(rules: typeof defaults) {
   houses.render(rules.houses)
   neighbors.render(rules.neighbors)
   controls.forEach((row, i) => {
-    const mode = modeFor(rules, i === 3 ? 4 : i)
+    const mode = modeFor(rules, rowModes[i])
     row.owners.valueAsNumber = mode.owners
     row.seconds.valueAsNumber = mode.seconds
     row.chasePercent.valueAsNumber = mode.chasePercent
@@ -219,7 +215,7 @@ async function load() {
     inform('admin.unavailable')
   }
 }
-cloudflareLinks()
+cloudflareLinks(__CLOUDFLARE_CONFIGS__)
 setupProfiles(load)
 form.onsubmit = async (e) => {
   e.preventDefault()

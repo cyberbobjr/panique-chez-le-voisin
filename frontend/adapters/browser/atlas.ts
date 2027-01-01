@@ -1,7 +1,7 @@
-import { powers } from '../../domain/catalog.generated.ts'
-import { animals, costumes } from '../../domain/profile'
-import { kinds } from '../../domain/neighbors'
-import { powerIds } from '../../domain/supplies'
+import { powers } from '../../../shared/domain/catalog.generated.ts'
+import { animals, costumes } from '../../../shared/domain/profile'
+import { kinds } from '../../../shared/domain/neighbors'
+import { powerIds } from '../../../shared/domain/supplies'
 import { powerIcon } from './power-icons'
 import { residents } from './catalog.generated.ts'
 import {

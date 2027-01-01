@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { roomFixture } from './fixtures/room.mjs'
-import { defaults } from '../frontend/domain/rules.ts'
+import { defaults } from '../shared/domain/rules.ts'
 
 function duel(t, rules, mode = 4) {
   const fixture = roomFixture(t, rules)

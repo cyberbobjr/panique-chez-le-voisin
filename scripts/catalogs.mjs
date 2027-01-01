@@ -445,7 +445,7 @@ export async function generate(root = process.cwd()) {
     join(root, 'dashboard/messages.generated.ts'),
     header + record('messages', admin),
   )
-  output(join(root, 'frontend/domain/catalog.generated.ts'), domain)
+  output(join(root, 'shared/domain/catalog.generated.ts'), domain)
   output(join(root, 'frontend/adapters/browser/catalog.generated.ts'), adapter)
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await generate()

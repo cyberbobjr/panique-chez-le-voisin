@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { kinds } from '../../frontend/domain/neighbors.ts'
-import { themes } from '../../frontend/domain/profile.ts'
+import { kinds } from '../../shared/domain/neighbors.ts'
+import { themes } from '../../shared/domain/profile.ts'
 
 const host = 'http://127.0.0.1:8791'
 test.use({ channel: process.env.PW_CHANNEL, locale: 'fr-FR', hasTouch: true })

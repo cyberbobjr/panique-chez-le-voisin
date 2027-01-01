@@ -16,18 +16,32 @@ const scores = modes.flatMap((mode, i) =>
   })),
 )
 document.querySelector('#version')!.textContent = 'v' + version
+function emptyRunText() {
+  return session.invalidSave ? t('local.invalid') : t('local.empty')
+}
+function runTitle(game: { round: number; mode: number }) {
+  if (game.round) {
+    return t('mode.challenge') + ' · ' + t('house.title') + ' ' + game.round
+  }
+  return t(modes[game.mode])
+}
+function runSummary(game: {
+  round: number
+  mode: number
+  night: boolean
+  points: number
+  time: number
+}) {
+  return [
+    runTitle(game),
+    t(game.night ? 'time.night' : 'time.day'),
+    game.points + ' ' + t('score.points'),
+    Math.ceil(game.time) + ' ' + t('time.remaining'),
+  ].join(' · ')
+}
 document.querySelector('#run')!.textContent = game
-  ? [
-      game.round
-        ? t('mode.challenge') + ' · ' + t('house.title') + ' ' + game.round
-        : t(modes[game.mode]),
-      t(game.night ? 'time.night' : 'time.day'),
-      game.points + ' ' + t('score.points'),
-      Math.ceil(game.time) + ' ' + t('time.remaining'),
-    ].join(' · ')
-  : session.invalidSave
-    ? t('local.invalid')
-    : t('local.empty')
+  ? runSummary(game)
+  : emptyRunText()
 document.querySelector('#collection')!.textContent =
   session.profile.coins +
   ' ' +

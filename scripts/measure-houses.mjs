@@ -1,4 +1,4 @@
-// Usage: node scripts/measure-houses.mjs [directory of a 1.7.0 checkout]
+// Usage: node scripts/measure-houses.mjs [directory of another checkout with shared/domain]
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
@@ -8,18 +8,25 @@ const browser = await chromium.launch({ channel: process.env.PW_CHANNEL })
 try {
   for (const root of [...process.argv.slice(2), '.']) {
     const file = (name) => pathToFileURL(resolve(root, name))
-    const { Game } = await import(file('frontend/domain/game.ts'))
+    const { Game } = await import(file('shared/domain/game.ts'))
     const { encode } = await import(file('frontend/application/snapshot.ts'))
-    const { Duo, still } = await import(file('frontend/domain/duo.ts'))
+    const { Duo, still } = await import(file('shared/domain/duo.ts'))
     const { version } = JSON.parse(readFileSync(file('package.json')))
-    const fixtures = new Game(3, 31, 11).calendar ? ['base', 'clean'] : ['base']
+    const fixtures = new Game({ difficulty: 3, seed: 31, round: 11 }).calendar ? ['base', 'clean'] : ['base']
     for (const scene of fixtures) {
-      const g = new Game(3, 31, 11, 460, undefined, [], 0)
+      const g = new Game({
+        difficulty: 3,
+        seed: 31,
+        round: 11,
+        bank: 460,
+        previous: [],
+        theme: 0,
+      })
       g.started = true
       g.ghost = 100
       if (scene === 'clean') {
         const { advanceEvents } = await import(
-          file('frontend/domain/events.ts')
+          file('shared/domain/events.ts')
         )
         Object.assign(g.calendar, {
           serial: 1,

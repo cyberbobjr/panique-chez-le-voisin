@@ -1,13 +1,31 @@
 import { objects, traps } from './catalog.generated.ts'
-import { W, H, pos, type Game } from '../../domain/game'
+import { W, H, pos, type Game } from '../../../shared/domain/game'
 import { themedFloor, themedFurniture, houseArt } from './house-art'
 import { brush, S } from './brush'
+import { RoomKind, Tile } from '../../../shared/domain/tiles'
+
+function threadColor(kind: number) {
+  if (kind === RoomKind.lounge) return '#9e494f'
+  if (kind === RoomKind.study) return '#327477'
+  return '#536a91'
+}
+
+// Wall boxes are flush along their axis and 34 px (open side) or 3 px across it.
+function wallOffset(across: boolean, d: number) {
+  if (!across) return 0
+  return d > 0 ? 34 : 3
+}
+
+function cakeColor(style: string, i: number) {
+  if (style === 'pastry') return i % 2 ? '#f88a8e' : '#ffebc5'
+  return ['#f86469', '#44aedd', '#efbe57', '#53bc99'][i]
+}
 
 export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
   const { box, dot, ink, panel, text } = brush(c)
   function furniture(kind: number) {
     switch (kind) {
-      case 2:
+      case Tile.plant:
         dot(0, 0, 20, '#234337')
         for (let i = 0; i < 8; i++)
           dot(
@@ -18,7 +36,7 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
           )
         dot(0, 0, 6, '#ecdb69')
         break
-      case 3:
+      case Tile.shelf:
         panel(-20, -20, 40, 40, '#935434')
         for (let i = 0; i < 5; i++)
           box(
@@ -29,7 +47,7 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
             ['#e7b958', '#a64542', '#61adb4'][i % 3],
           )
         break
-      case 4:
+      case Tile.stove:
         panel(-20, -20, 40, 40, '#e7ddd0')
         for (const x of [-9, 9])
           for (const y of [-9, 9]) {
@@ -37,76 +55,76 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
             dot(x, y, 4, '#665566')
           }
         break
-      case 5:
+      case Tile.bed:
         panel(-20, -20, 80, 40, '#945844')
         panel(-16, -16, 72, 32, '#eee4c6')
         panel(-14, -14, 18, 28, '#fff7e2')
         panel(6, -16, 50, 32, '#638ad0')
         box(10, -14, 4, 28, '#aad4ff')
         break
-      case 6:
+      case Tile.sofa:
         panel(-20, -20, 80, 40, '#9b393e')
         for (let x = -12; x < 50; x += 32) panel(x, -9, 32, 25, '#db685a')
         for (const x of [-20, 50]) panel(x, -16, 11, 34, '#bd4f46')
         break
-      case 7:
+      case Tile.wardrobe:
         panel(-20, -20, 80, 40, '#83402f')
         for (const x of [-17, 20]) {
           panel(x, -17, 37, 34, '#b7673c')
           dot(x + 18, 0, 4, '#ffd56d')
         }
         break
-      case 8:
+      case Tile.bath:
         panel(-20, -20, 80, 40, '#eee7ce')
         panel(-12, -16, 46, 32, '#85c5c6')
         dot(39, 7, 6, '#f9ffff')
         dot(44, -5, 9, 'white')
         dot(50, 5, 5, '#cce8fa')
         break
-      case 11: // lamp
+      case Tile.lamp: // lamp
         panel(-18, -18, 36, 36, '#aa6545')
         dot(0, 0, 14, '#754239')
         dot(0, 0, 12, '#ffc056')
         dot(0, 0, 8, '#fff6bb')
         break
-      case 12: // sink
+      case Tile.sink: // sink
         panel(-20, -20, 40, 40, '#eee8d7')
         panel(-14, -10, 28, 24, '#95c5cf')
         dot(0, 5, 3, '#507488')
         box(-3, -16, 6, 12, '#607784')
         box(-2, -15, 3, 10, '#edfaff')
         break
-      case 13: // fridge
+      case Tile.fridge: // fridge
         panel(-20, -20, 40, 40, '#b3c9ce')
         box(-18, 10, 36, 3, '#586074')
         box(-12, 13, 16, 3, 'white')
         box(3, -9, 10, 13, '#fff2a1')
         dot(8, -9, 3, '#e25346')
         break
-      case 14: // TV
+      case Tile.tv: // TV
         panel(-20, -20, 80, 40, '#955239')
         panel(-16, -11, 72, 21, '#2b405b')
         box(-10, -7, 34, 3, '#6885a4')
         dot(49, 4, 2, '#90efc3')
         break
-      case 15: // counter
+      case Tile.counter: // counter
         panel(-20, -20, 40, 40, '#c27d48')
         panel(-15, -12, 30, 22, '#ecc279')
         dot(0, 0, 7, '#c83b37')
         dot(4, -6, 4, '#649746')
         break
-      case 16: // toilet
+      case Tile.toilet: // toilet
         panel(-15, -19, 30, 14, '#c7dce4')
         dot(0, 4, 15, ink)
         dot(0, 4, 13, '#f9ffff')
         dot(0, 4, 8, '#90b8cd')
         break
-      case 17:
+      case Tile.cabinet:
         panel(-19, -18, 38, 36, '#306477')
         panel(-13, -12, 26, 26, '#62a2a3')
         for (const x of [-19, 11]) panel(x, -14, 8, 30, '#468586')
         break
-      case 10:
+      case Tile.table:
         for (const x of [-20, 40]) panel(x, -15, 20, 30, '#71452c')
         panel(-10, -20, 60, 40, '#a36037')
         box(-6, -15, 52, 30, '#f4dfb4')
@@ -118,7 +136,7 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
         dot(16, -3, 5, '#ffb626')
         dot(22, 2, 5, '#cf4439')
         break
-      case 9:
+      case Tile.desk:
         panel(-20, -20, 80, 40, '#a2623f')
         box(-14, -14, 68, 28, '#d89759')
         panel(-9, -12, 28, 21, '#e8dcc3')
@@ -142,7 +160,7 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
         kind = rooms[n]
       if (!g.secret && style !== 'wood' && style !== 'stone') {
         themedFloor(c, style, x, y, n)
-      } else if (!g.secret && (kind === 4 || kind === 8)) {
+      } else if (!g.secret && (kind === RoomKind.kitchen || kind === RoomKind.bathroom)) {
         box(x, y, S, S, '#978f88')
         for (let i = 0; i < 4; i++)
           box(
@@ -170,10 +188,11 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
       if (
         !g.secret &&
         planks.length > 0 &&
-        (kind === 5 || kind === 6 || kind === 9)
+        (kind === RoomKind.bedroom ||
+          kind === RoomKind.lounge ||
+          kind === RoomKind.study)
       ) {
-        const thread =
-          kind === 6 ? '#9e494f' : kind === 9 ? '#327477' : '#536a91'
+        const thread = threadColor(kind)
         if (
           rooms[n - 1] === kind &&
           rooms[n + 1] === kind &&
@@ -194,8 +213,8 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
             if (rooms[n + 2 * d] !== kind) {
               const horizontal = Math.abs(d) === W
               box(
-                x + (horizontal ? 0 : d > 0 ? 34 : 3),
-                y + (!horizontal ? 0 : d > 0 ? 34 : 3),
+                x + wallOffset(!horizontal, d),
+                y + wallOffset(horizontal, d),
                 horizontal ? 40 : 3,
                 horizontal ? 3 : 40,
                 '#ffdb98',
@@ -203,18 +222,18 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
             }
         }
       }
-      if (tiles[n - 1] === 1) box(x, y, 6, S, '#381c2538')
-      if (tiles[n - W] === 1) box(x, y, 40, 8, '#381c2538')
+      if (tiles[n - 1] === Tile.wall) box(x, y, 6, S, '#381c2538')
+      if (tiles[n - W] === Tile.wall) box(x, y, 40, 8, '#381c2538')
     }
     for (let n = 0; n < tiles.length; n++) {
       const v = tiles[n],
         x = (n % W) * S,
         y = Math.floor(n / W) * S
-      if (v === 1) {
+      if (v === Tile.wall) {
         box(x, y, S, S, '#262035')
         box(x + 4, y + 3, 32, 31, wall)
-        if (tiles[n + 1] === 1) box(x + 34, y + 3, 12, 31, wall)
-        if (tiles[n + W] === 1) box(x + 4, y + 32, 32, 14, wall)
+        if (tiles[n + 1] === Tile.wall) box(x + 34, y + 3, 12, 31, wall)
+        if (tiles[n + W] === Tile.wall) box(x + 4, y + 32, 32, 14, wall)
         if (n < W || n >= W * (H - 1)) {
           if ((n % W) % 6 === 3) {
             panel(x + 2, y + 10, 36, 19, '#88bdcf')
@@ -223,11 +242,11 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
         }
       }
       if (
-        v === 1 &&
+        v === Tile.wall &&
         n >= W &&
         n < W * (H - 1) &&
-        tiles[n - 1] === 1 &&
-        tiles[n + 1] === 1 &&
+        tiles[n - 1] === Tile.wall &&
+        tiles[n + 1] === Tile.wall &&
         n % 4 === 0
       ) {
         const light = c.createRadialGradient(
@@ -245,14 +264,9 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
         panel(x + 11, y + 10, 18, 19, '#cf7636')
         box(x + 14, y + 14, 12, 10, '#fff6b8')
       }
-      if (v === 1 && (style === 'pastry' || style === 'blocks')) {
+      if (v === Tile.wall && (style === 'pastry' || style === 'blocks')) {
         for (let i = 0; i < 4; i++) {
-          const color =
-            style === 'pastry'
-              ? i % 2
-                ? '#f88a8e'
-                : '#ffebc5'
-              : ['#f86469', '#44aedd', '#efbe57', '#53bc99'][i]
+          const color = cakeColor(style, i)
           box(
             x + 5 + i * 8,
             y + 4,
@@ -263,7 +277,7 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
           box(x + 6 + i * 8, y + 5, 4, 2, '#fff9dd99')
         }
       }
-      if (v === 1 && style === 'water' && tiles[n + 1] === 1) {
+      if (v === Tile.wall && style === 'water' && tiles[n + 1] === Tile.wall) {
         for (const [dx, dy, r] of [
           [8, 11, 5],
           [19, 5, 3],
@@ -275,11 +289,11 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
         }
       }
       if (
-        v === 1 &&
+        v === Tile.wall &&
         n >= W &&
         n < W * (H - 1) &&
-        tiles[n - W] === 1 &&
-        tiles[n + W] === 1 &&
+        tiles[n - W] === Tile.wall &&
+        tiles[n + W] === Tile.wall &&
         Math.floor(n / W) % 4 === 2
       ) {
         if (style === 'stone') {
@@ -295,12 +309,12 @@ export function paintRoom(c: CanvasRenderingContext2D, g: Game) {
           box(x + 16, y + 21, 8, 2, ink)
         }
       }
-      if (v > 1) {
+      if (v > Tile.wall) {
         c.save()
         c.translate(x + 20, y + 20)
         if (!themedFurniture(c, g.theme, v, n)) {
-          if (tiles[n + W] === 1 && v !== 10) c.scale(1, -1)
-          if (v === 5 && tiles[n + 2] === 1) {
+          if (tiles[n + W] === Tile.wall && v !== Tile.table) c.scale(1, -1)
+          if (v === Tile.bed && tiles[n + 2] === Tile.wall) {
             c.translate(40, 0)
             c.scale(-1, 1)
           }

@@ -2,11 +2,11 @@ import { test, expect } from '@playwright/test'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { Game, pos } from '../../frontend/domain/game.ts'
+import { Game, pos } from '../../shared/domain/game.ts'
 import { encode } from '../../frontend/application/snapshot.ts'
-import { advanceEvents, eventKinds } from '../../frontend/domain/events.ts'
-import { presets } from '../../frontend/domain/settings.ts'
-import { defaults } from '../../frontend/domain/rules.ts'
+import { advanceEvents, eventKinds } from '../../shared/domain/events.ts'
+import { presets } from '../../shared/domain/settings.ts'
+import { defaults } from '../../shared/domain/rules.ts'
 import { t, setLanguage } from '../../frontend/adapters/browser/i18n.ts'
 import manifest from '../../package.json' with { type: 'json' }
 
@@ -94,7 +94,15 @@ test('autonomous upgrade, illustrated houses, train, jump, all events, keyboard,
     'patisserie',
     'jouets',
   ].entries()) {
-    const g = new Game(4, theme ? 1 : 38, 1, 0, defaults, [], theme)
+    const g = new Game({
+      difficulty: 4,
+      seed: theme ? 1 : 38,
+      round: 1,
+      bank: 0,
+      rules: defaults,
+      previous: [],
+      theme,
+    })
     const train = g.mechanisms[0].find((m) => m.kind === 'train')
     if (train) Object.assign(train, { phase: 'active', t: 0.5 })
     if (theme === 2)
@@ -128,7 +136,15 @@ test('autonomous upgrade, illustrated houses, train, jump, all events, keyboard,
     }
   }
   for (const [i, kind] of eventKinds.entries()) {
-    const g = new Game(4, 1, 1, 0, defaults, [], i + 1)
+    const g = new Game({
+      difficulty: 4,
+      seed: 1,
+      round: 1,
+      bank: 0,
+      rules: defaults,
+      previous: [],
+      theme: i + 1,
+    })
     g.started = true
     Object.assign(g.calendar, {
       kind,
@@ -159,7 +175,15 @@ test('autonomous upgrade, illustrated houses, train, jump, all events, keyboard,
     expect(resumed.left).toBeLessThanOrEqual(before)
     expect(resumed.left).toBeGreaterThan(before - 1)
   }
-  const g = new Game(3, 31, 11, 460, defaults, [], 0)
+  const g = new Game({
+    difficulty: 3,
+    seed: 31,
+    round: 11,
+    bank: 460,
+    rules: defaults,
+    previous: [],
+    theme: 0,
+  })
   g.started = true
   Object.assign(g.calendar, {
     kind: 'clean',
@@ -192,7 +216,15 @@ test('autonomous upgrade, illustrated houses, train, jump, all events, keyboard,
   await p.tap('#done')
   await lang(p, 'de')
   await p.setViewportSize({ width: 360, height: 740 })
-  const touch = new Game(4, 34, 1, 0, defaults, [], 4)
+  const touch = new Game({
+    difficulty: 4,
+    seed: 34,
+    round: 1,
+    bank: 0,
+    rules: defaults,
+    previous: [],
+    theme: 4,
+  })
   touch.started = true
   await load(p, touch)
   await expect(p.locator('#overview')).toBeVisible()
@@ -317,7 +349,15 @@ for (const kind of eventKinds)
         await p.setViewportSize({ width, height })
         let initial
         for (const phase of ['calm', 'warning', 'active', 'calm']) {
-          const g = new Game(4, 1, 1, 0, defaults, [], 5)
+          const g = new Game({
+            difficulty: 4,
+            seed: 1,
+            round: 1,
+            bank: 0,
+            rules: defaults,
+            previous: [],
+            theme: 5,
+          })
           g.started = true
           Object.assign(g.calendar, {
             kind,

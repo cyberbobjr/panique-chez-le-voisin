@@ -73,9 +73,14 @@ test('portraits animés, indices et passage de WebGL à Canvas', async ({
   expect(results.animated).toHaveLength(7)
   expect(results.costumes).toBe(66)
   const mode = await page.evaluate(() => {
-    const g = new art.Game(3, 68, 11, 0, {
-      stages: [{ from: 1, owners: 8, seconds: 190 }],
-      chasePercent: 100,
+    const g = new art.Game({
+      difficulty: 3,
+      seed: 68,
+      round: 11,
+      rules: {
+        stages: [{ from: 1, owners: 8, seconds: 190 }],
+        chasePercent: 100,
+      },
     })
     art.addDog(g)
     const cast = [

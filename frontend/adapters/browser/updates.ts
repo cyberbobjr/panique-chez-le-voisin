@@ -66,6 +66,7 @@ export function setupUpdates(button: HTMLButtonElement, inMenu: () => boolean) {
       if (document.hidden || !navigator.onLine || Date.now() - last < 30000)
         return
       last = Date.now()
+      // An offline or failed check is retried by the next trigger; the current release keeps running.
       void registration.update().catch(() => {})
     }
     if (
@@ -74,6 +75,7 @@ export function setupUpdates(button: HTMLButtonElement, inMenu: () => boolean) {
       !registration.installing &&
       navigator.onLine
     )
+      // Same as check(): a failed startup check costs nothing but a delayed update notice.
       void registration.update().catch(() => {})
     window.addEventListener('online', check)
     document.addEventListener('visibilitychange', check)

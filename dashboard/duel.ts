@@ -4,7 +4,7 @@ import {
   duelSettings,
   type DuelSettings,
   type Rules,
-} from '../frontend/domain/rules.ts'
+} from '../shared/domain/rules.ts'
 import { t } from './translations.ts'
 
 export function duelControls() {

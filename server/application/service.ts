@@ -1,21 +1,22 @@
-import { defaults, validRules, between } from '../../frontend/domain/rules.ts'
-import { validAlias } from '../../frontend/domain/identity.ts'
-import type { Usage } from '../../frontend/application/ports.ts'
+import { defaults, validRules } from '../../shared/domain/rules.ts'
+import { validAlias } from '../../shared/domain/identity.ts'
+import { decodeUsage, usageEvents, type Usage } from '../../shared/application/usage.ts'
 import type { SettingsPort, ProfilesPort, Moderation } from './ports.ts'
 
-export async function settings(port: SettingsPort) {
+export async function readSettings(port: SettingsPort) {
   const row = await port.read()
   const rules = row.rules === null ? defaults : row.rules
   if (!validRules(rules)) throw Error('Invalid configuration')
   return { rules, revision: row.revision }
 }
-export function usage(value: unknown): value is Usage {
+export function isUsage(value: unknown): value is Usage {
   const body = value as Usage
+  const usage = decodeUsage(body?.mode)
   return (
-    between(body?.mode, 0, 9) &&
-    ['start', 'resume', 'win', 'caught', 'timeout'].includes(body.event) &&
+    !!usage &&
+    usageEvents.includes(body.event) &&
     (body.guest === undefined ||
-      (body.guest === true && body.mode >= 4 && body.mode !== 8)) &&
+      (body.guest === true && usage.style === 'coop')) &&
     Object.keys(body).length === (body.guest ? 3 : 2)
   )
 }

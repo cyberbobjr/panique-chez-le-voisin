@@ -1,16 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Duo, canRescue, still } from '../frontend/domain/duo.ts'
-import { Game, paths, pos, W, start } from '../frontend/domain/game.ts'
-import { at } from '../frontend/domain/grid.ts'
-import { Power } from '../frontend/domain/supplies.ts'
-import { advanceEvents, eventKinds } from '../frontend/domain/events.ts'
-import { defaults, modeFor } from '../frontend/domain/rules.ts'
-import { presets, settings } from '../frontend/domain/settings.ts'
-import { Action } from '../frontend/domain/actions.ts'
+import { Duo, canRescue, still } from '../shared/domain/duo.ts'
+import { Game, paths, pos, W, start } from '../shared/domain/game.ts'
+import { at } from '../shared/domain/grid.ts'
+import { Power } from '../shared/domain/supplies.ts'
+import { advanceEvents, eventKinds } from '../shared/domain/events.ts'
+import { defaults, modeFor } from '../shared/domain/rules.ts'
+import { presets, settings } from '../shared/domain/settings.ts'
+import { Action } from '../shared/domain/actions.ts'
 
 function duel(seed = 1, mode = 0, theme = 0, rules = defaults) {
-  const g = new Game(mode, seed, 1, 0, rules, [], theme)
+  const g = new Game({
+    difficulty: mode,
+    seed,
+    round: 1,
+    bank: 0,
+    rules,
+    previous: [],
+    theme,
+  })
   return new Duo(mode, rules, g, 'duel')
 }
 
@@ -33,7 +41,15 @@ test('600 seeds · all themes, both routes, objectives, cast, events and contest
     const seed = i * 65537 + 13,
       mode = modes[Math.floor(i / 6) % 4],
       theme = i % 6
-    const make = () => new Game(mode, seed, 1, 0, defaults, [], theme)
+    const make = () => new Game({
+      difficulty: mode,
+      seed,
+      round: 1,
+      bank: 0,
+      rules: defaults,
+      previous: [],
+      theme,
+    })
     const solo = make(),
       coop = new Duo(mode, defaults, make())
     const d = duel(seed, mode, theme)
@@ -141,7 +157,7 @@ test('custom solo modes cannot extend a Duel or add patrols, Challenge stays coo
     close(d.duel.immunity[0], 0.75)
   }
   assert.throws(() => duel(4, 3), /duel.mode/)
-  const coop = new Duo(3, rules, new Game(3, 10, 11, 150, rules))
+  const coop = new Duo(3, rules, new Game({ difficulty: 3, seed: 10, round: 11, bank: 150, rules }))
   assert.equal(coop.players[0].owners.length, 2)
   assert.equal(coop.players[0].bank, 150)
   assert.equal(coop.duel, undefined)

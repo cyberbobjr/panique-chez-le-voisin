@@ -1,7 +1,7 @@
-import type { Game } from '../../domain/game'
+import type { Game } from '../../../shared/domain/game'
 import { brush } from './brush'
 import { residents, species, outfits } from './catalog.generated.ts'
-import type { Kind } from '../../domain/neighbors'
+import type { Kind } from '../../../shared/domain/neighbors'
 import { neighborSprite, sign } from './neighbor-art'
 export const animalArt = Object.values(species)
 const costumeArt = Object.values(outfits)
@@ -288,16 +288,16 @@ export function preview(canvas: HTMLCanvasElement, id: number, animal = 0) {
   character(c, animal, id, 36, 38)
 }
 let expression = ''
+function expressionOf(g: Game) {
+  if (g.hidden) return 'sleep'
+  if (g.chased) return 'scared'
+  if (g.heard || g.owners.some((o) => o.ez === g.z && o.notice > 0)) {
+    return 'alert'
+  }
+  return g.flash > 0 ? 'happy' : 'normal'
+}
 export function playerPortrait(g: Game) {
-  const next = g.hidden
-    ? 'sleep'
-    : g.chased
-      ? 'scared'
-      : g.heard || g.owners.some((o) => o.ez === g.z && o.notice > 0)
-        ? 'alert'
-        : g.flash > 0
-          ? 'happy'
-          : 'normal'
+  const next = expressionOf(g)
   if (next + g.animal + ':' + g.costume === expression) return
   expression = next + g.animal + ':' + g.costume
   const c = document

@@ -1,24 +1,30 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Action } from '../frontend/domain/actions.ts'
-import { Game, W, cell, pos, distance, start } from '../frontend/domain/game.ts'
-import { Duo, still } from '../frontend/domain/duo.ts'
-import { standard } from '../frontend/domain/neighbors.ts'
-import { settings } from '../frontend/domain/settings.ts'
-import { defaults } from '../frontend/domain/rules.ts'
-import {
-  advanceMechanisms,
-  blocked,
-  sensorRange,
-  sheltered,
-  trainCars,
-} from '../frontend/domain/mechanics.ts'
+import { Action } from '../shared/domain/actions.ts'
+import { Game, W, cell, pos, distance, start } from '../shared/domain/game.ts'
+import { Duo, still } from '../shared/domain/duo.ts'
+import { standard } from '../shared/domain/neighbors.ts'
+import { settings } from '../shared/domain/settings.ts'
+import { defaults } from '../shared/domain/rules.ts'
+import { advanceMechanisms } from '../shared/domain/mechanics.ts'
+import { blocked } from '../shared/domain/barriers.ts'
+import { sensorRange } from '../shared/domain/device-signal.ts'
+import { sheltered } from '../shared/domain/device-geometry.ts'
+import { trainCars } from '../shared/domain/device-motion.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
 
 function house(theme, cast) {
   const neighbors = structuredClone(standard)
   if (cast) neighbors.weights[1] = neighbors.from.map((_, i) => cast[i] ?? 0)
-  return new Game(1, 42, 1, 0, { ...defaults, neighbors }, [], theme)
+  return new Game({
+    difficulty: 1,
+    seed: 42,
+    round: 1,
+    bank: 0,
+    rules: { ...defaults, neighbors },
+    previous: [],
+    theme,
+  })
 }
 const mechanism = (g, kind) => g.mechanisms[g.z].find((m) => m.kind === kind)
 const earned = (g, name) =>
@@ -46,7 +52,15 @@ test('moving toys and vacuums turn on contact and cannot immobilize a player in 
     [5, 'car', 3],
     [0, 'vacuum', 3],
   ]) {
-    const g = new Game(1, seed, 1, 0, defaults, [], theme),
+    const g = new Game({
+      difficulty: 1,
+      seed,
+      round: 1,
+      bank: 0,
+      rules: defaults,
+      previous: [],
+      theme,
+    }),
       m = mechanism(g, kind),
       d = along(m)
     const door = m.cells.findIndex((n) => !g.floor.rooms[n])

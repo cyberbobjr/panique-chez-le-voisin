@@ -5,7 +5,7 @@ import {
   limits,
   standard,
   type Balance,
-} from '../frontend/domain/neighbors.ts'
+} from '../shared/domain/neighbors.ts'
 import { t } from './translations.ts'
 
 const labels = {

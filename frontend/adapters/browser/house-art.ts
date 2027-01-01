@@ -1,5 +1,5 @@
 import { houses } from './catalog.generated.ts'
-import { house } from '../../domain/houses.ts'
+import { house } from '../../../shared/domain/houses.ts'
 import { sleepingDog } from './neighbor-art'
 
 // Each stamp is painted once, in a 20 × 20 grid. Positive X is the direction
@@ -49,6 +49,30 @@ function brush(c: Ctx) {
     oval(x, y, r - 1, r - 1, color)
   }
   return { rect, rim, oval, disk }
+}
+
+function gateHeight(name: string, frame: number) {
+  if (name === 'gate') return 3
+  if (name === 'closedGate') return 10
+  return 4 + frame
+}
+
+function gateRim(height: number) {
+  if (height === 3) return mint
+  if (height === 10) return cherry
+  return lemon
+}
+
+function flourColors(name: string) {
+  if (name === 'wet') return { edge: blue, body: sky }
+  if (name === 'chocolate') return { edge: '#4c2332', body: '#893e2d' }
+  return { edge: '#bd8693', body: '#fffcf0' }
+}
+
+function carColor(name: string) {
+  if (name === 'train') return cherry
+  if (name === 'wagon') return leaf
+  return blue
 }
 
 function motif(c: Ctx, name: string, frame = 0) {
@@ -203,11 +227,10 @@ function motif(c: Ctx, name: string, frame = 0) {
     case 'closedGate':
     case 'warningGate':
       for (let side = 0; side < 2; side++) {
-        const height =
-          name === 'gate' ? 3 : name === 'closedGate' ? 10 : 4 + frame
+        const height = gateHeight(name, frame)
         rim(0, 0, 20, height, steel)
         rect(2, 1, 16, 1, ice)
-        rim(6, 0, 8, 4, height === 3 ? mint : height === 10 ? cherry : lemon)
+        rim(6, 0, 8, 4, gateRim(height))
         if (height === 10)
           for (let i = 0; i < 4; i++) rect(i * 4 + 2, 6, 2, 3, ink)
         c.translate(20, 20)
@@ -288,8 +311,7 @@ function motif(c: Ctx, name: string, frame = 0) {
     case 'flour': {
       const wet = name === 'wet',
         brown = name === 'chocolate'
-      const edge = wet ? blue : brown ? '#4c2332' : '#bd8693'
-      const body = wet ? sky : brown ? '#893e2d' : '#fffcf0'
+      const { edge, body } = flourColors(name)
       for (const inset of [0, 1]) {
         const color = inset ? body : edge
         oval(10, 10, 7 - inset, 8 - inset, color)
@@ -401,7 +423,7 @@ function motif(c: Ctx, name: string, frame = 0) {
         4,
         18,
         12,
-        name === 'train' ? cherry : name === 'wagon' ? leaf : blue,
+        carColor(name),
       )
       if (name === 'train') {
         rim(1, 3, 8, 14, blue)

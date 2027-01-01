@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { joystick } from '../frontend/adapters/browser/joystick.ts'
-import { Game } from '../frontend/domain/game.ts'
-import { Profile, costumes } from '../frontend/domain/profile.ts'
+import { Game } from '../shared/domain/game.ts'
+import { Profile, costumes } from '../shared/domain/profile.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
 test('thumb jitter, quiet first step, sprint and release', () => {
   for (const r of [22, 40, 80]) {
-    const g = new Game(0, 12)
+    const g = new Game({ difficulty: 0, seed: 12 })
     const x = g.p.x
     for (const d of [0, 1, 2, 3, 10, 12, 30, 60, 0]) {
       const input = joystick(d, 0, r)
@@ -36,7 +36,7 @@ test('new outfits can be bought once and survive reload and resume', () => {
     const restored = new Profile(JSON.stringify(p))
     assert.equal(restored.equipped, id)
     assert.ok(restored.equip(id))
-    const g = new Game(1, 13)
+    const g = new Game({ difficulty: 1, seed: 13 })
     g.costume = id
     assert.equal(decode(encode(g)).costume, id)
   }

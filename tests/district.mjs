@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Session } from '../frontend/application/session.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
-import { Game, paths, start, cell, pos } from '../frontend/domain/game.ts'
-import { defaults, validRules } from '../frontend/domain/rules.ts'
-import { kinds, standard, cast } from '../frontend/domain/neighbors.ts'
-import { awards, Profile } from '../frontend/domain/profile.ts'
+import { Game, paths, start, cell, pos } from '../shared/domain/game.ts'
+import { defaults, validRules } from '../shared/domain/rules.ts'
+import { kinds, standard, cast } from '../shared/domain/neighbors.ts'
+import { awards, Profile } from '../shared/domain/profile.ts'
 import { roomFixture } from './fixtures/room.mjs'
 
 test('500 maisons, tirage indépendant, paliers, accès, pauses et combinaisons', () => {
@@ -14,7 +14,14 @@ test('500 maisons, tirage indépendant, paliers, accès, pauses et combinaisons'
   let previous = []
   for (let i = 1; i <= 500; i++) {
     const round = (i % 25) + 1
-    const g = new Game(3, i, round, 0, defaults, previous)
+    const g = new Game({
+      difficulty: 3,
+      seed: i,
+      round,
+      bank: 0,
+      rules: defaults,
+      previous,
+    })
     assert.equal(g.secret, round % 5 === 0)
     assert.equal(g.owners.length, round >= 11 ? 2 : 1)
     const roster = g.owners.map((o) => o.kind)
@@ -132,7 +139,7 @@ test('album et huit succès gratuits, chaque maison et récompense une seule foi
   ])
   const store = { read: (k) => db.get(k), write: (k, v) => db.set(k, v) }
   const s = new Session(store)
-  const g = new Game(3, 2, 11)
+  const g = new Game({ difficulty: 3, seed: 2, round: 11 })
   const fresh = s.encounter(g)
   assert(fresh.length >= 2)
   assert.deepEqual(s.encounter(g), [])
@@ -148,7 +155,7 @@ test('album et huit succès gratuits, chaque maison et récompense une seule foi
     assert.deepEqual(resumed.profile.album[kind], { met: 1, won: 1 })
   assert(!resumed.profile.completeAlbum)
   for (const kind of kinds) {
-    const single = kind === 'dog' ? new Game(3, 31, 11) : new Game(0, 81)
+    const single = kind === 'dog' ? new Game({ difficulty: 3, seed: 31, round: 11 }) : new Game({ difficulty: 0, seed: 81 })
     if (kind !== 'dog') single.owners[0].kind = kind
     resumed.encounter(single)
   }
@@ -182,7 +189,7 @@ test('sauvegarde en pause et reprise de toutes les phases, sans application du t
     ['handyman', 'repair'],
   ]
   for (const [i, [kind, phase]] of cases.entries()) {
-    const g = new Game(3, 31, 11)
+    const g = new Game({ difficulty: 3, seed: 31, round: 11 })
     const owner = g.owners[0]
     owner.kind = kind
     owner.special.phase = phase

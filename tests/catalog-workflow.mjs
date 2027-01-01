@@ -13,13 +13,13 @@ import { execFileSync } from 'node:child_process'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { generate } from '../scripts/catalogs.mjs'
-import { Game } from '../frontend/domain/game.ts'
+import { Game } from '../shared/domain/game.ts'
 import { encode } from '../frontend/application/snapshot.ts'
 import { configs } from '../scripts/setup.mjs'
 
 const outputs = [
   'dashboard/messages.generated.ts',
-  'frontend/domain/catalog.generated.ts',
+  'shared/domain/catalog.generated.ts',
   'frontend/adapters/browser/catalog.generated.ts',
 ]
 function sandbox(t) {
@@ -28,6 +28,7 @@ function sandbox(t) {
   for (const path of [
     'content',
     'frontend',
+    'shared',
     'server',
     'duo',
     'functions',
@@ -112,7 +113,14 @@ test('independent one-file additions and removal through the actual build', asyn
     }
   }
   const full = process.env.CATALOG_BROWSER === '1'
-  const oldSave = encode(new Game(0, 31, 1, 0, undefined, [], 1))
+  const oldSave = encode(new Game({
+    difficulty: 0,
+    seed: 31,
+    round: 1,
+    bank: 0,
+    previous: [],
+    theme: 1,
+  }))
   const build = () =>
     full
       ? run('npm', ['run', 'build'])
@@ -226,16 +234,23 @@ test('independent one-file additions and removal through the actual build', asyn
         '-e',
         `
       import assert from 'node:assert/strict'
-      import * as c from './frontend/domain/catalog.generated.ts'
-      import {Game} from './frontend/domain/game.ts'
+      import * as c from './shared/domain/catalog.generated.ts'
+      import {Game} from './shared/domain/game.ts'
       import {decode,encode} from './frontend/application/snapshot.ts'
-      import {presets} from './frontend/domain/settings.ts'
-      import {eventKinds} from './frontend/domain/events.ts'
-      import {animals,costumes,awards} from './frontend/domain/profile.ts'
-      import {missions} from './frontend/domain/mischief.ts'
+      import {presets} from './shared/domain/settings.ts'
+      import {eventKinds} from './shared/domain/events.ts'
+      import {animals,costumes,awards} from './shared/domain/profile.ts'
+      import {missions} from './shared/domain/mischief.ts'
       const gameFor=matches=>{
         for(let seed=1;seed<100;seed++) {
-          const g=new Game(4,seed,1,0,undefined,[],3)
+          const g=new Game({
+            difficulty: 4,
+            seed,
+            round: 1,
+            bank: 0,
+            previous: [],
+            theme: 3,
+          })
           if(matches(g))return g
         }
         assert.fail('variant never appeared')

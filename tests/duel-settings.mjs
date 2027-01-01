@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Session } from '../frontend/application/session.ts'
-import { standard } from '../frontend/domain/neighbors.ts'
-import { defaults, duelSettings, validRules } from '../frontend/domain/rules.ts'
-import { presets } from '../frontend/domain/settings.ts'
+import { standard } from '../shared/domain/neighbors.ts'
+import { defaults, duelSettings, validRules } from '../shared/domain/rules.ts'
+import { presets } from '../shared/domain/settings.ts'
 import { handle } from '../server/api.ts'
 
 const original = { seconds: 180, respawn: 5, immunity: 3, reconnect: 60 }

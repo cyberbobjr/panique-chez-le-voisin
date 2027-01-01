@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Action } from '../frontend/domain/actions.ts'
-import { Game, start, pos, paths } from '../frontend/domain/game.ts'
-import { Duo } from '../frontend/domain/duo.ts'
-import { defaults } from '../frontend/domain/rules.ts'
+import { Action } from '../shared/domain/actions.ts'
+import { Game, start, pos, paths } from '../shared/domain/game.ts'
+import { Duo } from '../shared/domain/duo.ts'
+import { defaults } from '../shared/domain/rules.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
-import { goals, daily } from '../frontend/domain/mischief.ts'
+import { goals, daily } from '../shared/domain/mischief.ts'
 
 function use(g, key) {
   g.p = pos(g.floor.fun[key])
@@ -37,7 +37,7 @@ test('ancien Défi 10, plan et cumul conservés, puis deux voisins', () => {
 })
 test('objets accessibles, distincts et reproductibles sur 100 maisons', () => {
   for (let i = 1; i <= 100; i++) {
-    const g = new Game(3, i * 712, i)
+    const g = new Game({ difficulty: 3, seed: i * 712, round: i })
     assert.equal(g.secret, i % 5 === 0)
     for (const f of g.floors) {
       g.z = g.floors.indexOf(f)
@@ -88,7 +88,7 @@ test('objets accessibles, distincts et reproductibles sur 100 maisons', () => {
   }
 })
 test('télévision, réveil différé, pause, reprise et priorité de la poursuite', () => {
-  let g = new Game(0, 113)
+  let g = new Game({ difficulty: 0, seed: 113 })
   g.ghost = 10
   use(g, 'tv')
   assert.equal(g.owners[0].target, g.floor.tvSpots[0] ?? g.floor.fun.tv)
@@ -105,7 +105,7 @@ test('télévision, réveil différé, pause, reprise et priorité de la poursui
   assert.equal(g.owners[0].target, g.floor.fun.alarm)
 })
 test('carton discret, arrêt immédiat et sortie', () => {
-  const g = new Game(0, 56)
+  const g = new Game({ difficulty: 0, seed: 56 })
   use(g, 'box')
   assert.ok(g.kit.box)
   g.p = pos(start)
@@ -120,7 +120,7 @@ test('carton discret, arrêt immédiat et sortie', () => {
   assert.ok(!g.kit.box)
 })
 test('savon en chaîne, une fois par voisin, puis expiration', () => {
-  const g = new Game(3, 77, 11)
+  const g = new Game({ difficulty: 3, seed: 77, round: 11 })
   use(g, 'soap')
   g.p = pos(start)
   assert.equal(g.interaction(), Action.spreadSoap)
@@ -136,7 +136,7 @@ test('savon en chaîne, une fois par voisin, puis expiration', () => {
   assert.equal(g.floor.fun.puddle, -1)
 })
 test('reprise 1.6.0 sans interrupteur, sans déplacer les autres objets', () => {
-  const data = JSON.parse(encode(new Game(0, 12)))
+  const data = JSON.parse(encode(new Game({ difficulty: 0, seed: 12 })))
   delete data.game.animal
   const f = data.game.floors[0].fun
   Object.assign(f, { light: 167, dark: 7, box: 104, toy: 230, soap: 86 })
@@ -149,7 +149,7 @@ test('reprise 1.6.0 sans interrupteur, sans déplacer les autres objets', () => 
   assert.deepEqual(decode(encode(g)).floor.fun, g.floor.fun)
 })
 test('porte temporaire', () => {
-  const g = new Game(0, 12),
+  const g = new Game({ difficulty: 0, seed: 12 }),
     o = g.owners[0]
   g.ghost = 20
   use(g, 'door')
@@ -161,7 +161,7 @@ test('porte temporaire', () => {
   assert.equal(g.floor.fun.closed, 0)
 })
 test('peluche masquée par un mur, puis repérée', () => {
-  const g = new Game(0, 53),
+  const g = new Game({ difficulty: 0, seed: 53 }),
     o = g.owners[0]
   use(g, 'toy')
   g.p = pos(start)
@@ -180,7 +180,7 @@ test('peluche masquée par un mur, puis repérée', () => {
   assert.equal(g.floor.fun.decoy, -1)
 })
 test('fuite unique, capture exclue, missions et défis cumulables', () => {
-  const g = new Game(0, 456)
+  const g = new Game({ difficulty: 0, seed: 456 })
   g.owners[0].hunt = 0.05
   g.tick(0.1)
   g.tick(0.1)
@@ -209,7 +209,7 @@ test('duo, un seul compte à rebours et des exploits communs', () => {
   assert.equal(d.frame(0).self.feats.tricks, 1)
 })
 test('le vrai téléviseur et sa télécommande attirent vers le salon', () => {
-  const g = new Game(0, 113)
+  const g = new Game({ difficulty: 0, seed: 113 })
   const f = g.floor
   const screen = f.tiles.indexOf(14)
   assert.ok(screen >= 0)
@@ -231,7 +231,7 @@ test('le vrai téléviseur et sa télécommande attirent vers le salon', () => {
   assert.equal(g.interaction(), Action.turnOnTv)
 })
 test('on peut fermer juste après le passage', () => {
-  const g = new Game(0, 34)
+  const g = new Game({ difficulty: 0, seed: 34 })
   const f = g.floor
   g.p = pos(
     [1, -1, 27, -27]
@@ -241,14 +241,14 @@ test('on peut fermer juste après le passage', () => {
   assert.equal(g.interaction(), Action.closeDoor)
 })
 test('les effets d’une ancienne maison ne se déclenchent pas sur une donnée invalide', () => {
-  const data = JSON.parse(encode(new Game(0, 75)))
+  const data = JSON.parse(encode(new Game({ difficulty: 0, seed: 75 })))
   data.game.floors[0].fun.gold = start
   assert.throws(() => decode(JSON.stringify(data)))
 })
 test('la langue du bouton ne modifie ni la bêtise ni la sauvegarde', async () => {
   const { languages, setLanguage, t } =
     await import('../frontend/adapters/browser/i18n.ts')
-  const g = new Game(0, 113)
+  const g = new Game({ difficulty: 0, seed: 113 })
   g.feats.mission = 2
   g.p = pos(g.floor.fun.tv)
   const before = encode(g)
@@ -267,8 +267,8 @@ test('la langue du bouton ne modifie ni la bêtise ni la sauvegarde', async () =
 test('les quatre missions et les défis sont traduits dans les six langues', async () => {
   const { languages, setLanguage, t } =
     await import('../frontend/adapters/browser/i18n.ts')
-  const { missions } = await import('../frontend/domain/mischief.ts')
-  const { awards, Profile } = await import('../frontend/domain/profile.ts')
+  const { missions } = await import('../shared/domain/mischief.ts')
+  const { awards, Profile } = await import('../shared/domain/profile.ts')
   const p = new Profile(JSON.stringify({ unlocked: ['coin', 'challenge'] }))
   const title = p.reward('joker', 0)
   assert.equal(title, 'award.joker')
@@ -297,7 +297,7 @@ test('les quatre missions et les défis sont traduits dans les six langues', asy
   setLanguage('fr')
 })
 test('un carton ne rend pas invulnérable et les menaces simultanées ne doublent pas les fuites', () => {
-  const g = new Game(3, 30, 11)
+  const g = new Game({ difficulty: 3, seed: 30, round: 11 })
   use(g, 'box')
   g.p = pos(start)
   g.floor.tiles.fill(0, start - 4, start + 1)
@@ -321,7 +321,7 @@ test('un carton ne rend pas invulnérable et les menaces simultanées ne doublen
 })
 
 test('peel before puddle, re-entry and a new victim mask after reload', () => {
-  let game = new Game(3, 77, 11)
+  let game = new Game({ difficulty: 3, seed: 77, round: 11 })
   for (const o of game.owners) o.kind = 'classic'
   use(game, 'soap')
   game.p = pos(start)

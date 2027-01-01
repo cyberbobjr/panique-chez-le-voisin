@@ -1,4 +1,4 @@
-import { objects, powers } from '../frontend/domain/catalog.generated.ts'
+import { objects, powers } from '../shared/domain/catalog.generated.ts'
 import {
   dictionary,
   messages,
@@ -6,8 +6,8 @@ import {
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Action } from '../frontend/domain/actions.ts'
-import { missions } from '../frontend/domain/mischief.ts'
+import { Action } from '../shared/domain/actions.ts'
+import { missions } from '../shared/domain/mischief.ts'
 import {
   Profile,
   animals,
@@ -15,7 +15,7 @@ import {
   awards,
   themes,
   themeChoices,
-} from '../frontend/domain/profile.ts'
+} from '../shared/domain/profile.ts'
 import {
   help,
   languages,
