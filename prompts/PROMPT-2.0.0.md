@@ -17,7 +17,7 @@ Offre à chaque enfant un refuge personnel où retrouver son animal, aménager s
 
 Lis aussi les décisions 0009 à 0014, 0021, 0039 à 0050 et 0058 à 0061. Examine les clés de profil et de sauvegarde, la boutique plein écran, la collection, les événements rémunérés et les résultats du duel. Préserve toutes les règles des versions précédentes. Aucun partage public de cabane, échange d’objets, visite distante ou nouvelle collecte de données.
 
-Use the approved controls from [ADR 0051](../docs/adr/ADR-0051-v2.0.0-cabane-du-raton.md), mockup A (“Sous les chênes”). Keep the illustrated bottom toolbar in the order “Vitrine”, “Décorer”, “Copain”, with “Décorer” highlighted. Check the visit, catalog and placement layouts in portrait and landscape before implementing the artwork. Omit the prototype's A/B/C switcher.
+Open the [approved interactive cabin mockup](../docs/mockups/cabin-2.0.0.html) locally before implementation. Follow its empty first visit, overhead artwork, bottom toolbar and drag-and-drop interactions in portrait and landscape. Keep “Vitrine”, “Décorer” and “Copain” in that order, with “Décorer” highlighted as specified in [ADR 0051](../docs/adr/ADR-0051-v2.0.0-cabane-du-raton.md). The French mockup uses sample prices, a temporary wallet and six accessible settings for comparison. Implement the game's real unlock rules, persistence, six languages and accessible controls in the appropriate project layers.
 
 Implement one cabin with a single shared layout across six environments. Start in the woods (villa). Unlock each of the other five environments through rare souvenirs from its matching house under [ADR 0055](../docs/adr/ADR-0055-v2.0.0-objets-rares.md). Show progress, count discoveries even after defeat and never require payment or victory. Test the threshold, duplicate events and offline recovery. Keep the floor plan and all player choices intact when switching. The furnished mockups illustrate possible player creations only.
 
@@ -70,6 +70,10 @@ Définis des identifiants de zones stables et des coordonnées conservées quand
 Teste les limites juste avant et après un palier, deux déblocages successifs, un meuble en bordure, une cabane remplie, un rechargement et une ancienne sauvegarde. Vérifie la caméra et le placement sur téléphone lorsque le refuge dépasse l’écran.
 
 ## ADR 0057 — Petits compagnons
+
+In the mockup, select “Copain”, choose a companion, then press “Câlin”. Implement this playful interaction for every playable animal and companion. When the companion is nearby, offer the contextual action by touch and keyboard. Animate both characters. The companion leaps into the player's paws, the player smiles and gives a gentle squeeze, then the companion springs back. Give each companion a distinct comic reaction such as floppy ears, a flicking tail or fluttering wings. Hearts accent the embrace. Keep the gesture readable without sound.
+
+Follow [ADR 0057](../docs/adr/ADR-0057-v2.0.0-petits-compagnons.md) for interruption and reduced motion. Verify the approach, embrace and return visually, including on a narrow phone. Record a short animation or a sequence of frames for each companion in the external acceptance folder. Check repeated taps, movement during the hug, companion changes, no companion, limited space and reduced motion.
 
 Dessine plusieurs compagnons originaux avec silhouettes reconnaissables, déplacements adaptés et animations de repos, promenade et réaction. Permets de comprendre leurs conditions de déblocage, les prévisualiser, en choisir un, en changer et revenir sans compagnon.
 
