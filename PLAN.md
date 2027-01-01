@@ -12,7 +12,7 @@ Les [prompts par version](prompts/README.md) regroupent les consignes d’implé
 | 1.7.0 réalisée en local | Drôles de voisins, chien, présentation synchronisée, album, huit succès et pilotage | 0015 à 0020 et 0058 à 0061 |
 | 1.8.0 published | Six houses, 17 mechanics, Surprises, five events and 15 badges | 0021–0044 and 0062–0064 |
 | 1.9.0 prepared locally | Private Duel, two-player interface and technical improvements. Includes the Aquarium water jet fix. | [0050](docs/adr/archives/ADR-0050-v1.9.0-duel-de-ratons.md) |
-| 2.0 | Local cabin, furniture, decoration, collections, extensions and companions. Prepare the save format for optional account backup. | 0051–0057, [0065](docs/adr/ADR-0065-v2.0.0-cabin-backup.md) |
+| 2.0 | One initially empty cabin with a shared layout across six environments, furniture, decoration, collections, extensions and optional companions. Prepare the save format for optional account backup. | 0051–0057, [0065](docs/adr/ADR-0065-v2.0.0-cabin-backup.md) |
 
 Once players can sign in to a recoverable account, they will be able to back up and restore their private cabin on another device. Online backup has no release date yet. The local cabin remains playable offline.
 

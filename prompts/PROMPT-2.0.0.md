@@ -17,14 +17,16 @@ Offre à chaque enfant un refuge personnel où retrouver son animal, aménager s
 
 Lis aussi les décisions 0009 à 0014, 0021, 0039 à 0050 et 0058 à 0061. Examine les clés de profil et de sauvegarde, la boutique plein écran, la collection, les événements rémunérés et les résultats du duel. Préserve toutes les règles des versions précédentes. Aucun partage public de cabane, échange d’objets, visite distante ou nouvelle collecte de données.
 
-Use the approved controls from [ADR 0051](../docs/adr/ADR-0051-v2.0.0-cabane-du-raton.md), mockup A (“Sous les chênes”). Keep the illustrated bottom toolbar in the order “Vitrine”, “Décorer”, “Copain”, with “Décorer” highlighted. Check the visit, catalog and placement layouts in portrait and landscape before implementing the artwork. Omit the prototype's A/B/C switcher. The choice of controls does not settle the environment or unlock rules.
+Use the approved controls from [ADR 0051](../docs/adr/ADR-0051-v2.0.0-cabane-du-raton.md), mockup A (“Sous les chênes”). Keep the illustrated bottom toolbar in the order “Vitrine”, “Décorer”, “Copain”, with “Décorer” highlighted. Check the visit, catalog and placement layouts in portrait and landscape before implementing the artwork. Omit the prototype's A/B/C switcher.
+
+Implement one cabin with a single shared layout across six environments. Start in the woods (villa) and allow players to unlock settings inspired by the aquarium, bakery, castle, robot house and toy store. Keep the floor plan and all player choices intact when switching. Document and test the unlock conditions. The furnished mockups illustrate possible player creations only.
 
 Les quantités, prix, seuils et variantes graphiques non fixés par les ADR sont des choix d’équilibrage. Prévois une sélection réellement variée dans chaque catégorie, documente tes valeurs et ajuste-les après les essais.
 
 ## ADR 0051 — Accès à la cabane
 
 - Ajoute au menu une entrée « Ma cabane » identifiable par une illustration. Garde Jouer et Reprendre facilement accessibles. Permets de visiter le refuge après victoire ou défaite, y compris sans pièce de boutique. Prévois un premier accès simple avec un espace utilisable et une aide brève, réouvrable.
-- Montre l’animal et le costume choisis, un aménagement accueillant, la vitrine et les accès à la décoration et aux compagnons. Conserve une vue à 90°, des déplacements et des interactions lisibles. Distingue clairement la visite du mode d’aménagement. Permets de quitter toute sélection sans achat ni déplacement involontaire.
+- Start with a completely empty interior in a 90° overhead view. Show the chosen animal and costume. Leave all furniture, decoration, displays and companions to the player. Open the collection from “Vitrine” without reserving any floor space. Only check physical display access when a display has been placed. New extensions start empty too. Separate visiting from editing and allow cancellation without spending coins or moving anything.
 - La visite est locale et indépendante de la partie. Ne consomme ni temps, ni bonus, ni événement. N’incrémente ni rencontre, ni score, ni mission. Ne lance aucune maison. Préserve les règles de pause et de reconnexion d’un éventuel salon actif.
 - Teste une première visite, une visite depuis un bilan de défaite, un profil riche, un appareil hors ligne et une sauvegarde au milieu d’un Défi. Compare avant et après le plan, les positions, le temps, les gains et la maison suivante. Une modification de décoration doit survivre à la reprise de la partie.
 
@@ -89,6 +91,8 @@ Follow [ADR 0065](../docs/adr/ADR-0065-v2.0.0-cabin-backup.md) alongside ADRs 00
 - Conserve en cache les décors stables et limite le rafraîchissement aux zones modifiées. Mesure le coût en mémoire, taille du fichier autonome et temps de chargement, ainsi que la fluidité d’une cabane pleine avec compagnon. Vérifie le démarrage hors réseau après installation complète et la présence de toutes les illustrations dans la distribution autonome.
 
 ## Tests et captures propres à la 2.0.0
+
+Capture the empty first visit and verify all six environments with zero placements. Repeat with the same player-placed furniture, including an item at the edge. Check that switching environments preserves the entire layout and wallet. Put everything away, reload offline and restore the empty layout from a portable save. Verify that owned items remain in storage, no objects respawn and the collection remains accessible.
 
 Construis un parcours de bout en bout avec un ancien profil fictif et une partie en cours. Visite la cabane, constate les trophées, achète un meuble, déplace-le, annule un aperçu, valide un nouveau sol, reprends la maison, trouve un souvenir, perds la partie et retrouve le souvenir après fermeture hors ligne. Débloque ensuite une extension et sélectionne un compagnon. Compare le solde attendu, l’inventaire et les coordonnées après chaque étape.
 
