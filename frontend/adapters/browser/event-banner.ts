@@ -1,3 +1,4 @@
+import { events } from './catalog.generated.ts'
 import type { Calendar } from '../../domain/events'
 import { mechanismBadge } from './house-art'
 import { neighborSprite } from './neighbor-art'
@@ -19,7 +20,8 @@ export function eventBanner() {
   counter.setAttribute('aria-live', 'off')
   words.append(title, detail)
   banner.replaceChildren(icon, words, counter)
-  let last = '', seconds = 0
+  let last = '',
+    seconds = 0
   return ({ kind, phase, left }: Calendar) => {
     banner.classList.toggle('scheduled', phase !== 'off')
     if (phase === 'off' || phase === 'calm') {
@@ -28,20 +30,22 @@ export function eventBanner() {
     }
     if (banner.hidden) banner.hidden = false
     const state = phase === 'warning' ? 'soon' : left <= 3 ? 'end' : 'active'
-    const name = t('ev.' + kind)
+    const name = t(`ev.${kind}`)
     if (last !== state + name) {
       last = state + name
       banner.dataset.state = state
       title.textContent = name
-      detail.textContent = t(state === 'active' ? 'ev.tip.' + kind : 'ev.' + state)
-      if (kind === 'dog') {
+      detail.textContent = t(
+        state === 'active' ? `ev.tip.${kind}` : `ev.${state}`,
+      )
+      if (events[kind].style === 'dog') {
         const c = icon.getContext('2d')!
         c.clearRect(0, 0, 72, 72)
         c.save()
         c.translate(36, 36)
         neighborSprite(c, 'dog', 0, false)
         c.restore()
-      } else mechanismBadge(icon, kind)
+      } else mechanismBadge(icon, events[kind].style)
     }
     const next = Math.ceil(left)
     if (seconds !== next) {

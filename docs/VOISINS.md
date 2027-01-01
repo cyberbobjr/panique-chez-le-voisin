@@ -1,5 +1,7 @@
 # Neighbor settings
 
+Edit a [neighbor definition](../content/neighbors/) to change its tuning, bounds, portrait style or translation keys. Edit the [language file](../content/i18n/) to change the wording. The [authoring guide](CATALOGS.md) explains how to add a variant. [Selection](../frontend/domain/neighbors.ts) uses its own random stream. [Behavior](../frontend/domain/behavior.ts) handles perception, movement and phase changes. The treat uses a free ground-floor tile.
+
 [Private Duel](EN-LIGNE.md) uses a single shared owner regardless of the owner count set for solo and cooperation. Its capture wait and immunity are separate settings. Dogs still alert without catching a player.
 
 Surprises uses the Normal cast and two floors. The villa puts a permanent tracker to sleep until a nearby sound wakes it. A temporary tracker cannot join a permanent one or a house with a detective, an athlete or more than two owners. The handyman can repair an escape door and must wait at timed barriers. Flour uses the detective's existing footprint history and does not change dog scent. See [houses and events](HOUSES.md) for all thresholds.
@@ -26,7 +28,7 @@ Chaque propriétaire reçoit un poids de 0 à 100. Zéro l’exclut. Les poids s
 - **Défi** commence avec le voisin classique. Les nouvelles possibilités arrivent une par une. Les maisons 5, 10, 15 et suivantes restent secrètes. La maison 6 laisse le temps d’essayer les pièges avant le sportif. Par défaut, deux propriétaires patrouillent dès la maison 11. Toutes les pièces restent nécessaires.
 - Un humain présent dans la maison précédente conserve 18 % de son poids. Le second propriétaire diffère du premier quand le choix le permet. Le tirage préfère éviter le cumul sportif et détective. Le chien se repose après une apparition et accompagne au plus deux propriétaires. Les réglages initiaux évitent de le combiner avec le détective ou le sportif. Une sélection manuelle très restrictive peut forcer ces associations.
 - En solo, la dernière rencontre du profil sert aussi pour une nouvelle partie. Un nouveau salon duo commence sans lire les albums des enfants. Le serveur tient compte de la maison précédente dans sa propre série.
-- Les limites et valeurs initiales se trouvent dans [neighbors.ts](../frontend/domain/neighbors.ts). [behavior.ts](../frontend/domain/behavior.ts) regroupe les autres constantes des comportements. La sélection dispose de son propre tirage, indépendant des murs, des objets et des pièces. La friandise occupe une case libre du rez-de-chaussée.
+
 
 ## Combien de temps pour réagir ?
 

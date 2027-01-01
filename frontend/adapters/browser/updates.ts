@@ -7,7 +7,7 @@ export function setupUpdates(button: HTMLButtonElement, inMenu: () => boolean) {
   function translate() {
     button.disabled = !target || applying
     button.textContent = target ? '↻ v' + target : 'v' + version
-    button.title = target ? t('Rafraîchir') + ' · v' + target : ''
+    button.title = target ? t('update.refresh') + ' · v' + target : ''
     button.ariaLabel = button.title || button.textContent
   }
   async function watch() {
@@ -85,11 +85,11 @@ export function setupUpdates(button: HTMLButtonElement, inMenu: () => boolean) {
 }
 
 const highlights = [
-  ['🦝', 'duel.news.play'],
-  ['🏆', 'duel.news.hud'],
-  ['💧', 'duel.news.jet'],
-  ['🎈', 'duel.news.party'],
-]
+  ['🎯', 'release.missions'],
+  ['🏆', 'release.shop'],
+  ['🦝', 'release.duo'],
+  ['💾', 'release.save'],
+] as const
 
 export function setupNews(
   panel: HTMLDialogElement,
@@ -101,9 +101,9 @@ export function setupNews(
   const title = panel.querySelector('#newsTitle')!
   panel.querySelector('#releaseNumber')!.textContent = 'v' + version
   function translate() {
-    title.textContent = t('duel.news')
-    read.textContent = t('Nouveautés') + ' · v' + version
-    close.textContent = t('Compris !')
+    title.textContent = t('release.title')
+    read.textContent = t('news.title') + ' · v' + version
+    close.textContent = t('button.gotIt')
     list.replaceChildren(
       ...highlights.map(([icon, text]) => {
         const li = document.createElement('li')

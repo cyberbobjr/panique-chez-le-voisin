@@ -1,3 +1,6 @@
+import { GameResult } from '../domain/feedback.ts'
+import { unlocks } from '../domain/achievements.ts'
+import { playable } from '../domain/houses.ts'
 import { daily } from '../domain/mischief.ts'
 import { Configuration } from './config.ts'
 import { Game } from '../domain/game.ts'
@@ -83,7 +86,7 @@ export class Session {
     return discoveries
   }
   victory(game: Game) {
-    if (game.wonRecorded || game.result !== 'Toutes les pièces !') return false
+    if (game.wonRecorded || game.result !== GameResult.victory) return false
     game.wonRecorded = true
     for (const kind of game.residents) {
       const stats = this.profile.album[kind]
@@ -191,16 +194,17 @@ export class Session {
     return true
   }
   houseRewards(g: Game) {
-    if (g.result !== 'Toutes les pièces !') return []
+    if (g.result !== GameResult.victory) return []
     const ids = []
-    if (g.motion.chocolate) ids.push('chocolate')
-    if (g.calendar.darkFinish) ids.push('stars')
-    if (g.mode === 4 && g.calendar.lived) ids.push('surprise')
+    if (g.motion.chocolate) ids.push(...unlocks('chocolate'))
+    if (g.calendar.darkFinish) ids.push(...unlocks('stars'))
+    if (g.mode === 4 && g.calendar.lived) ids.push(...unlocks('surprise'))
     if (!this.profile.visited.includes(g.theme)) {
       this.profile.visited.push(g.theme)
       this.saveProfile()
     }
-    if (this.profile.visited.length === 6) ids.push('explorer')
+    if (this.profile.visited.length === playable.length)
+      ids.push(...unlocks('explorer'))
     return ids.filter((id) => !this.profile.unlocked.includes(id))
   }
   finishDuo(game: Game) {

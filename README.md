@@ -134,6 +134,8 @@ The project is written in TypeScript. Three.js handles rendering, with a Canvas 
 
 | Folder | Role |
 | --- | --- |
+| [`content/`](docs/CATALOGS.md) | One typed file per game entry, with gameplay data, art references and translation keys |
+| [`content/i18n/`](content/i18n/) | One JSON file per language for the game, catalog, control panel and local diagnostics |
 | `frontend/domain/` | Rules, house generation and profile, independent of the browser |
 | `frontend/application/` | Sessions, records, saves and external contracts |
 | `frontend/adapters/` | Interface, input, rendering, sound, translations and local storage |

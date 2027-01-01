@@ -1,3 +1,5 @@
+import { events } from './catalog.generated.ts'
+import { automatic, playable, isChoice, cycle } from './houses.ts'
 import type { Game } from './game.ts'
 import type { Rules } from './rules.ts'
 
@@ -23,11 +25,11 @@ export type HouseSettings = Record<keyof typeof bounds, number> & {
 }
 export const fields = Object.keys(bounds) as Array<keyof typeof bounds>
 
-function preset(from: number, level: number, events: number[]): HouseSettings {
+function preset(from: number, level: number, tier = -1): HouseSettings {
   return {
     from,
-    weights: [1, 1, 1, 1, 1, 1],
-    events,
+    weights: playable.map((h) => h.weight),
+    events: Object.values(events).map((e) => Number(e.firstTier <= tier)),
     density: level,
     speed: 50 + level * 20,
     range: 3 + level,
@@ -45,21 +47,22 @@ function preset(from: number, level: number, events: number[]): HouseSettings {
 }
 // First four rows: Easy, Normal, Hard, Surprises. Then increasing Challenge tiers.
 export const presets = [
-  preset(0, 1, [0, 0, 0, 0, 0]),
-  preset(0, 2, [0, 0, 0, 0, 0]),
-  preset(0, 3, [0, 0, 0, 0, 0]),
-  preset(0, 2, [1, 1, 1, 1, 1]),
-  preset(1, 1, [0, 0, 0, 0, 0]),
-  preset(3, 2, [0, 1, 0, 0, 1]),
-  preset(5, 2, [1, 1, 0, 1, 1]),
-  preset(8, 3, [1, 1, 1, 1, 1]),
+  preset(0, 1),
+  preset(0, 2),
+  preset(0, 3),
+  preset(0, 2, 3),
+  preset(1, 1, 0),
+  preset(3, 2, 1),
+  preset(5, 2, 2),
+  preset(8, 3, 3),
 ]
 export function validSettings(rows: HouseSettings[]) {
   const valid = (v: number, lo: number, hi: number) =>
     Number.isInteger(v) && v >= lo && v <= hi
-  const list = (a: number[], length: number, max: number) =>
+  const list = (a: number[], min: number, length: number, max: number) =>
     Array.isArray(a) &&
-    a.length === length &&
+    a.length >= min &&
+    a.length <= length &&
     Array.from(a).every((x) => valid(x, 0, max))
   return (
     Array.isArray(rows) &&
@@ -71,9 +74,9 @@ export function validSettings(rows: HouseSettings[]) {
         (i < 5
           ? r.from === presets[i].from
           : valid(r.from, rows[i - 1].from + 1, 9999)) &&
-        list(r.weights, 6, 100) &&
+        list(r.weights, 6, playable.length, 100) &&
         r.weights.some(Boolean) &&
-        list(r.events, 5, i < 3 ? 0 : 1) &&
+        list(r.events, 5, Object.keys(events).length, i < 3 ? 0 : 1) &&
         fields.every((k) => valid(r[k], bounds[k][0], bounds[k][1])),
     )
   )
@@ -97,7 +100,8 @@ export function chooseTheme(
   seed: number,
   last = -1,
 ) {
-  if (requested !== 6) return requested
+  if (!isChoice(requested)) throw Error('Invalid house choice')
+  if (requested !== automatic) return requested
   const { weights } = (rules.houses ?? presets)[
     mode === 3 ? 4 : mode === 4 ? 3 : mode
   ]
@@ -110,15 +114,24 @@ export function rotateTheme(
   round: number,
 ) {
   const { weights } = tier(rules, round)
-  // Equal weights tour all six environments before repeating.
-  const order = [0, 1, 4, 5, 2, 3]
+  // Legacy weight vectors tour only the environments available at the time.
+  const order: number[] = cycle
+    .filter((h) => h.slot < weights.length)
+    .map((h) => h.choice)
   if (weights.every((w) => w === weights[0]))
-    return order[(order.indexOf(last) + 1) % 6]
+    return order[(order.indexOf(last) + 1) % order.length]
   return weighted(weights, last, seed ^ round)
 }
 function weighted(weights: number[], last: number, seed: number) {
-  const sum = weights.reduce((n, w, i) => n + (i === last ? 0 : w), 0)
+  const sum = weights.reduce(
+    (n, w, i) => n + (playable[i].choice === last ? 0 : w),
+    0,
+  )
   if (!sum) return last
   let ticket = ((Math.imul(seed, 0x9e3779b9) >>> 0) / 4294967296) * sum
-  return weights.findIndex((w, i) => i !== last && (ticket -= w) < 0)
+  return playable[
+    weights.findIndex(
+      (w, i) => playable[i].choice !== last && (ticket -= w) < 0,
+    )
+  ].choice
 }

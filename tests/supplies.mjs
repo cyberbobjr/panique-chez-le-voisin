@@ -1,9 +1,23 @@
+import { originalLayout } from '../frontend/domain/layout.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Game, pos, distance } from '../frontend/domain/game.ts'
-import { Power } from '../frontend/domain/supplies.ts'
+import { Game, pos, distance, start } from '../frontend/domain/game.ts'
+import { Power, powerFor, powerIds } from '../frontend/domain/supplies.ts'
 import { advanceEvents } from '../frontend/domain/events.ts'
 import { encode, decode } from '../frontend/application/snapshot.ts'
+import {
+  timerBars,
+  powerIcon,
+} from '../frontend/adapters/browser/power-icons.ts'
+import { Duo, still } from '../frontend/domain/duo.ts'
+import { defaults } from '../frontend/domain/rules.ts'
+import { collect } from '../frontend/domain/pickups.ts'
+import {
+  languages,
+  setLanguage,
+  t,
+  help,
+} from '../frontend/adapters/browser/i18n.ts'
 
 const { speed, disguise, magnet, clock, feather } = Power
 const powers = [
@@ -19,7 +33,7 @@ test('themed power-ups and traps preserve objectives, cast and mechanisms', () =
   for (const [theme, pool] of powers.entries())
     for (const mode of [0, 1, 2, 3, 4]) {
       const args = [mode, 31, 11, 0, undefined, [], theme]
-      const game = new Game(...args)
+      const game = new Game(...args, 3, originalLayout)
       const original = new Game(...args, 2)
       assert.deepEqual(original.mechanisms, game.mechanisms)
       assert.deepEqual(original.neighborhood, game.neighborhood)
@@ -97,4 +111,89 @@ test('temporary rewards keep their spacing and leave three reachable on a dense 
         }
         assert.deepEqual(decode(encode(g)).calendar, g.calendar)
       }
+})
+
+test('legacy tokens, timer refresh, immediate accumulation and mid-effect reload', () => {
+  const g = new Game(1, 51)
+  assert.deepEqual(powerIds.slice(0, 5), ['⚡', '🕶️', '🧲', '⏰', '🪶'])
+  for (const token of powerIds) {
+    const entry = powerFor(token)
+    assert.equal(Power[entry.id], token)
+    assert(powerIcon(token))
+  }
+  assert.throws(() => g.receive('unknown'))
+  const time = g.time
+  for (const token of [speed, disguise, magnet, clock, feather])
+    g.receive(token)
+  g.advanceTimers(2)
+  for (const token of [speed, disguise, magnet, clock, feather])
+    g.receive(token)
+  const copy = decode(encode(g))
+  assert.equal(copy.time, time + 30)
+  assert.deepEqual(
+    timerBars(copy).map((b) => [b.icon, b.left, b.maximum]),
+    [
+      [speed, 5, 5],
+      [disguise, 5, 5],
+      [magnet, 10, 10],
+      [feather, 10, 10],
+    ],
+  )
+  copy.advanceTimers(5)
+  assert.deepEqual(
+    timerBars(copy).map((b) => b.icon),
+    [magnet, feather],
+  )
+  copy.advanceTimers(5)
+  assert.deepEqual(timerBars(copy), [])
+  const bad = JSON.parse(encode(g))
+  bad.game.powerSources = { speed: 'unknown' }
+  assert.throws(() => decode(JSON.stringify(bad)))
+  bad.game.powerSources = { speed: 'clock' }
+  assert.throws(() => decode(JSON.stringify(bad)))
+})
+
+test('co-op same tick credits the clock once and only the collector gets a timer or web', () => {
+  for (const item of [clock, magnet, speed, feather, disguise, 'web']) {
+    const duo = new Duo(0, defaults, new Game(0, 31))
+    const [a, b] = duo.players
+    b.p = { ...a.p }
+    if (item === 'web') a.floor.webs.add(start)
+    else a.floor.items.set(start, item)
+    const before = a.time
+    duo.tick(0.1, [still(), still()])
+    assert.equal(a.time, b.time)
+    assert.equal(a.time, before - 0.1 + (item === clock ? 15 : 0))
+    assert.equal(timerBars(b).length, 0)
+    assert.equal(timerBars(a).length, item === clock || item === 'web' ? 0 : 1)
+    assert.equal(a.slow > 0, item === 'web')
+    assert(b.slow <= 0)
+    assert.deepEqual(duo.frame(1).floor.items, duo.frame(0).floor.items)
+    assert(!a.floor.items.has(start) && !a.floor.webs.has(start))
+  }
+})
+
+test('magnet extends only the coin radius and locale never changes identification', () => {
+  const g = new Game(0, 31)
+  g.receive(magnet)
+  g.floor.items = new Map([
+    [start + 1, clock],
+    [start - 2, 'coin'],
+  ])
+  g.floor.webs.add(start + 1)
+  collect(g)
+  assert.equal(g.score, 1)
+  assert.equal(g.floor.items.get(start + 1), clock)
+  assert(g.floor.webs.has(start + 1))
+  const raw = encode(new Game(4, 51))
+  for (const language of languages) {
+    setLanguage(language)
+    assert.equal(encode(new Game(4, 51)), raw)
+    assert.equal(t('power.clock'), '+15 s')
+    const description = t(help.find((key) => key === 'help.powers'))
+    assert.match(description, /\+15 s/)
+    assert.match(description, /10 s/)
+    assert(!description.includes('{'))
+  }
+  setLanguage('fr')
 })

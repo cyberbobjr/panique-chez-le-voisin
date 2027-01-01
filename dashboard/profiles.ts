@@ -1,4 +1,4 @@
-import { t } from './translations.ts'
+import { t, usageTitle } from './translations.ts'
 import type { Usage } from '../frontend/application/ports.ts'
 type Profile = { id: string; alias: string; expiry: string; suspended: number }
 type Stat = Usage & { player_id: string; total: number }
@@ -7,22 +7,20 @@ const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
 const endpoint = '/pilotage/data?view=players'
 const labels = {
-  delete: 'Supprimer',
-  suspend: 'Suspendre',
-  restore: 'Rétablir',
-}
+  delete: 'admin.delete',
+  suspend: 'admin.suspend',
+  restore: 'admin.restore',
+} as const
 const effects = {
-  delete:
-    'La réservation et les statistiques individuelles seront effacées définitivement. Les sauvegardes locales seront conservées.',
-  suspend:
-    'Le pseudo reste réservé. Les modifications et les statistiques individuelles sont suspendues.',
-  restore: 'Les modifications et les statistiques individuelles reprennent.',
-}
+  delete: 'admin.deleteHint',
+  suspend: 'admin.suspendHint',
+  restore: 'admin.restoreHint',
+} as const
 type Action = keyof typeof labels
 export function setupProfiles(refresh: () => void) {
   const search = get<HTMLInputElement>('query'),
     interval = get<HTMLSelectElement>('interval')
-  interval.ariaLabel = t('Période')
+  interval.ariaLabel = t('admin.period')
   const rows = get('playerRows'),
     status = get('playerStatus')
   const modal = get<HTMLDialogElement>('confirmAction')
@@ -50,16 +48,14 @@ export function setupProfiles(refresh: () => void) {
         })
         if (!response.ok) {
           status.textContent = t(
-            response.status === 409
-              ? 'Version dépassée. Actualise la page.'
-              : 'Accès ou serveur indisponible.',
+            response.status === 409 ? 'admin.stale' : 'admin.unavailable',
           )
           status.scrollIntoView({ block: 'nearest' })
           return
         }
         await load()
       } catch {
-        status.textContent = t('Accès ou serveur indisponible.')
+        status.textContent = t('admin.unavailable')
       } finally {
         changing = false
       }
@@ -82,9 +78,9 @@ export function setupProfiles(refresh: () => void) {
       )
     summary.append(profile.alias)
     for (const text of [
-      t(profile.suspended ? 'Suspendu' : 'Actif'),
-      t('Départs') + ' ' + total('start'),
-      t('Victoires') + ' ' + total('win'),
+      t(profile.suspended ? 'admin.suspended' : 'admin.active'),
+      t('stats.starts') + ' ' + total('start'),
+      t('stats.wins') + ' ' + total('win'),
     ]) {
       const span = document.createElement('span')
       span.textContent = text
@@ -98,17 +94,16 @@ export function setupProfiles(refresh: () => void) {
     table.removeAttribute('id')
     const body = table.tBodies[0]
     body.replaceChildren()
-    const modes = ['Facile', 'Normal', 'Difficile', 'Défi']
     for (let i = 0; i < 10; i++) {
       const row = body.insertRow()
-      row.insertCell().textContent = (i >= 4 && i !== 8 ? '② ' : '') + t(i >= 8 ? 'Surprises' : modes[i % 4])
+      row.insertCell().textContent = usageTitle(i)
       for (const event of ['start', 'resume', 'win', 'caught', 'timeout'])
         row.insertCell().textContent = String(total(event, i))
     }
     scroll.append(table)
     const actions = document.createElement('div')
     actions.className = 'line'
-    actions.append(t('Expiration') + ' · ' + profile.expiry + ' UTC')
+    actions.append(t('admin.expiration') + ' · ' + profile.expiry + ' UTC')
     if (data.role === 'admin') {
       for (const action of [
         profile.suspended ? 'restore' : 'suspend',
@@ -146,7 +141,7 @@ export function setupProfiles(refresh: () => void) {
         page = 0
         return load()
       }
-      status.textContent = data.total ? '' : t('Aucun pseudo.')
+      status.textContent = data.total ? '' : t('admin.empty')
       for (const profile of data.profiles) card(profile, data)
       const end = page * 20 + data.profiles.length
       get('range').textContent = data.total
@@ -155,8 +150,7 @@ export function setupProfiles(refresh: () => void) {
       prev.disabled = !page
       next.disabled = end >= data.total
     } catch {
-      if (seq === request)
-        status.textContent = t('Accès ou serveur indisponible.')
+      if (seq === request) status.textContent = t('admin.unavailable')
     }
   }
   function toggle(players: boolean) {

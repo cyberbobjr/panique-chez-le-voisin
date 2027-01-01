@@ -54,7 +54,9 @@ test('500 maisons, tirage indépendant, paliers, accès, pauses et combinaisons'
 test('mode, réglages bornés et pondération, les anciens réglages restent valides', () => {
   const rules = { ...defaults, neighbors: structuredClone(standard) }
   assert(validRules(rules))
-  rules.neighbors.weights[1] = [0, 0, 100, 0, 0, 0, 100]
+  rules.neighbors.weights[1] = kinds.map((k) =>
+    ['detective', 'dog'].includes(k) ? 100 : 0,
+  )
   assert.deepEqual(cast(rules, 1, 0, 5, 1), ['detective', 'dog'])
   assert.deepEqual(cast(rules, 1, 0, 5, 1, ['dog']), ['detective'])
   for (const mutate of [
@@ -139,7 +141,7 @@ test('album et huit succès gratuits, chaque maison et récompense une seule foi
   const resumed = new Session(store)
   assert.deepEqual(resumed.encounter(resumed.saved), [])
   assert.equal(resumed.victory(resumed.saved), false)
-  resumed.saved.result = 'Toutes les pièces !'
+  resumed.saved.result = 'result.victory'
   assert(resumed.victory(resumed.saved))
   assert(!resumed.victory(resumed.saved))
   for (const kind of fresh)
@@ -157,7 +159,7 @@ test('album et huit succès gratuits, chaque maison et récompense une seule foi
   }
   resumed.saveProfile()
   const p = new Session(store).profile
-  assert.equal(p.unlocked.length, 24)
+  assert.equal(p.unlocked.length, 1 + awards.slice(12).length)
   assert.deepEqual(p.unlocked, ['coin', ...awards.slice(12).map(([id]) => id)])
   assert.equal(p.coins, 57)
   assert.deepEqual(p.owned, [0, 2])

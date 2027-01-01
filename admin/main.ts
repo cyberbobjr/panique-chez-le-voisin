@@ -1,11 +1,13 @@
+import { t, translatePage } from '../dashboard/translations.ts'
+import { modes } from '../frontend/adapters/browser/i18n.ts'
 import { Session } from '../frontend/application/session.ts'
 import { local } from '../frontend/adapters/storage/local.ts'
 import { version } from '../package.json'
 import { cloudflareLinks } from './cloudflare.ts'
+translatePage('local.title')
 cloudflareLinks()
 const session = new Session(local)
 const game = session.saved
-const modes = ['Facile', 'Normal', 'Difficile', 'Défi']
 const scores = modes.flatMap((mode, i) =>
   [false, true].map((night) => ({
     mode,
@@ -16,25 +18,30 @@ const scores = modes.flatMap((mode, i) =>
 document.querySelector('#version')!.textContent = 'v' + version
 document.querySelector('#run')!.textContent = game
   ? [
-      game.round ? 'Défi · maison ' + game.round : modes[game.difficulty],
-      game.night ? 'Nuit' : 'Jour',
-      game.points + ' points',
-      Math.ceil(game.time) + ' s restantes',
+      game.round
+        ? t('mode.challenge') + ' · ' + t('house.title') + ' ' + game.round
+        : t(modes[game.mode]),
+      t(game.night ? 'time.night' : 'time.day'),
+      game.points + ' ' + t('score.points'),
+      Math.ceil(game.time) + ' ' + t('time.remaining'),
     ].join(' · ')
   : session.invalidSave
-    ? 'Sauvegarde illisible'
-    : 'Aucune partie en cours'
+    ? t('local.invalid')
+    : t('local.empty')
 document.querySelector('#collection')!.textContent =
   session.profile.coins +
-  ' pièces · ' +
+  ' ' +
+  t('score.coins') +
+  ' · ' +
   session.profile.unlocked.length +
-  ' succès'
+  ' ' +
+  t('shop.awards')
 const tbody = document.querySelector('tbody')!
 for (const { mode, night, values } of scores) {
   const tr = tbody.insertRow()
   const header = document.createElement('th')
   header.scope = 'row'
-  header.textContent = mode + (night ? ' 🌙' : ' ☀️')
+  header.textContent = t(mode) + (night ? ' 🌙' : ' ☀️')
   tr.append(header)
   for (const value of values) tr.insertCell().textContent = String(value)
 }

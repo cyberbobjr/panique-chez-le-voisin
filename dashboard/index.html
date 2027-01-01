@@ -2,7 +2,7 @@
 <html lang="fr">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Panique · Administration</title>
+  <title></title>
   <link rel="icon" href="/raton-192.png" />
   <style>
     * {
@@ -370,11 +370,11 @@
     <img src="/raton-192.png" alt="" />
     <div>
       <small>PANIQUE</small>
-      <h1>Administration</h1>
+      <h1 data-t="admin.title"></h1>
     </div>
     <nav>
-      <a href="/" data-t>Ouvrir le jeu</a
-      ><button id="refresh" data-t>Actualiser</button>
+      <a href="/" data-t="admin.open"></a
+      ><button id="refresh" data-t="admin.refresh"></button>
     </nav>
   </header>
   <p id="status" role="status">…</p>
@@ -384,28 +384,22 @@
         id="generalTab"
         aria-pressed="true"
         aria-controls="general"
-        data-t
-      >
-        Vue générale
-      </button>
+        data-t="admin.overview"></button>
       <button
         id="playersTab"
         aria-pressed="false"
         aria-controls="players"
-        data-t
-      >
-        Pseudos
-      </button>
+        data-t="admin.players"></button>
     </nav>
     <aside id="cloudflare" hidden></aside>
     <div id="general">
       <section>
         <div class="line">
-          <h2 data-t>Utilisation</h2>
+          <h2 data-t="admin.usage"></h2>
           <select id="days">
-            <option value="1" data-t>Aujourd’hui</option>
-            <option value="7" selected data-t>7 jours</option>
-            <option value="30" data-t>30 jours</option>
+            <option value="1" data-t="admin.today"></option>
+            <option value="7" selected data-t="admin.week"></option>
+            <option value="30" data-t="admin.month"></option>
           </select>
         </div>
         <div id="network" hidden>
@@ -415,34 +409,31 @@
           </div>
           <div id="networkCards">
             <div>
-              <span data-t>Requêtes HTTP</span><strong id="requests">…</strong>
+              <span data-t="traffic.requests"></span><strong id="requests">…</strong>
             </div>
             <div>
-              <span data-t>Requêtes de robots probables</span
+              <span data-t="traffic.robots"></span
               ><strong id="probes">…</strong>
             </div>
             <div>
-              <span data-t>Blocages Cloudflare</span
+              <span data-t="traffic.blocks"></span
               ><strong id="blocked">…</strong>
             </div>
             <div>
-              <span data-t>Données transférées</span
+              <span data-t="traffic.data"></span
               ><strong id="volume">…</strong>
             </div>
           </div>
-          <p data-t>
-            Estimations Cloudflare. Les chemins suspects indiquent des robots
-            probables. Les blocages peuvent inclure ces mêmes requêtes.
-          </p>
+          <p data-t="traffic.hint"></p>
           <details id="centers" hidden>
-            <summary data-t>Principaux centres de données</summary>
+            <summary data-t="traffic.centres"></summary>
             <div class="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th data-t>Centre</th>
-                    <th data-t>Requêtes HTTP</th>
-                    <th data-t>Requêtes de robots probables</th>
+                    <th data-t="traffic.centre"></th>
+                    <th data-t="traffic.requests"></th>
+                    <th data-t="traffic.robots"></th>
                   </tr>
                 </thead>
                 <tbody id="centersBody"></tbody>
@@ -450,46 +441,40 @@
             </div>
           </details>
           <hr />
-          <h3 data-t>Parties signalées par le jeu</h3>
+          <h3 data-t="traffic.games"></h3>
         </div>
         <div id="tiles"></div>
         <div class="scroll">
           <table id="games">
             <thead>
               <tr>
-                <th data-t>Mode</th>
-                <th data-t>Départs</th>
-                <th data-t>Reprises</th>
-                <th data-t>Victoires</th>
-                <th data-t>Captures</th>
-                <th data-t>Temps écoulé</th>
+                <th data-t="admin.mode"></th>
+                <th data-t="stats.starts"></th>
+                <th data-t="stats.resumes"></th>
+                <th data-t="stats.wins"></th>
+                <th data-t="stats.caught"></th>
+                <th data-t="stats.timeout"></th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
-        <small>② · <span data-t>Jouer à deux</span></small>
-        <p style="margin-top: 12px" data-t>
-          Événements reçus en ligne, en UTC. Chaque maison compte séparément.
-          Pseudos actifs à ce jour.
-        </p>
+        <small>② · <span data-t="room.play"></span></small>
+        <p style="margin-top: 12px" data-t="stats.description"></p>
       </section>
       <form>
         <fieldset disabled>
           <section>
-            <h2 data-t>balance.title</h2>
-            <p data-t>
-              La vitesse de poursuite ne change qu’après détection. La vitesse
-              de patrouille reste la même.
-            </p>
+            <h2 data-t="balance.title"></h2>
+            <p data-t="balance.hint"></p>
             <div class="scroll">
               <table id="balance">
                 <thead>
                   <tr>
-                    <th data-t>Mode</th>
-                    <th data-t>Propriétaires</th>
-                    <th data-t>Durée (s)</th>
-                    <th data-t>Poursuite (%)</th>
+                    <th data-t="admin.mode"></th>
+                    <th data-t="stages.owners"></th>
+                    <th data-t="stages.duration"></th>
+                    <th data-t="balance.chase"></th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -497,19 +482,19 @@
             </div>
           </section>
           <section aria-labelledby="duelTitle">
-            <h2 id="duelTitle" data-t>duel.title</h2>
-            <p data-t>duel.hint</p>
+            <h2 id="duelTitle" data-t="admin.duel"></h2>
+            <p data-t="duel.hint"></p>
             <div id="duel"></div>
           </section>
           <section>
-            <h2 data-t>Drôles de voisins</h2>
-            <p data-t>Poids de 0 à 100. Zéro désactive le voisin. Pour le chien, indique un pourcentage.</p>
-            <p data-t>Le chien accompagne un ou deux voisins et se repose après chaque visite.</p>
+            <h2 data-t="balance.neighbors"></h2>
+            <p data-t="balance.weights"></p>
+            <p data-t="balance.dog"></p>
             <div class="scroll">
               <table id="neighbors">
                 <thead><tr>
-                  <th data-t>Voisins</th><th data-t>Facile</th><th data-t>Normal</th>
-                  <th data-t>Difficile</th><th data-t>Défi</th><th data-t>Dès la maison</th>
+                  <th data-t="album.title"></th><th data-t="mode.easy"></th><th data-t="mode.normal"></th>
+                  <th data-t="mode.hard"></th><th data-t="mode.challenge"></th><th data-t="stages.from"></th>
                 </tr></thead>
                 <tbody></tbody>
               </table>
@@ -517,78 +502,67 @@
             <div id="timings"></div>
           </section>
           <section>
-            <h2 data-t>Maisons en folie</h2>
-            <p data-t>Les poids de 0 à 100 règlent le choix automatique. Le choix manuel reste prioritaire.</p>
+            <h2 data-t="news.houses"></h2>
+            <p data-t="houses.weights"></p>
             <div id="houses"></div>
           </section>
           <main>
             <section>
-              <h2 data-t>Paliers du Défi</h2>
-              <p data-t>
-                Chaque palier reste actif jusqu’au suivant. De 1 à 8
-                propriétaires et de 15 à 1 800 secondes.
-              </p>
+              <h2 data-t="stages.title"></h2>
+              <p data-t="stages.hint"></p>
               <div id="rows"></div>
-              <button id="add" type="button" data-t>+ Ajouter un palier</button>
+              <button id="add" type="button" data-t="stages.add"></button>
             </section>
             <section>
               <div class="line">
                 <h2>
-                  <span data-t>Défi</span> ·
-                  <span data-t>Vitesse de poursuite</span>
+                  <span data-t="mode.challenge"></span> ·
+                  <span data-t="stages.speed"></span>
                 </h2>
                 <output for="speed"></output>
               </div>
               <input
-                aria-label="Vitesse de poursuite"
                 id="speed"
                 type="range"
                 min="25"
                 max="200"
                 step="1"
               />
-              <p data-t>
-                100 % conserve la vitesse d’origine. Seul le propriétaire qui a
-                repéré un raton accélère ou ralentit pendant la poursuite. Un
-                bruit seul ne suffit pas.
-              </p>
+              <p data-t="stages.speedHint"></p>
               <hr />
-              <h2 data-t>Historique</h2>
+              <h2 data-t="admin.history"></h2>
               <div id="log"></div>
             </section>
           </main>
           <footer>
-            <button id="default" type="button" data-t>Valeurs d’origine</button
-            ><button id="save" data-t>Publier les réglages</button>
+            <button id="default" type="button" data-t="admin.defaults"></button
+            ><button id="save" data-t="admin.publish"></button>
           </footer>
         </fieldset>
       </form>
     </div>
     <section id="players" hidden>
       <div class="line">
-        <h2 data-t>Pseudos</h2>
-        <select id="interval" aria-label="Période">
-          <option value="1" data-t>Aujourd’hui</option>
-          <option value="7" selected data-t>7 jours</option>
-          <option value="30" data-t>30 jours</option>
+        <h2 data-t="admin.players"></h2>
+        <select id="interval">
+          <option value="1" data-t="admin.today"></option>
+          <option value="7" selected data-t="admin.week"></option>
+          <option value="30" data-t="admin.month"></option>
         </select>
       </div>
-      <p data-t>
-        Profils réservés en ligne. En duo, chaque joueur a ses propres
-        statistiques. La vue générale compte une seule partie.
-      </p>
+      <p data-t="admin.description"></p>
       <form class="line" id="lookup">
         <label
-          ><span data-t>Pseudo</span
+          ><span data-t="admin.alias"></span
           ><input id="query" type="search" maxlength="32" autocomplete="off"
         /></label>
-        <button data-t>Rechercher</button>
+        <button data-t="admin.search"></button>
       </form>
       <p id="playerStatus" role="status"></p>
       <div id="playerRows"></div>
       <footer>
-        <button id="prev" data-t>Précédent</button><small id="range"></small
-        ><button id="next" data-t>Suivant</button>
+        <button id="prev" data-t="admin.previous"></button><small id="range"></small
+        ><button id="next" data-t="admin.next"></button>
       </footer>
     </section>
   </div>
@@ -596,7 +570,7 @@
     <h2 id="question"></h2>
     <p id="consequence"></p>
     <footer>
-      <button id="no" data-t>Annuler</button><button id="yes"></button>
+      <button id="no" data-t="button.cancel"></button><button id="yes"></button>
     </footer>
   </dialog>
   <script type="module">

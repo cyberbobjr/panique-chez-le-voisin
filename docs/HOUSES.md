@@ -1,5 +1,7 @@
 # Houses and events
 
+Each [house](../content/houses/) owns its ordered recipe and base supply pool. [Mechanism](../content/mechanisms/), [bonus](../content/power-ups/) and [event](../content/events/) variants can reuse existing capabilities. Follow the [authoring guide](CATALOGS.md) to preserve saved choices and seeded layouts.
+
 In [Duel](EN-LIGNE.md), the same six layouts and supply slots are used. The generator removes time bonuses only after placing objectives and mechanisms. Both players see the same Surprises calendar. Optional rewards go to the first collector and stay separate from the match score. A fixed announcement area keeps the camera and controls steady in houses with events.
 
 Open **Administration et jeu.command** with the isolated local database. Use the house controls to change one row at a time. Reset loads the defaults into the form. Confirming a save checks the revision, validates every field and records the change. Reload after a conflict. The menu fetches current rules, but a started house or Challenge series keeps its original rules. For a quick local check, select a single event and a short delay.

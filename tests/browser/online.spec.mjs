@@ -995,7 +995,11 @@ test('un salon expiré libère les deux joueurs après une minute de coupure', a
     await guest.click('#beginHouse')
     await expect(page.locator('#partner')).toBeVisible()
     await context.setOffline(true)
-    await expect(guest.locator('#duoStatus')).toContainText('Reconnexion')
+    await expect(page.locator('#duoStatus')).toContainText('Reconnexion')
+    // A silent socket can survive until the room's seven-second heartbeat timeout.
+    await expect(guest.locator('#duoStatus')).toContainText('Reconnexion', {
+      timeout: 9000,
+    })
     for (const p of [guest, page]) {
       await expect(p.locator('#duoStatus')).toHaveText('Salon fermé.', {
         timeout: 68000,

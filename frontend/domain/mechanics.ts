@@ -1,5 +1,9 @@
+import { MessageId } from './feedback.ts'
+import { blocked, barrier } from './barriers.ts'
+import { devices } from './catalog.generated.ts'
 import { Action, type ActionId, type Interaction } from './actions.ts'
-import { W, cell, distance, pos, type Game } from './game.ts'
+import { W, cell, distance, pos } from './grid.ts'
+import type { Game } from './game.ts'
 import { alert, award, wakeDog } from './behavior.ts'
 import { settings } from './settings.ts'
 import type { Mechanism } from './placement.ts'
@@ -32,44 +36,29 @@ const at = (p: Game['p']) => cell(p.x, p.y)
 const here = (g: Game) => g.mechanisms[g.z]
 const last = (m: Mechanism) => m.cells[m.cells.length - 1]
 const interior = (m: Mechanism, n: number) =>
-  m.kind === 'tunnel' && m.n !== n && last(m) !== n && m.cells.includes(n)
+  devices[m.kind].effect === 'tunnel' &&
+  m.n !== n &&
+  last(m) !== n &&
+  m.cells.includes(n)
 
 export function sheltered(g: Game) {
   return here(g).some((m) => interior(m, at(g.p)))
 }
 
-function barrier(m: Mechanism, n: number) {
-  return (
-    m.phase === 'active' &&
-    (m.kind === 'train'
-      ? m.n === n
-      : (m.kind === 'gate' || m.kind === 'bridge') && m.cells.includes(n))
-  )
-}
-
-export function blocked(g: Game, z: number, n: number, mover?: Game) {
-  for (const m of g.mechanisms[z]) if (barrier(m, n)) return true
-  return (
-    (g !== mover && g.z === z && g.motion.jump > 0 && g.motion.to === n) ||
-    (g.peer !== mover &&
-      g.peer?.z === z &&
-      g.peer.motion.jump > 0 &&
-      g.peer.motion.to === n)
-  )
-}
-
+export { blocked } from './barriers.ts'
 export function opaque(g: Game, z: number, n: number) {
   const { closed, door, mate } = g.floors[z].fun
   if (g.generator >= 2 && closed && (n === door || n === mate)) return true
   for (const m of g.mechanisms[z])
-    if (interior(m, n) || (m.kind === 'gate' && barrier(m, n))) return true
+    if (interior(m, n) || (devices[m.kind].effect === 'gate' && barrier(m, n)))
+      return true
   return false
 }
 
 export function mechanicInteraction(g: Game, n: number): Interaction {
   for (const m of here(g)) {
-    if (m.kind === 'spring' && m.n === n) return Action.jump
-    if (m.kind === 'passage' && m.cells.includes(n))
+    if (devices[m.kind].effect === 'spring' && m.n === n) return Action.jump
+    if (devices[m.kind].effect === 'passage' && m.cells.includes(n))
       return m.phase === 'open' ? Action.crossPassage : Action.revealPassage
   }
   return ''
@@ -120,17 +109,19 @@ export function mechanicAction(g: Game, what: ActionId) {
       blocked(g, g.z, target) ||
       g.floor.tiles[target]
     ) {
-      g.message = 'Réception occupée !'
+      g.message = MessageId.occupied
       g.flash = 1
       return true
     }
-    g.motion.jump = 0.6
+    const spec = devices[m.kind]
+    if (spec.effect !== 'spring') return false
+    g.motion.jump = spec.jump
     g.motion.from = n
     g.motion.to = target
     g.moving = false
   }
   m.pulse = 0.6
-  g.sound(m.kind)
+  g.sound(devices[m.kind].sound)
   return true
 }
 
@@ -175,11 +166,12 @@ export function modifyMotion(
     const n = at(g.p)
     for (const m of here(g)) {
       if (!m.cells.includes(n)) continue
-      if (m.kind === 'belt') {
+      const spec = devices[m.kind]
+      if (spec.effect === 'belt') {
         const along = x * Math.cos(m.angle) + y * Math.sin(m.angle)
-        speed *= 1 + (0.38 * along) / Math.hypot(x, y)
+        speed *= 1 + (spec.boost * along) / Math.hypot(x, y)
       }
-      if (m.kind === 'wet' && (r.vx || r.vy)) {
+      if (devices[m.kind].effect === 'wet' && (r.vx || r.vy)) {
         const weight = (cfg.slide / 100) ** (dt * 60)
         x += (r.vx - x) * weight
         y += (r.vy - y) * weight
@@ -232,20 +224,22 @@ function scan(g: Game, m: Mechanism) {
     return
   r.spotted = true
   if (m.pulse) return
-  m.pulse = 2.5
-  g.sound('sensor')
-  soundAt(g, at(g.p), settings(g).range + 2)
+  const spec = devices[m.kind]
+  if (spec.effect !== 'sensor') return
+  m.pulse = spec.pulse
+  g.sound(devices[m.kind].sound)
+  soundAt(g, at(g.p), settings(g).range + spec.noise)
 }
 
 // Entry and exit are recorded only for actual movement. Teleports and
 // floor changes clear the attempt and never count as a crossing.
 function crossing(g: Game, m: Mechanism, before: number, n: number) {
   const r = g.motion
-  if (m.kind === 'tunnel') {
+  if (devices[m.kind].effect === 'tunnel') {
     if (n === m.n || n === last(m)) {
       if (r.crossing === m.n && r.entry !== n && interior(m, before)) {
         award(g, 'fish')
-        g.sound('tunnel')
+        g.sound(devices[m.kind].sound)
       }
       r.crossing = m.n
       r.entry = n
@@ -258,17 +252,22 @@ function crossing(g: Game, m: Mechanism, before: number, n: number) {
       r.crossing = n
       r.noisy = false
     }
-    if (m.kind === 'creak' && !r.noisy && !g.quiet && g.silence <= 0) {
+    const spec = devices[m.kind]
+    if (spec.effect === 'creak' && !r.noisy && !g.quiet && g.silence <= 0) {
       r.noisy = true
-      m.pulse = 0.6
-      g.sound('creak')
-      soundAt(g, n, settings(g).range + 2)
+      m.pulse = spec.pulse
+      g.sound(devices[m.kind].sound)
+      soundAt(g, n, settings(g).range + spec.noise)
     }
   } else if (before === m.n && r.crossing === m.n) {
     if (r.entry !== n) {
-      if (m.kind === 'creak' && !r.noisy) award(g, 'quietFloor')
-      if (m.kind === 'chocolate') r.chocolate = true
-      if (m.kind === 'train' && m.trips && m.phase !== 'active') {
+      if (devices[m.kind].effect === 'creak' && !r.noisy) award(g, 'quietFloor')
+      if (devices[m.kind].effect === 'chocolate') r.chocolate = true
+      if (
+        devices[m.kind].effect === 'train' &&
+        m.trips &&
+        m.phase !== 'active'
+      ) {
         const side = Math.abs(m.cells[1] - m.cells[0]) === W ? 1 : W
         if (Math.abs(n - r.entry) === 2 * side) award(g, 'train')
       }
@@ -284,64 +283,71 @@ export function contact(g: Game, before: Game['p']) {
   const entered = r.patch !== n
   r.patch = n
   for (const m of here(g)) {
-    if (m.kind === 'sensor') scan(g, m)
+    if (devices[m.kind].effect === 'sensor') scan(g, m)
     if (
       g.moving &&
-      (m.kind === 'creak' ||
-        m.kind === 'tunnel' ||
-        m.kind === 'train' ||
-        m.kind === 'chocolate')
+      (devices[m.kind].effect === 'creak' ||
+        devices[m.kind].effect === 'tunnel' ||
+        devices[m.kind].effect === 'train' ||
+        devices[m.kind].effect === 'chocolate')
     )
       crossing(g, m, old, n)
     if (m.n !== n) continue
-    switch (m.kind) {
+    const spec = devices[m.kind]
+    switch (spec.effect) {
       case 'armor':
         if (m.phase !== 'idle') break
         m.phase = 'active'
         m.t = 0
-        m.pulse = 0.6
-        g.sound(m.kind)
-        soundAt(g, n, settings(g).range + 3)
+        m.pulse = spec.pulse
+        g.sound(devices[m.kind].sound)
+        soundAt(g, n, settings(g).range + spec.noise)
         award(g, 'armor')
         break
       case 'flour':
         if (entered) {
           r.flour = settings(g).steps
-          g.sound(m.kind)
+          g.sound(devices[m.kind].sound)
         }
         break
       case 'chocolate':
         if (entered && !r.sticky) {
-          r.sticky = 0.9
-          g.sound(m.kind)
+          r.sticky = spec.sticky
+          g.sound(devices[m.kind].sound)
         }
         break
       case 'jet':
         if (m.phase === 'active' && !r.jet) {
-          r.jet = 1.2
+          r.jet = spec.immunity
           const d = settings(g).jet / 100
           g.displace(d * Math.cos(m.angle), d * Math.sin(m.angle))
-          m.pulse = 0.45
+          m.pulse = spec.pulse
         }
         break
       case 'belt':
       case 'wet':
-        if (n !== old) g.sound(m.kind)
+        if (n !== old) g.sound(devices[m.kind].sound)
         break
     }
   }
 }
 
+function mobileSettings(m: Mechanism) {
+  const spec = devices[m.kind]
+  if (!('speed' in spec)) throw Error('Missing mobile speed')
+  return spec
+}
 function mobile(m: Mechanism, z: number, players: Game[], dt: number) {
   const g = players[0],
     a = pos(m.n),
     b = pos(last(m))
-  const travel = ((m.kind === 'car' ? 2.6 : 1.25) * settings(g).speed) / 100
+  const spec = mobileSettings(m)
+  const travel = (spec.speed * settings(g).speed) / 100
   m.t += dt
   if (m.t >= 3) {
     m.t %= 3
     if (!m.pulse && players.some((p) => p.z === z && distance(p.p, m.p) < 2.5))
-      g.sound(m.kind)
+      g.sound(devices[m.kind].sound)
   }
   // In a short aisle, leave the player time to pass before driving back
   // into the same doorway. Always move away from an occupied endpoint.
@@ -361,11 +367,11 @@ function mobile(m: Mechanism, z: number, players: Game[], dt: number) {
       vx = -vx
       vy = -vy
       m.pulse = 0.5
-      p.sound(m.kind)
+      p.sound(devices[m.kind].sound)
     }
     if (!p.motion.immunity) {
-      p.motion.bump = 0.18
-      p.motion.immunity = 1.5
+      p.motion.bump = spec.bump
+      p.motion.immunity = spec.immunity
     }
   }
   const q = (b.x - a.x) * vx + (b.y - a.y) * vy > 0 ? b : a
@@ -389,7 +395,9 @@ export function trainCars(m: Mechanism) {
   const center = pos(m.n),
     radius = (m.cells.length - 1) / 2
   const spacing = Math.min(0.55, radius / 4.5)
-  const along = m.phase === 'active' ? Math.min(1, m.t / 1.6) : 0
+  const spec = devices[m.kind]
+  if (spec.effect !== 'train') throw Error('Expected train')
+  const along = m.phase === 'active' ? Math.min(1, m.t / spec.cycle.active) : 0
   const angle = direction(m) + ((m.trips ?? 0) % 2) * Math.PI
   return [0, 1, 2].map((i) => {
     const offset = -radius + (2 - i) * spacing + (radius - spacing) * 2 * along
@@ -401,19 +409,22 @@ export function trainCars(m: Mechanism) {
 }
 
 function cycle(g: Game, m: Mechanism, z: number) {
-  const jet = m.kind === 'jet',
-    train = m.kind === 'train'
-  const active = jet ? 0.55 : train ? 1.6 : settings(g).cycle * 0.32
-  const idle = settings(g).cycle - active - 1.3
+  const jet = devices[m.kind].effect === 'jet',
+    train = devices[m.kind].effect === 'train'
+  const spec = devices[m.kind]
+  if (!('cycle' in spec)) throw Error('Missing device cycle')
+  const { warning, recovery, active: duration } = spec.cycle
+  const active = duration === 'barrier' ? settings(g).cycle * 0.32 : duration
+  const idle = settings(g).cycle - active - (warning + recovery)
   while (true) {
     const length =
       m.phase === 'idle'
         ? idle
         : m.phase === 'warning'
-          ? 0.9
+          ? warning
           : m.phase === 'active'
             ? active
-            : 0.4
+            : recovery
     if (m.t + 1e-9 < length) return
     if (
       m.phase === 'warning' &&
@@ -426,8 +437,8 @@ function cycle(g: Game, m: Mechanism, z: number) {
     m.t = Math.max(0, m.t - length)
     if (m.phase === 'idle') {
       m.phase = 'warning'
-      if (g.z === z) g.sound(m.kind)
-      else if (g.peer?.z === z) g.peer.sound(m.kind)
+      if (g.z === z) g.sound(devices[m.kind].sound)
+      else if (g.peer?.z === z) g.peer.sound(devices[m.kind].sound)
     } else if (m.phase === 'warning') m.phase = 'active'
     else if (m.phase === 'active') {
       m.phase = 'recovery'
@@ -441,7 +452,8 @@ export function advanceMechanisms(players: Game[], dt: number) {
   for (let z = 0; z < g.mechanisms.length; z++) {
     for (const m of g.mechanisms[z]) {
       if (m.pulse) m.pulse = Math.max(0, m.pulse - dt)
-      switch (m.kind) {
+      const spec = devices[m.kind]
+      switch (spec.effect) {
         case 'car':
         case 'vacuum':
           mobile(m, z, players, dt)
@@ -454,7 +466,7 @@ export function advanceMechanisms(players: Game[], dt: number) {
         case 'armor':
         case 'passage':
           if (m.phase === 'active' || m.phase === 'open') m.t += dt
-          if (m.kind === 'armor' && m.t >= 0.55) m.phase = 'fallen'
+          if (spec.effect === 'armor' && m.t >= spec.fall) m.phase = 'fallen'
           break
         case 'gate':
         case 'bridge':

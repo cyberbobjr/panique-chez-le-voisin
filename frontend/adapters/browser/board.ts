@@ -147,7 +147,7 @@ export function createBoard(
   const ext = gl.getExtension('WEBGL_debug_renderer_info')
   const device = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
   const mode = /swiftshader|llvmpipe|software rasterizer/i.test(device)
-    ? 'WebGL 2 (logiciel)'
+    ? 'render.software'
     : 'WebGL 2'
   renderer.domElement.addEventListener('webglcontextlost', fallback, {
     once: true,

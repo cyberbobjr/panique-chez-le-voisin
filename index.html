@@ -14,7 +14,7 @@
     />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/raton-192.png" />
-    <title>Panique chez le voisin !</title>
+    <title></title>
     <link rel="stylesheet" href="./frontend/adapters/browser/style.css" />
   </head>
   <body>
@@ -31,7 +31,7 @@
         </div>
         <strong id="time" class="badge"></strong>
         <span id="floor" class="badge"></span>
-        <button id="pause" aria-label="Pause">Ⅱ</button>
+        <button id="pause" data-aria="menu.pause">Ⅱ</button>
       </header>
       <div id="event" role="status" hidden></div>
       <main>
@@ -45,7 +45,7 @@
           <div id="stick"><i></i></div>
         </div>
         <div id="info">
-          <button id="overview" hidden>Plan</button>
+          <button id="overview" hidden></button>
           <div id="effects"></div>
           <span id="hint"></span>
         </div>
@@ -55,7 +55,7 @@
     <section id="menu">
       <button id="identity" aria-haspopup="dialog">
         <canvas aria-hidden="true" width="72" height="64"></canvas
-        ><span>Profil</span>
+        ><span></span>
       </button>
       <div class="garden" aria-hidden="true">
         <svg viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
@@ -168,18 +168,18 @@
             aria-haspopup="dialog"
             aria-controls="languages"
           ></button
-          ><button id="duo" hidden>Jouer à deux</button
+          ><button id="duo" hidden></button
           ><button id="version" disabled></button>
         </div>
-        <h1>Panique<span>chez le voisin !</span></h1>
+        <h1></h1>
         <div id="settings">
-          <div id="modes" role="group" aria-label="Difficulté">
-            <button aria-pressed="true">Facile</button><button>Normal</button
-            ><button>Difficile</button><button>Défi</button><button>Surprises</button>
+          <div id="modes" role="group" data-aria="menu.difficulty">
+            <button aria-pressed="true" data-i18n="mode.easy"></button><button data-i18n="mode.normal"></button
+            ><button data-i18n="mode.hard"></button><button data-i18n="mode.challenge"></button><button data-i18n="mode.surprises"></button>
           </div>
           <p id="details" aria-live="polite"></p>
           <div id="options">
-            <button id="theme" aria-label="Changer de maison"></button
+            <button id="theme" data-aria="theme.change"></button
             ><button id="night"></button>
           </div>
         </div>
@@ -187,30 +187,30 @@
         <div id="report" hidden></div>
         <small id="performance" hidden></small>
         <div id="records">
-          <div>Dernier score<strong id="last"></strong></div>
-          <div>Record<strong id="best"></strong></div>
+          <div><span data-i18n="score.last"></span><strong id="last"></strong></div>
+          <div><span data-i18n="score.best"></span><strong id="best"></strong></div>
         </div>
         <div id="starts">
-          <button id="go">▶ Jouer</button><button id="continue" hidden></button>
+          <button id="go"></button><button id="continue" hidden></button>
         </div>
         <small role="alert" id="saveError" hidden></small>
         <div id="tools">
           <button id="shop" aria-haspopup="dialog"></button
-          ><button id="help" aria-label="Comment jouer">?</button>
-          <button id="home" hidden>Menu</button>
-          <button id="sound" aria-label="Couper le son">🔊</button>
+          ><button id="help" data-aria="help.title">?</button>
+          <button id="home" hidden></button>
+          <button id="sound" data-aria="sound.mute">🔊</button>
         </div>
-        <nav id="links" aria-label="Liens externes">
+        <nav id="links" data-aria="links.external">
           <a href="https://github.com/cyberbobjr/panique-chez-le-voisin" rel="noopener noreferrer" target="_blank">GitHub <span aria-hidden="true">↗</span></a>
           <a href="https://ko-fi.com/batmanfr" rel="noopener noreferrer" target="_blank">Ko-fi <span aria-hidden="true">↗</span></a>
         </nav>
       </article>
     </section>
     <dialog>
-      <h2>À toi de jouer !</h2>
+      <h2 data-i18n="help.intro"></h2>
       <button id="readNews" aria-haspopup="dialog"></button>
       <div id="instructions"></div>
-      <button id="close">Compris !</button>
+      <button id="close" data-i18n="button.gotIt"></button>
     </dialog>
     <dialog id="whatsNew" aria-labelledby="newsTitle">
       <small id="releaseNumber"></small>
@@ -220,24 +220,24 @@
     </dialog>
     <dialog id="languages" aria-labelledby="languageTitle">
       <div class="topline">
-        <h2 id="languageTitle">Langue</h2>
-        <button id="dismissLanguages" aria-label="Fermer">✕</button>
+        <h2 id="languageTitle"></h2>
+        <button id="dismissLanguages" data-aria="button.close">✕</button>
       </div>
       <div id="choices"></div>
     </dialog>
-    <dialog id="collection" aria-label="Boutique et succès">
+    <dialog id="collection" data-aria="shop.collection">
       <div class="shopHead">
-        <h2>Boutique</h2>
+        <h2 data-i18n="shop.title"></h2>
         <strong id="wallet" aria-live="polite"></strong>
-        <button id="done" aria-label="Fermer">✕</button>
+        <button id="done" data-aria="button.close">✕</button>
       </div>
-      <div class="tabs" role="tablist" aria-label="Boutique et succès">
-        <button id="animalsTab" role="tab" aria-controls="goods">Animaux</button>
-        <button id="shopTab" role="tab" aria-controls="goods">Costumes</button>
-        <button id="awardsTab" role="tab" aria-controls="goods">Succès</button>
-        <button id="neighborsTab" role="tab" aria-controls="goods">Voisins</button>
+      <div class="tabs" role="tablist" data-aria="shop.collection">
+        <button id="animalsTab" role="tab" aria-controls="goods" data-i18n="shop.animals"></button>
+        <button id="shopTab" role="tab" aria-controls="goods" data-i18n="shop.outfits"></button>
+        <button id="awardsTab" role="tab" aria-controls="goods" data-i18n="shop.awards"></button>
+        <button id="neighborsTab" role="tab" aria-controls="goods"></button>
       </div>
-      <small id="unsaved" role="alert" hidden>Sauvegarde indisponible sur ce navigateur.</small>
+      <small id="unsaved" role="alert" hidden data-i18n="save.unavailable"></small>
       <div id="goods" role="tabpanel" tabindex="0"></div>
     </dialog>
     <dialog id="briefing" aria-labelledby="houseTitle briefTitle" aria-describedby="houseGuide houseCast">
@@ -262,61 +262,58 @@
     </dialog>
     <dialog id="lobby" aria-labelledby="duoTitle">
       <div class="topline">
-        <h2 id="duoTitle">Jouer à deux</h2>
-        <button id="quitDuo" aria-label="Fermer">✕</button>
+        <h2 id="duoTitle"></h2>
+        <button id="quitDuo" data-aria="button.close">✕</button>
       </div>
       <div id="invite">
         <div id="playStyle" class="pair">
           <button id="cooperate"></button><button id="duel"></button>
         </div>
         <div id="roomSetup">
-        <p data-duo>Choisis un mode pour vous deux</p>
+        <p data-duo="room.choose"></p>
         <div class="pair" id="duoModes">
-          <button>Facile</button><button>Normal</button
-          ><button>Difficile</button><button>Défi</button><button>Surprises</button>
+          <button data-i18n="mode.easy"></button><button data-i18n="mode.normal"></button
+          ><button data-i18n="mode.hard"></button><button data-i18n="mode.challenge"></button><button data-i18n="mode.surprises"></button>
         </div>
         <p id="duoDetails" aria-live="polite"></p>
-        <button id="createRoom" data-duo>Créer un salon</button>
+        <button id="createRoom" data-duo="room.create"></button>
         </div>
         <div id="roomJoin">
-        <p data-duo>Rejoindre un ami</p>
+        <p data-duo="room.friend"></p>
         <div class="pair">
           <input
             id="roomCode"
             maxlength="6"
             placeholder="ABC123"
-            aria-label="Code du salon"
+            data-aria="room.code"
             autocapitalize="characters"
             autocomplete="off"
-          /><button id="enterRoom" data-duo>Rejoindre</button>
+          /><button id="enterRoom" data-duo="room.join"></button>
         </div>
-        <button id="scanRoom" data-duo>Scanner un QR code</button>
+        <button id="scanRoom" data-duo="room.scan"></button>
         <video playsinline muted id="camera" hidden></video>
         </div>
       </div>
       <div id="waiting" hidden>
         <strong id="duoMode"></strong>
-        <p data-duo>Code du salon</p>
+        <p data-duo="room.code"></p>
         <output id="shareCode"></output>
         <canvas id="qr"></canvas>
-        <small data-duo>À partager uniquement avec ton ami.</small>
+        <small data-duo="room.share"></small>
       </div>
       <div id="duoReport" hidden></div>
       <p id="duoStatus" role="status"></p>
-      <button id="ready" hidden data-duo>Reprendre à deux</button>
+      <button id="ready" hidden data-duo="room.resume"></button>
       <button id="returnRoom" hidden></button>
-      <p class="rescue" data-duo>
-        Pièces en commun. Approche-toi de ton ami pour le libérer. Si vous êtes
-        pris tous les deux, c’est fini !
-      </p>
+      <p class="rescue" data-duo="room.rules"></p>
     </dialog>
     <dialog id="player" class="profilePanel" aria-labelledby="playerTitle">
       <div class="topline">
-        <button id="playerLanguage" aria-label="Langue" aria-haspopup="dialog">
+        <button id="playerLanguage" data-aria="menu.language" aria-haspopup="dialog">
           🌐
         </button>
         <h2 id="playerTitle"></h2>
-        <button id="dismissPlayer" aria-label="Fermer">✕</button>
+        <button id="dismissPlayer" data-aria="button.close">✕</button>
       </div>
       <div id="portraitBand" aria-hidden="true">
         <canvas width="72" height="64"></canvas>
@@ -338,17 +335,17 @@
           <button aria-haspopup="dialog"></button>
           <button aria-haspopup="dialog"></button>
         </div>
-        <div id="avatars" role="group" aria-label="Avatar"></div>
-        <button id="saveProfile">OK</button>
+        <div id="avatars" role="group" data-aria="profile.avatar"></div>
+        <button id="saveProfile" data-i18n="button.ok"></button>
         <p id="identityNotice"></p>
         <button id="forget" aria-haspopup="dialog"></button>
       </div>
     </dialog>
     <dialog id="namePicker" class="profilePanel" aria-labelledby="partTitle">
       <div class="topline">
-        <button id="backPart" aria-label="Retour">‹</button>
+        <button id="backPart" data-aria="button.back">‹</button>
         <h2 id="partTitle"></h2>
-        <button id="cancelPart" aria-label="Annuler">✕</button>
+        <button id="cancelPart" data-aria="button.cancel">✕</button>
       </div>
       <output id="partPreview"></output>
       <div id="partChoices"></div>
@@ -365,9 +362,9 @@
       </div>
     </dialog>
     <dialog id="replace">
-      <h2>Remplacer ta partie ?</h2>
-      <button id="cancel">Annuler</button>
-      <button id="new">Nouvelle partie</button>
+      <h2 data-i18n="save.replace"></h2>
+      <button id="cancel" data-i18n="button.cancel"></button>
+      <button id="new" data-i18n="button.new"></button>
     </dialog>
     <audio
       id="music-menu"

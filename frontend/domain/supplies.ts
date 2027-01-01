@@ -1,39 +1,46 @@
+import { powers, objects } from './catalog.generated.ts'
+import { house } from './houses.ts'
 import type { Floor } from './floor.ts'
 import { distance, pos } from './grid.ts'
 
-// The values and legacy draw order are part of existing save files.
-export const Power = {
-  speed: '⚡',
-  disguise: '🕶️',
-  magnet: '🧲',
-  clock: '⏰',
-  feather: '🪶',
-} as const
-const { speed, disguise, magnet, clock, feather } = Power
-export type PowerId = (typeof Power)[keyof typeof Power]
+// Wire tokens are independent of artwork. The first four slots belong to
+// generators 1–3, even when additional variants join themed pools.
+export type PowerName = keyof typeof powers
+type Definition = (typeof powers)[PowerName]
+export type PowerId = Definition['token']
 export type Pickup = 'coin' | PowerId
-export const powerIds: readonly PowerId[] = [
-  speed,
-  disguise,
-  magnet,
-  clock,
-  feather,
-]
+export const Power = Object.fromEntries(
+  Object.values(powers).map((p) => [p.id, p.token]),
+) as {
+  [K in PowerName]: (typeof powers)[K]['token']
+}
+const tokens = new Map(Object.values(powers).map((p) => [p.token, p]))
+export const powerIds = [...tokens.keys()]
+export const legacyDraw = powerIds.slice(0, 4)
+export const coinsPerFloor = objects.coin.count
 
-// Prefer patience and remote collection around timed crossings. Avoid
-// speed boosts on wet tiles and webs on floors already slowing movement.
-const supplies = [
-  { powers: [disguise, speed, clock], web: true, extras: 5 }, // villa
-  { powers: [disguise, clock], web: false, extras: 4 }, // robots
-  { powers: [speed, clock, disguise], web: true, extras: 5 }, // castle
-  { powers: [magnet, clock], web: false, extras: 4 }, // aquarium
-  { powers: [speed, magnet, disguise], web: false, extras: 5 }, // bakery
-  { powers: [clock, magnet], web: false, extras: 4 }, // toys
-] as const
+export function powerFor(token: PowerId) {
+  const entry = tokens.get(token)
+  if (!entry) throw Error('Unknown power')
+  return entry
+}
+type Timed = Extract<Definition, { effect: { timer: string } }>
+export type Timer = Timed['effect']['timer']
+export type Sources = Partial<Record<Timer, PowerName>>
+const base = new Map<Timer, Timed>()
+for (const p of Object.values(powers)) {
+  if ('timer' in p.effect && !base.has(p.effect.timer))
+    base.set(p.effect.timer, p as Timed)
+}
+export const timers = [...base.keys()]
+export function activePower(sources: Sources | undefined, timer: Timer) {
+  const id = sources?.[timer]
+  return id ? powers[id] : base.get(timer)!
+}
 
 export function eventLimit(generator: number, theme: number, density: number) {
   if (generator < 3) return 6
-  return Math.max(3, supplies[theme].extras - (density === 3 ? 1 : 0))
+  return Math.max(3, house(theme).extras - (density === 3 ? 1 : 0))
 }
 
 // Thin only the optional slots after the legacy draws. Keep every coin,
@@ -43,12 +50,19 @@ export function balanceSupplies(
   theme: number,
   difficulty: number,
   z: number,
+  limit: number,
+  gap: number,
+  seed: number,
 ) {
-  const { powers, web } = supplies[theme]
+  const { powers: pool, web } = house(theme)
+  const ordered = pool.filter((id) => powers[id].slot < limit)
+  // Extra entries can exceed the number of floors. Vary only the start
+  // of extended pools, keeping floor rotation and legacy draws unchanged.
+  const offset = ordered.length > 3 ? (seed >>> 0) % ordered.length : 0
   const slots: number[] = []
   const kept: number[] = []
   for (const [n, item] of f.items) {
-    if (item === feather) kept.push(n)
+    if (item === Power.feather) kept.push(n)
     else if (item !== 'coin') {
       slots.push(n)
       f.items.delete(n)
@@ -56,14 +70,14 @@ export function balanceSupplies(
   }
   const separation = (n: number) =>
     Math.min(...kept.map((m) => distance(pos(m), pos(n))))
-  const count = Math.min(powers.length, 3 - difficulty)
+  const count = Math.min(ordered.length, 3 - difficulty)
   for (let i = 0; i < count; i++) {
     const n = slots.reduce((a, b) => (separation(a) >= separation(b) ? a : b))
     slots.splice(slots.indexOf(n), 1)
-    f.items.set(n, powers[(z + i) % powers.length])
+    f.items.set(n, Power[ordered[(offset + z + i) % ordered.length]])
     kept.push(n)
   }
-  const trap = web ? [...f.webs].find((n) => separation(n) > 1.5) : undefined
+  const trap = web ? [...f.webs].find((n) => separation(n) > gap) : undefined
   f.webs.clear()
   if (trap !== undefined) f.webs.add(trap)
 }

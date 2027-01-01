@@ -1,4 +1,15 @@
-import { kinds } from '../domain/neighbors.ts'
+import { readMessage, legacyMessage } from './feedback-codec.ts'
+import { repairable } from '../domain/interactions.ts'
+import { houseBadges } from '../domain/achievements.ts'
+import { validLayout, originalLayout, extended } from '../domain/layout.ts'
+import {
+  powers,
+  events,
+  devices,
+  residents,
+} from '../domain/catalog.generated.ts'
+import { isHouse } from '../domain/houses.ts'
+import { kinds, tracker, attribute } from '../domain/neighbors.ts'
 import {
   addDog,
   behavior,
@@ -9,16 +20,29 @@ import { missions } from '../domain/mischief.ts'
 import { validRules } from '../domain/rules.ts'
 import { animals, costumes } from '../domain/profile.ts'
 import { Game, W, H, cell } from '../domain/game.ts'
-import { eventKinds } from '../domain/events.ts'
+import { eventKinds, eventDuration, type EventKind } from '../domain/events.ts'
 import { settings } from '../domain/settings.ts'
 import { eventLimit } from '../domain/supplies.ts'
+const specs = Object.values(devices)
+const motionLimits = {
+  jump: Math.max(...specs.map((d) => ('jump' in d ? d.jump : 0))),
+  sticky: Math.max(...specs.map((d) => ('sticky' in d ? d.sticky : 0))),
+  jet: Math.max(...specs.map((d) => (d.effect === 'jet' ? d.immunity : 0))),
+  immunity: Math.max(...specs.map((d) => ('bump' in d ? d.immunity : 0))),
+  bump: Math.max(...specs.map((d) => ('bump' in d ? d.bump : 0))),
+}
 // The seed rebuilds immutable rooms and tiles. Patrol routes are recalculated on the next tick.
 export function encode(game: Game) {
-  return JSON.stringify({ schema: 5, game }, (name, value) => {
-    if (['route', 'tiles', 'rooms', 'tvSpots'].includes(name)) return undefined
-    if (value instanceof Map || value instanceof Set) return [...value]
-    return value
-  })
+  return JSON.stringify(
+    { schema: 5, game, ...(extended(game.layout) && { layout: game.layout }) },
+    (name, value) => {
+      if (['route', 'tiles', 'rooms', 'tvSpots'].includes(name))
+        return undefined
+      if (name === 'message') return legacyMessage(game.message, game.z)
+      if (value instanceof Map || value instanceof Set) return [...value]
+      return value
+    },
+  )
 }
 function check(valid: unknown): asserts valid {
   if (!valid) throw Error('Invalid save')
@@ -35,7 +59,7 @@ function scalars(target: object, source: Record<string, unknown>) {
   }
 }
 export function decode(raw: string) {
-  const { schema, game: s } = JSON.parse(raw)
+  const { schema, game: s, layout = originalLayout } = JSON.parse(raw)
   check(
     (schema === 1 || ([2, 3, 4, 5].includes(schema) && validRules(s.rules))) &&
       [0, 1, 2].includes(s.difficulty) &&
@@ -52,10 +76,11 @@ export function decode(raw: string) {
       [0, 1, 2, 3, 4].includes(s.mode) &&
       (s.mode === 3) === s.round > 0 &&
       Number.isInteger(s.theme) &&
-      s.theme >= 0 &&
-      s.theme < (s.generator === 1 ? 4 : 6) &&
+      isHouse(s.theme) &&
+      (s.generator !== 1 || s.theme < 4) &&
       (s.mode !== 4 || s.generator >= 2),
   )
+  check(validLayout(layout) && (!extended(layout) || s.generator === 3))
   const g = new Game(
     s.mode,
     s.seed,
@@ -65,6 +90,7 @@ export function decode(raw: string) {
     [],
     s.theme,
     s.generator,
+    layout,
   )
   check(
     g.difficulty === s.difficulty &&
@@ -86,9 +112,28 @@ export function decode(raw: string) {
       s.neighborhood,
       schema === 5 &&
         s.calendar?.phase === 'active' &&
-        s.calendar.kind === 'dog',
+        events[s.calendar.kind as EventKind]?.effect === 'dog',
     )
   scalars(g, s)
+  g.message = readMessage(s.message)
+  if (s.powerSources !== undefined) {
+    check(
+      s.powerSources &&
+        typeof s.powerSources === 'object' &&
+        !Array.isArray(s.powerSources),
+    )
+    for (const [timer, id] of Object.entries(s.powerSources)) {
+      check(typeof id === 'string' && Object.hasOwn(powers, id))
+      const effect = powers[id as keyof typeof powers].effect
+      check(
+        'timer' in effect &&
+          effect.timer === timer &&
+          g[effect.timer] > 0 &&
+          powers[id as keyof typeof powers].slot < layout.powers,
+      )
+    }
+    g.powerSources = s.powerSources
+  }
   check(
     !g.result &&
       g.time > 0 &&
@@ -124,8 +169,13 @@ export function decode(raw: string) {
       scalars(fun, data.fun)
       for (const n of [fun.puddle, fun.decoy])
         check(n === -1 || (valid(n) && !f.tiles[n]))
-      for (const t of [fun.ring, fun.screen, fun.closed, fun.bubbles])
-        check(t >= 0 && t <= 8)
+      for (const [time, limit] of [
+        [fun.ring, g.items.alarm.seconds],
+        [fun.screen, g.items.tv.seconds],
+        [fun.closed, g.items.door.seconds],
+        [fun.bubbles, g.items.soap.lifetime],
+      ])
+        check(time >= 0 && time <= limit)
       check(
         Number.isInteger(fun.victims) && fun.victims >= 0 && fun.victims <= 255,
       )
@@ -147,34 +197,26 @@ export function decode(raw: string) {
     if (data.banana === -1) f.banana = -1
   })
   g.owners.forEach((o, i) => {
-    check(kinds.includes(s.owners[i].kind) && s.owners[i].kind !== 'dog')
+    check(
+      kinds.includes(s.owners[i].kind) &&
+        residents[s.owners[i].kind as keyof typeof residents].role === 'owner',
+    )
     scalars(o, s.owners[i])
     o.special = newSpecial()
     if (schema >= 4) {
       scalars(o.special, s.owners[i].special)
       const { phase, job, focus } = o.special
-      const phases: Record<string, string[]> = {
-        classic: [],
-        sleeper: ['sleep', 'wake'],
-        detective: ['track'],
-        athlete: ['ready', 'sprint', 'recover'],
-        grandma: ['inspect'],
-        handyman: ['repair'],
-      }
-      check(phase === 'idle' || phases[o.kind].includes(phase))
+      const phases: readonly string[] = residents[o.kind].phases
+      check(phase === 'idle' || phases.includes(phase))
       check((phase === 'repair') === (job !== ''))
       check((phase === 'inspect' || phase === 'repair') === (focus !== -1))
-      check(
-        ['', 'peel', 'puddle', 'decoy', 'screen', 'ring', 'closed'].includes(
-          job,
-        ),
-      )
+      check(!job || repairable(g.items, job))
       check(focus === -1 || valid(focus))
       check(
         o.special.left >= 0 &&
           o.special.left <= 15 &&
           o.special.cooldown >= 0 &&
-          o.special.cooldown <= 5,
+          o.special.cooldown <= attribute(o.kind, 'inspectCooldown'),
       )
       check(Number.isSafeInteger(o.special.trail) && o.special.trail >= 0)
     }
@@ -230,10 +272,7 @@ function restoreNeighborhood(
         h.dog.cooldown >= 0 &&
         h.dog.cooldown <= behavior.barkCooldown,
     )
-    check(
-      open(p, z) &&
-        ['patrol', 'sniff', 'bark', 'eat', 'sleep', 'wake'].includes(phase),
-    )
+    check(open(p, z) && tracker.phases.includes(phase))
     check(
       g.floors[z].tiles[target] === 0 &&
         (waypoint === -1 || g.floors[z].tiles[waypoint] === 0),
@@ -256,25 +295,7 @@ function restoreNeighborhood(
       h[key].push(point)
     }
   }
-  const allowed = [
-    'tiptoe',
-    'noTracks',
-    'outRun',
-    'unseen',
-    'worksite',
-    'goodDog',
-    'quietFloor',
-    'sleepDog',
-    'laser',
-    'royal',
-    'armor',
-    'fish',
-    'flour',
-    'train',
-    'jump',
-    'pockets',
-    'birthday',
-  ]
+  const allowed: string[] = houseBadges.map((b) => b.id)
   check(
     Array.isArray(data.awards) &&
       data.awards.length <= allowed.length &&
@@ -316,9 +337,9 @@ function restoreHouse(g: Game, s: Game) {
   )
   if (active || c.phase === 'warning') {
     check(cfg.events[eventKinds.indexOf(c.kind)] && c.serial > 0)
-    check(c.duration === (c.kind === 'rain' ? 15 : cfg.duration))
+    check(c.duration === eventDuration(c.kind, cfg.duration))
     check(c.left <= (active ? c.duration : cfg.warning))
-    if (active && c.kind === 'dog') check(g.neighborhood.dog)
+    if (active && events[c.kind].effect === 'dog') check(g.neighborhood.dog)
   }
   const limit = eventLimit(g.generator, g.theme, cfg.density)
   const capacity = limit * g.floors.length
@@ -340,7 +361,7 @@ function restoreHouse(g: Game, s: Game) {
     const { z, n, taken, pop } = item
     check(
       active &&
-        ['rain', 'party'].includes(c.kind) &&
+        events[c.kind].reward &&
         open(z, n) &&
         typeof taken === 'boolean' &&
         Number.isFinite(pop) &&
@@ -354,22 +375,29 @@ function restoreHouse(g: Game, s: Game) {
   }
   if (active) check(c.collected === c.items.filter((i) => i.taken).length)
   scalars(g.motion, { ...s.motion })
-  check(g.motion.jump >= 0 && g.motion.jump <= 0.6 && count(g.motion.flour, 12))
+  check(
+    g.motion.jump >= 0 &&
+      g.motion.jump <= motionLimits.jump &&
+      count(g.motion.flour, 12),
+  )
   const r = g.motion
   check(
     r.sticky >= 0 &&
-      r.sticky <= 0.9 &&
+      r.sticky <= motionLimits.sticky &&
       r.jet >= 0 &&
-      r.jet <= 1.2 &&
+      r.jet <= motionLimits.jet &&
       r.immunity >= 0 &&
-      r.immunity <= 1.5 &&
+      r.immunity <= motionLimits.immunity &&
       r.bump >= 0 &&
-      r.bump <= 0.18,
+      r.bump <= motionLimits.bump,
   )
   if (r.jump)
     check(
       g.mechanisms[g.z].some(
-        (m) => m.kind === 'spring' && m.n === r.from && m.cells.at(-1) === r.to,
+        (m) =>
+          devices[m.kind].effect === 'spring' &&
+          m.n === r.from &&
+          m.cells.at(-1) === r.to,
       ),
     )
   check(Array.isArray(s.mechanisms) && s.mechanisms.length === g.floors.length)
@@ -382,7 +410,8 @@ function restoreHouse(g: Game, s: Game) {
     )
     saved.forEach((m, i) => {
       check(
-        Array.isArray(m.cells) &&
+        Object.hasOwn(devices, m.kind) &&
+          Array.isArray(m.cells) &&
           m.cells.length > 0 &&
           m.cells.length <= 8 &&
           m.cells.every((n) => open(z, n)) &&
@@ -392,7 +421,7 @@ function restoreHouse(g: Game, s: Game) {
           Number.isFinite(m.pulse) &&
           m.pulse >= 0 &&
           (m.trips === undefined || count(m.trips, 10000)) &&
-          (!['gate', 'bridge', 'train', 'jet'].includes(m.kind) || m.t <= 12) &&
+          (!('cycle' in devices[m.kind]) || m.t <= 12) &&
           Number.isFinite(m.p.x) &&
           m.p.x >= 0 &&
           m.p.x < W &&
@@ -400,9 +429,7 @@ function restoreHouse(g: Game, s: Game) {
           m.p.y >= 0 &&
           m.p.y < H &&
           open(z, cell(m.p.x, m.p.y)) &&
-          ['idle', 'warning', 'active', 'recovery', 'open', 'fallen'].includes(
-            m.phase,
-          ),
+          (devices[m.kind].phases as readonly string[]).includes(m.phase),
       )
       const original = list[i]
       if (original)
@@ -416,7 +443,7 @@ function restoreHouse(g: Game, s: Game) {
       else
         check(
           active &&
-            c.kind === 'clean' &&
+            events[c.kind].effect === 'clean' &&
             m.temporary === true &&
             m.kind === 'vacuum' &&
             m.cells[0] === m.n &&

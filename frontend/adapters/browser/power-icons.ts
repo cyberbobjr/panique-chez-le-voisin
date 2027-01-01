@@ -1,16 +1,19 @@
-import { Power, type PowerId } from '../../domain/supplies.ts'
+import type { Game } from '../../domain/game.ts'
+import {
+  activePower,
+  timers,
+  powerFor,
+  type PowerId,
+} from '../../domain/supplies.ts'
+import { powers } from './catalog.generated.ts'
 
-// Storage keys stay fixed even if the artwork changes.
-export const powerIcon: Record<PowerId, string> = {
-  [Power.speed]: '⚡',
-  [Power.disguise]: '🕶️',
-  [Power.magnet]: '🧲',
-  [Power.clock]: '⏰',
-  [Power.feather]: '🪶',
+export const powerIcon = (token: PowerId) => powers[powerFor(token).id].icon
+
+export function timerBars(game: Game) {
+  return timers.flatMap((timer) => {
+    const left = game[timer]
+    if (left <= 0) return []
+    const power = activePower(game.powerSources, timer)
+    return [{ icon: powers[power.id].icon, left, maximum: power.seconds }]
+  })
 }
-export const effectIcons = [
-  Power.speed,
-  Power.disguise,
-  Power.magnet,
-  Power.feather,
-].map((id) => powerIcon[id])

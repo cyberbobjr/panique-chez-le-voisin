@@ -202,7 +202,7 @@ test('duo, pièce unique, étages séparés, capture, libération, double captur
   assert.deepEqual(duo.captured, [false, false])
   a.grace = b.grace = 0
   step()
-  assert.equal(a.result, 'Attrapé !')
+  assert.equal(a.result, 'result.caught')
   assert.equal(b.result, a.result)
 })
 test('Défi duo, cumul commun, nouveau palier et temps écoulé', () => {
@@ -220,7 +220,7 @@ test('Défi duo, cumul commun, nouveau palier et temps écoulé', () => {
   }
   next.players[0].time = 0.001
   next.tick(0.01, [still(), still()])
-  assert.ok(next.players.every((p) => p.result === 'Temps écoulé !'))
+  assert.ok(next.players.every((p) => p.result === 'result.timeout'))
 })
 
 test('Access, jeton signé, lecture seule et refus des identités non autorisées', async (t) => {
@@ -542,7 +542,7 @@ test('duo, apparences des deux joueurs conservées à la maison suivante', () =>
   team.dress(0, 2, 8)
   team.dress(1, 1, 4)
   team.dress(1, 78, -2)
-  team.players[0].result = 'Toutes les pièces !'
+  team.players[0].result = 'result.victory'
   for (const duo of [team, team.next()]) {
     const { self, partner } = duo.frame(0)
     assert.deepEqual(

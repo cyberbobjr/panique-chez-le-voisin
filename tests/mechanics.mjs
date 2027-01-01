@@ -17,7 +17,7 @@ import { encode, decode } from '../frontend/application/snapshot.ts'
 
 function house(theme, cast) {
   const neighbors = structuredClone(standard)
-  if (cast) neighbors.weights[1] = cast
+  if (cast) neighbors.weights[1] = neighbors.from.map((_, i) => cast[i] ?? 0)
   return new Game(1, 42, 1, 0, { ...defaults, neighbors }, [], theme)
 }
 const mechanism = (g, kind) => g.mechanisms[g.z].find((m) => m.kind === kind)

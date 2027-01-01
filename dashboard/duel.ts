@@ -23,7 +23,7 @@ export function duelControls() {
       required: true,
     })
     input.oninput = () => (value[key] = input.valueAsNumber)
-    label.append(t(input.name) + ' (' + min + '–' + max + ' s)', input)
+    label.append(t(`duel.${key}`) + ' (' + min + '–' + max + ' s)', input)
     container.append(label)
     return { key, input }
   })

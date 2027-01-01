@@ -1,52 +1,28 @@
+import { MessageId } from './feedback.ts'
+import type { residents } from './catalog.generated.ts'
+import { houseBadges, type HouseSignal } from './achievements.ts'
+import { repairable, type Repair } from './interactions.ts'
+import { cell, distance, paths, pos, start, W } from './grid.ts'
+import type { Game, Floor } from './game.ts'
 import {
-  cell,
-  distance,
-  paths,
-  pos,
-  start,
-  W,
-  type Game,
-  type Floor,
-} from './game.ts'
-import { timing } from './neighbors.ts'
-import { blocked } from './mechanics.ts'
+  timing,
+  personality,
+  ownerTiming,
+  attributes,
+  attribute,
+} from './neighbors.ts'
+import { blocked } from './barriers.ts'
 
 export const behavior = {
-  awake: 6,
-  wake: 0.8,
-  ready: 0.8,
-  sprintFactor: 1.55,
-  recoveryFactor: 0.55,
-  grandmaFactor: 0.72,
-  inspectCooldown: 5,
-  reach: 1.35,
-  sneakRadius: 2,
+  ...attributes,
   trailLimit: 18,
-  trackRange: 4,
-  scentRange: 6,
-  quietLife: 0.35,
-  bark: 1,
-  barkCooldown: 5,
-  dogRange: 1.7,
-  dogSpeed: 1.8,
-  sniffSpeed: 2.85,
-  treatRadius: 2.5,
-  eat: 8,
   alert: 2.2,
 }
 
 type Owner = Game['owners'][number]
-type Phase =
-  | 'idle'
-  | 'sleep'
-  | 'wake'
-  | 'track'
-  | 'ready'
-  | 'sprint'
-  | 'recover'
-  | 'inspect'
-  | 'repair'
-type Job = '' | 'peel' | 'puddle' | 'decoy' | 'screen' | 'ring' | 'closed'
+type Resident = (typeof residents)[keyof typeof residents]
+type Phase = 'idle' | Extract<Resident, { role: 'owner' }>['phases'][number]
+type Job = '' | Repair
 type Trace = {
   x: number
   y: number
@@ -60,7 +36,7 @@ type Dog = {
   p: Game['p']
   z: number
   angle: number
-  phase: 'patrol' | 'sniff' | 'bark' | 'eat' | 'sleep' | 'wake'
+  phase: Extract<Resident, { role: 'tracker' }>['phases'][number]
   left: number
   cooldown: number
   target: number
@@ -91,9 +67,15 @@ export function newNeighborhood() {
   }
 }
 
-export function award(g: Game, id: string) {
+export function award(g: Game, signal: HouseSignal, count = 1) {
   const { awards } = g.neighborhood
-  if (!awards.includes(id)) awards.push(id)
+  for (const badge of houseBadges)
+    if (
+      badge.signal === signal &&
+      count >= badge.threshold &&
+      !awards.includes(badge.id)
+    )
+      awards.push(badge.id)
 }
 
 export function dogCells(g: Game) {
@@ -162,7 +144,7 @@ export function alert(o: Owner, source: number, z = o.ez) {
   const s = o.special
   if (s.phase === 'sleep') {
     s.phase = 'wake'
-    s.left = behavior.wake
+    s.left = attribute(o.kind, 'wake')
   }
   o.heard = behavior.alert
   o.goalZ = z
@@ -171,32 +153,33 @@ export function alert(o: Owner, source: number, z = o.ez) {
 
 // Count peaceful patrol time only. A sound starts the same waking delay as the timer.
 export function rest(g: Game, o: Owner, dt: number) {
-  if (o.kind !== 'sleeper') return false
+  if (personality(o.kind) !== 'sleeper') return false
   const s = o.special
   if (s.phase === 'idle' && (o.hunt > 0 || o.heard > 0 || o.notice > 0)) {
-    s.left = behavior.awake
+    s.left = attribute(o.kind, 'awake')
     return false
   }
   s.left = Math.max(0, s.left - dt)
   if (!s.left) {
     if (s.phase === 'idle') {
       s.phase = 'sleep'
-      s.left = timing(g.rules).sleep
+      s.left = ownerTiming(g.rules, o.kind, 'sleep')
       o.notice = 0
     } else if (s.phase === 'sleep') {
       s.phase = 'wake'
-      s.left = behavior.wake
+      s.left = attribute(o.kind, 'wake')
     } else {
       s.phase = 'idle'
-      s.left = behavior.awake
+      s.left = attribute(o.kind, 'awake')
     }
   }
   return asleep(o)
 }
 
 export function pace(g: Game, o: Owner, dt: number) {
-  if (o.kind === 'grandma') return behavior.grandmaFactor
-  if (o.kind !== 'athlete') return 1
+  if (personality(o.kind) === 'grandma')
+    return attribute(o.kind, 'grandmaFactor')
+  if (personality(o.kind) !== 'athlete') return 1
   const s = o.special
   s.left = Math.max(0, s.left - dt)
   if (s.phase === 'ready' && o.hunt <= 0) {
@@ -206,18 +189,18 @@ export function pace(g: Game, o: Owner, dt: number) {
   if (!s.left) {
     if (s.phase === 'ready') {
       s.phase = 'sprint'
-      s.left = timing(g.rules).sprint
+      s.left = ownerTiming(g.rules, o.kind, 'sprint')
       s.escaped = true
     } else if (s.phase === 'sprint') {
       s.phase = 'recover'
-      s.left = timing(g.rules).recovery
+      s.left = ownerTiming(g.rules, o.kind, 'recovery')
     } else if (o.hunt > 0) {
       s.phase = 'ready'
-      s.left = behavior.ready
+      s.left = attribute(o.kind, 'ready')
     } else s.phase = 'idle'
   }
-  if (s.phase === 'sprint') return behavior.sprintFactor
-  if (s.phase === 'recover') return behavior.recoveryFactor
+  if (s.phase === 'sprint') return attribute(o.kind, 'sprintFactor')
+  if (s.phase === 'recover') return attribute(o.kind, 'recoveryFactor')
   return 1
 }
 
@@ -271,7 +254,7 @@ export function leaveTraces(g: Game, before: Game['p']) {
       (o) =>
         o.ez === g.z &&
         o.special.phase === 'sleep' &&
-        nearby(g.floor, o.enemy, behavior.sneakRadius)(g.p),
+        nearby(g.floor, o.enemy, attribute(o.kind, 'sneakRadius'))(g.p),
     )
   )
     award(g, 'tiptoe')
@@ -302,11 +285,14 @@ export function leaveTraces(g: Game, before: Game['p']) {
   if (white) {
     g.motion.flour--
     if (
-      g.owners.some((o) => o.kind === 'detective' && o.ez === g.z && o.hunt > 0)
+      g.owners.some(
+        (o) =>
+          personality(o.kind) === 'detective' && o.ez === g.z && o.hunt > 0,
+      )
     )
       g.motion.floured = true
   }
-  if (white || g.owners.some((o) => o.kind === 'detective'))
+  if (white || g.owners.some((o) => personality(o.kind) === 'detective'))
     add(
       house.tracks,
       t.tracks * (g.quiet && !white ? behavior.quietLife : 1),
@@ -332,7 +318,7 @@ function latest(
 }
 
 export function track(g: Game, o: Owner, seen: boolean) {
-  if (o.kind !== 'detective') return
+  if (personality(o.kind) !== 'detective') return
   const s = o.special
   if (o.hunt > 0) s.escaped = true
   if (seen || o.heard > 0) {
@@ -346,7 +332,7 @@ export function track(g: Game, o: Owner, seen: boolean) {
     o.enemy,
     o.ez,
     s.trail,
-    behavior.trackRange,
+    attribute(o.kind, 'trackRange'),
   )
   if (found) {
     if (found.flour && s.escaped) g.motion.floured = true
@@ -386,7 +372,7 @@ export function leaving(g: Game) {
     award(g, 'unseen')
 }
 
-function jobs(f: Floor): [Job, number][] {
+function jobs(g: Game, f: Floor): [Job, number][] {
   const a = f.fun
   const options: [Job, number][] = []
   for (const n of f.peels) options.push(['peel', n])
@@ -395,7 +381,7 @@ function jobs(f: Floor): [Job, number][] {
   if (a.screen) options.push(['screen', f.tvSpots[0] ?? a.tv])
   if (a.ring) options.push(['ring', a.alarm])
   if (a.closed) options.push(['closed', a.door], ['closed', a.mate])
-  return options
+  return options.filter(([job]) => job && repairable(g.items, job))
 }
 
 function finishRepair(f: Floor, job: Job, n: number) {
@@ -442,7 +428,8 @@ export function intervention(
   seen: boolean,
   players: Game[],
 ) {
-  if (o.kind !== 'handyman' && o.kind !== 'grandma') return false
+  if (personality(o.kind) !== 'handyman' && personality(o.kind) !== 'grandma')
+    return false
   const s = o.special,
     f = g.floors[o.ez],
     here = cell(o.enemy.x, o.enemy.y)
@@ -454,7 +441,7 @@ export function intervention(
   if (s.phase === 'inspect' || s.phase === 'repair') {
     if (
       s.phase === 'repair' &&
-      !jobs(f).some(([job, n]) => job === s.job && n === s.focus)
+      !jobs(g, f).some(([job, n]) => job === s.job && n === s.focus)
     ) {
       stopWork(o)
       return false
@@ -463,13 +450,13 @@ export function intervention(
     if (s.left) return true
     if (s.phase === 'repair') finishRepair(f, s.job, s.focus)
     else {
-      s.cooldown = behavior.inspectCooldown
+      s.cooldown = attribute(o.kind, 'inspectCooldown')
       for (const p of players) {
         if (p.z !== o.ez || !p.hidden || !sameSpot(f, p.hidingSpot, s.focus))
           continue
         p.hidden = false
         p.hidingSpot = -1
-        p.message = 'Trouvé !'
+        p.message = MessageId.found
         p.flash = 1
         p.sound('alert')
         o.target = cell(p.p.x, p.p.y)
@@ -480,7 +467,7 @@ export function intervention(
     stopWork(o)
     return true
   }
-  if (o.kind === 'grandma') {
+  if (personality(o.kind) === 'grandma') {
     if (s.cooldown) return false
     const spot = [1, -1, W, -W]
       .map((d) => here + d)
@@ -488,10 +475,10 @@ export function intervention(
     if (spot === undefined) return false
     s.focus = spot
     s.phase = 'inspect'
-    s.left = timing(g.rules).inspection
+    s.left = ownerTiming(g.rules, o.kind, 'inspection')
   } else {
     // Approach a visible prop. Only the time spent next to it counts as repair.
-    const options = jobs(f).sort(
+    const options = jobs(g, f).sort(
       (a, b) => distance(o.enemy, pos(a[1])) - distance(o.enemy, pos(b[1])),
     )
     for (const [job, n] of options) {
@@ -512,7 +499,7 @@ export function intervention(
             )
           : d
       if (g.ray(o, angle, Math.min(g.sight, face)) + 1e-8 < face) continue
-      if (d > behavior.reach) {
+      if (d > attribute(o.kind, 'reach')) {
         if (Math.cos(o.angle - angle) <= Math.cos(g.beam)) continue
         o.goalZ = o.ez
         o.target = n
@@ -521,7 +508,7 @@ export function intervention(
       s.focus = n
       s.job = job
       s.phase = 'repair'
-      s.left = timing(g.rules).repair
+      s.left = ownerTiming(g.rules, o.kind, 'repair')
       break
     }
     if (s.phase !== 'repair') return false

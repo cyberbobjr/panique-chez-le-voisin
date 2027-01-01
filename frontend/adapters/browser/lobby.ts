@@ -1,3 +1,6 @@
+import { decodeFrame } from '../../application/feedback-codec.ts'
+import { GameResult } from '../../domain/feedback.ts'
+import { automatic } from '../../domain/houses.ts'
 import { showBriefing, closeBriefing, waitingBriefing } from './briefing'
 import { themeChoices, type Profile } from '../../domain/profile'
 import { report as renderReport } from './exploits'
@@ -11,11 +14,10 @@ import type { Rules } from '../../domain/rules'
 import type { PlayStyle } from '../../domain/duo'
 import { roomTicket } from '../storage/room'
 import { duelHud, objective, setDuel, showDuelResult } from './duel-view'
-import { t } from './i18n'
+import { t, modes, textKey, type TextKey } from './i18n'
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.querySelector<T>('#' + id)!
-const modes = ['Facile', 'Normal', 'Difficile', 'Défi', 'Surprises']
 const usageMode = (mode: number) => (mode === 4 ? 9 : mode + 4)
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const valid = (s: string) => /^[A-Z2-9]{6}$/.test(s)
@@ -42,10 +44,7 @@ export function lobby(
   const buttons = [
     ...panel.querySelectorAll<HTMLButtonElement>('#duoModes button'),
   ]
-  const labels = [...panel.querySelectorAll<HTMLElement>('[data-duo]')].map(
-    (e) => [e, e.textContent!.trim().replace(/\s+/g, ' ')] as const,
-  )
-  const sharedRules = rescue.textContent!.trim().replace(/\s+/g, ' ')
+  const labels = [...panel.querySelectorAll<HTMLElement>('[data-duo]')]
   let style: PlayStyle = 'coop'
   let match = '',
     playing = '',
@@ -83,16 +82,16 @@ export function lobby(
     scanner = undefined
     video.hidden = true
   }
-  function display(message: string, waiting = false, resume = false) {
+  function display(message: TextKey, waiting = false, resume = false) {
     closeBriefing()
     stopCamera()
     confirming = false
     quitButton.textContent = '✕'
-    quitButton.ariaLabel = t('Fermer')
+    quitButton.ariaLabel = t('button.close')
     ready.disabled = false
     back.hidden = true
     rescue.hidden = style === 'duel'
-    get('duoTitle').textContent = t('Jouer à deux')
+    get('duoTitle').textContent = t('room.play')
     get('duoReport').hidden = true
     get('invite').hidden = waiting
     get('waiting').hidden = !waiting || !!game
@@ -166,16 +165,16 @@ export function lobby(
     }
     const details = [
       t(themeChoices[profile.theme]),
-      t(profile.night ? '🌙 Nuit' : '☀️ Jour'),
+      t(profile.night ? 'time.night' : 'time.day'),
     ]
     if (duel) {
-      details.push([20, 40, 60, 0, 40][mode] + ' ' + t('pièces'))
+      details.push([20, 40, 60, 0, 40][mode] + ' ' + t('score.coins'))
     } else if (mode === 4) {
       const [previous, best] = records(profile.night)
       details.push(
-        t('Normal avec des événements'),
-        t('Dernier score') + ' ' + previous,
-        t('Record') + ' ' + best,
+        t('mode.surprisesHint'),
+        t('score.last') + ' ' + previous,
+        t('score.best') + ' ' + best,
       )
     }
     get('duoDetails').textContent =
@@ -201,8 +200,8 @@ export function lobby(
   function open() {
     style = 'coop'
     choose(mode)
-    get('duoTitle').textContent = t('Jouer à deux')
-    labels.forEach(([e, key]) => (e.textContent = t(key)))
+    get('duoTitle').textContent = t('room.play')
+    labels.forEach((e) => (e.textContent = t(textKey(e.dataset.duo))))
     display('')
   }
   function present(frame: DuoFrame, ready: boolean) {
@@ -237,10 +236,10 @@ export function lobby(
           ' · ' +
           preview.total +
           ' ' +
-          t('pièces'),
+          t('score.coins'),
         frame.duel
           ? objective(frame.rules)
-          : t('duel.common', preview.total) + ' ' + t(sharedRules),
+          : t('duel.common', preview.total) + ' ' + t('room.rules'),
       ].join('\n'),
     )
     if (ready) waitingBriefing()
@@ -299,7 +298,7 @@ export function lobby(
         frame.duel,
         seat,
         g.total,
-        other.z ? t('Étage') + ' ' + other.z : t('RDC'),
+        other.z ? t('floor.title') + ' ' + other.z : t('floor.short'),
       )
       pay(match, seat, frame.duel.earned)
     } else
@@ -307,11 +306,15 @@ export function lobby(
         (seat ? '①' : '②') +
         ' · ' +
         (captured
-          ? t('Tu es capturé !')
+          ? t('room.captured')
           : other.captured
-            ? t('À libérer') + ' · '
+            ? t('room.trapped') + ' · '
             : '') +
-        (captured ? '' : other.z ? t('Étage') + ' ' + other.z : t('RDC'))
+        (captured
+          ? ''
+          : other.z
+            ? t('floor.title') + ' ' + other.z
+            : t('floor.short'))
     if (panel.open && !frame.duel?.result) panel.close()
     if (changed) {
       playing = match
@@ -329,7 +332,7 @@ export function lobby(
         back.hidden = false
         back.textContent = t('duel.room')
         ready.disabled = !!rematch
-        ready.textContent = t(rematch ? 'En attente de ton ami…' : 'duel.again')
+        ready.textContent = t(rematch ? 'room.waiting' : 'duel.again')
       }
       return
     }
@@ -338,16 +341,16 @@ export function lobby(
       usage({
         mode: usageMode(frame.mode),
         event:
-          g.result === 'Attrapé !'
+          g.result === GameResult.caught
             ? 'caught'
-            : g.result === 'Temps écoulé !'
+            : g.result === GameResult.timeout
               ? 'timeout'
               : 'win',
       })
-      const result = t(g.result) + ' · ' + g.points + ' ' + t('points')
+      const result = t(g.result) + ' · ' + g.points + ' ' + t('score.points')
       if (g.cleared) {
         display('', true, true)
-        ready.textContent = t('Maison suivante ›')
+        ready.textContent = t('house.next')
       } else {
         disconnect()
         choose(mode)
@@ -364,10 +367,10 @@ export function lobby(
       retryUntil = Date.now() + windowMs
       deadline = window.setTimeout(() => {
         disconnect()
-        display('Salon fermé.')
+        display('room.closed')
       }, windowMs)
     }
-    display('Reconnexion…', true)
+    display('room.reconnecting', true)
     clearTimeout(retry)
     if (navigator.onLine)
       retry = window.setTimeout(
@@ -383,7 +386,7 @@ export function lobby(
     if (admitted) reconnect()
     else {
       disconnect()
-      display('Salon complet, expiré ou indisponible.')
+      display('room.unavailable')
     }
   }
   function connect(create = false, rejoining = false) {
@@ -393,7 +396,7 @@ export function lobby(
       token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
         b.toString(16).padStart(2, '0'),
       ).join('')
-      display('Connexion…', true)
+      display('room.connecting', true)
       get('waiting').hidden = true
     }
     const url = new URL('/api/room', location.href)
@@ -412,7 +415,7 @@ export function lobby(
       url.searchParams.set('style', style)
       url.searchParams.set('create', String(mode))
       url.searchParams.set('theme', String(profile.theme))
-      if (profile.theme === 6 && lastTheme() >= 0)
+      if (profile.theme === automatic && lastTheme() >= 0)
         url.searchParams.set('lastTheme', String(lastTheme()))
       url.searchParams.set('night', profile.night ? '1' : '0')
     }
@@ -441,17 +444,18 @@ export function lobby(
         style = msg.style
       }
       if (msg.preview) {
-        present(msg.preview, msg.ready)
+        present(decodeFrame(msg.preview), msg.ready)
         return
       }
       if (msg.frame) {
-        if (match === msg.match) receive(msg.frame, msg.rematch, msg.closed)
+        if (match === msg.match)
+          receive(decodeFrame(msg.frame), msg.rematch, msg.closed)
         return
       }
       if (msg.event === 'pause') {
-        display('Pause', true, true)
-        ready.textContent = t('Reprendre à deux')
-      } else if (msg.event === 'lost') display('Reconnexion…', true)
+        display('menu.pause', true, true)
+        ready.textContent = t('room.resume')
+      } else if (msg.event === 'lost') display('room.reconnecting', true)
       else if (typeof msg.seat === 'number') {
         if (retryUntil && game && !introducing)
           usage({ mode: usageMode(msg.mode), event: 'resume' })
@@ -477,7 +481,7 @@ export function lobby(
           location.origin + '/#duo=' + room,
           { width: 240, margin: 4 },
         )
-        display('En attente de ton ami…', true)
+        display('room.waiting', true)
       }
     }
     ws.onclose = (e) => {
@@ -486,17 +490,13 @@ export function lobby(
       socket = undefined
       if (admitted && e.code !== 1000 && e.code !== 1008) return reconnect()
       disconnect()
-      display(
-        e.code === 1000
-          ? 'Salon fermé.'
-          : 'Salon complet, expiré ou indisponible.',
-      )
+      display(e.code === 1000 ? 'room.closed' : 'room.unavailable')
     }
   }
   function join() {
     room = code.value.toUpperCase().trim()
     if (!valid(room)) {
-      status.textContent = t('Code invalide.')
+      status.textContent = t('room.invalid')
       return
     }
     connect()
@@ -562,7 +562,7 @@ export function lobby(
       await scanner.start()
     } catch {
       stopCamera()
-      status.textContent = t('Caméra indisponible. Entre le code.')
+      status.textContent = t('room.camera')
     }
   }
   const invite = location.hash.match(/^#duo=([A-Z2-9]{6})$/)

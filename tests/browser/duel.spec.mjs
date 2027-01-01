@@ -246,7 +246,7 @@ test('translated Duel setup fits phone and tablet in all six languages', async (
       [640, 360],
       [320, 568],
       [568, 320],
-    ][i]
+    ][i % 6]
     await page.setViewportSize({ width, height })
     await page.tap('#duo')
     await page.tap('#duel')
@@ -259,7 +259,7 @@ test('translated Duel setup fits phone and tablet in all six languages', async (
     for (const [index, n] of [20, 40, 60, 40].entries()) {
       await page.locator('#duoModes button:visible').nth(index).tap()
       await expect(page.locator('#duoDetails')).toContainText(
-        n + ' ' + t('pièces'),
+        n + ' ' + t('score.coins'),
       )
     }
     expect(

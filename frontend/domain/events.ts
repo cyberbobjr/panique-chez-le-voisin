@@ -1,11 +1,14 @@
+import { events, devices } from './catalog.generated.ts'
+import { fast } from './neighbors.ts'
 import { addDog, award } from './behavior.ts'
-import { cell, distance, pos, start, W, type Game } from './game.ts'
+import { cell, distance, pos, start, W } from './grid.ts'
+import type { Game } from './game.ts'
 import { addVacuum } from './placement.ts'
 import { settings } from './settings.ts'
 import { eventLimit } from './supplies.ts'
 import type { Decide } from './pickups.ts'
 
-export const eventKinds = ['blackout', 'rain', 'dog', 'clean', 'party'] as const
+export const eventKinds = Object.values(events).map((e) => e.id)
 export type EventKind = (typeof eventKinds)[number]
 export type Calendar = {
   kind: EventKind
@@ -19,16 +22,19 @@ export type Calendar = {
   darkFinish: boolean
   items: { z: number; n: number; taken: boolean; pop: number }[]
 }
+export function eventDuration(kind: EventKind, seconds: number) {
+  const duration = events[kind].duration
+  return duration === 'duration' ? seconds : duration
+}
 function options(g: Game) {
-  const { events } = settings(g)
+  const { events: flags } = settings(g)
   return eventKinds.filter(
     (kind, i) =>
-      events[i] &&
+      flags[i] &&
       !(
-        kind === 'dog' &&
-        (g.neighborhood.dog ||
-          g.owners.length > 2 ||
-          g.owners.some((o) => o.kind === 'athlete' || o.kind === 'detective'))
+        (events[kind].effect === 'dog' && g.neighborhood.dog) ||
+        g.owners.length > events[kind].maxOwners ||
+        (events[kind].excludeFast && g.owners.some((o) => fast(o.kind)))
       ),
   )
 }
@@ -110,10 +116,14 @@ function activate(g: Game, players: Game[]) {
   c.collected = 0
   g.sound('event')
   for (let z = 0; z < g.floors.length; z++) {
-    if (c.kind === 'blackout' || (c.kind === 'dog' && z)) break
+    if (
+      events[c.kind].effect === 'blackout' ||
+      (events[c.kind].effect === 'dog' && z)
+    )
+      break
     const free = places(g, z, players)
     const take = () => free.splice(random(free.length), 1)[0]
-    if (c.kind === 'dog') {
+    if (events[c.kind].effect === 'dog') {
       if (g.neighborhood.dog || free.length < 2) continue
       const gap = (n: number) =>
         Math.min(...players.map((p) => distance(p.p, pos(n))))
@@ -123,8 +133,10 @@ function activate(g: Game, players: Game[]) {
       const dog = g.neighborhood.dog as Game['neighborhood']['dog']
       if (dog) dog.p = pos(spawn)
       g.neighborhood.treat = take()
-    } else if (c.kind === 'clean') {
-      const existing = g.mechanisms[z].filter((m) => m.kind === 'vacuum').length
+    } else if (events[c.kind].effect === 'clean') {
+      const existing = g.mechanisms[z].filter(
+        (m) => devices[m.kind].effect === 'vacuum',
+      ).length
       const count =
         Math.min(4, Math.max(3, Math.floor(free.length / 35))) - existing
       for (let i = 0; i < count && free.length; i++) addVacuum(g, z, take())
@@ -143,13 +155,13 @@ function activate(g: Game, players: Game[]) {
 
 function cleanup(g: Game, players: Game[]) {
   const c = g.calendar
-  if (c.phase === 'active' && c.kind === 'dog') {
+  if (c.phase === 'active' && events[c.kind].effect === 'dog') {
     g.neighborhood.dog = null
     g.neighborhood.treat = -1
     g.neighborhood.scents.length = 0
     for (const p of players) p.kit.treat = false
   }
-  if (c.kind === 'clean')
+  if (events[c.kind].effect === 'clean')
     for (const list of g.mechanisms)
       for (let i = list.length - 1; i >= 0; i--)
         if (list[i].temporary) list.splice(i, 1)
@@ -158,7 +170,7 @@ function cleanup(g: Game, players: Game[]) {
 export function endEvents(players: Game[]) {
   const g = players[0],
     c = g.calendar
-  c.darkFinish = c.phase === 'active' && c.kind === 'blackout'
+  c.darkFinish = c.phase === 'active' && events[c.kind].effect === 'blackout'
   cleanup(g, players)
   c.phase = 'off'
   c.left = 0
@@ -189,7 +201,7 @@ export function advanceEvents(
       c.kind = pool[stream(g.seed, ++c.serial)(pool.length)]
       c.phase = 'warning'
       c.left += cfg.warning
-      c.duration = c.kind === 'rain' ? 15 : cfg.duration
+      c.duration = eventDuration(c.kind, cfg.duration)
       g.sound('warning')
     } else if (c.phase === 'warning') {
       c.left += c.duration
@@ -225,8 +237,11 @@ export function advanceEvents(
     item.pop = 0.5
     c.earned += cfg.reward
     if (decide) players[winner].bonusCoins += cfg.reward
-    if (++c.collected >= 3)
-      award(g, c.kind === 'rain' ? 'pockets' : 'birthday')
-    g.sound(c.kind === 'rain' ? 'bonus' : 'pop')
+    award(
+      g,
+      events[c.kind].effect === 'rain' ? 'pockets' : 'birthday',
+      ++c.collected,
+    )
+    g.sound(events[c.kind].sound)
   }
 }

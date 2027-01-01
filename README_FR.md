@@ -134,6 +134,8 @@ Le projet est écrit en TypeScript, avec Three.js pour le rendu et un secours Ca
 
 | Dossier | Rôle |
 | --- | --- |
+| [`content/`](docs/CATALOGS.md) | Un fichier typé par élément du jeu avec ses règles, ses références visuelles et ses clés de traduction |
+| [`content/i18n/`](content/i18n/) | Un fichier JSON par langue pour le jeu, les catalogues, le pilotage et le diagnostic local |
 | `frontend/domain/` | Règles, génération des maisons et profil, sans dépendance au navigateur |
 | `frontend/application/` | Sessions, records, sauvegardes et contrats externes |
 | `frontend/adapters/` | Interface, entrées, rendu, son, traductions et stockage local |

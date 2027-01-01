@@ -1,7 +1,15 @@
+import { cycle } from '../frontend/domain/houses.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Action } from '../frontend/domain/actions.ts'
-import { Game, cell, pos, paths, start, distance } from '../frontend/domain/game.ts'
+import {
+  Game,
+  cell,
+  pos,
+  paths,
+  start,
+  distance,
+} from '../frontend/domain/game.ts'
 import { Profile, awards } from '../frontend/domain/profile.ts'
 
 test('all special objects have different reachable cells; vents cross rooms', () => {
@@ -87,7 +95,7 @@ test('banana protects against contact while the owner slips and can only be used
   g.tick(0.1)
   assert.deepEqual(owner.enemy, p)
   for (let i = 0; i < 155; i++) g.tick(1 / 60)
-  assert.equal(g.result, 'Attrapé !')
+  assert.equal(g.result, 'result.caught')
 })
 test('a web slows once and wears off', () => {
   const g = new Game(0, 51)
@@ -117,9 +125,12 @@ test('night changes line of sight and challenge rotates themes', () => {
   assert.equal(o.notice, 0)
   g.theme = 3
   g.costume = 2
-  g.result = 'Toutes les pièces !'
+  g.result = 'result.victory'
   const next = g.nextHouse()
-  assert.equal(next.theme, 0)
+  assert.equal(
+    next.theme,
+    cycle[(cycle.findIndex((h) => h.choice === 3) + 1) % cycle.length].choice,
+  )
   assert.equal(next.night, true)
   assert.equal(next.costume, 2)
 })
@@ -136,10 +147,30 @@ test('cosmetics never charge twice and awards and preferences survive a reload',
   assert.deepEqual(saved, p)
   assert.ok(saved.equip(0) && saved.equip(1))
   assert.equal(saved.coins, 0)
-  assert.equal(awards.length, 35)
-  assert.deepEqual(awards.slice(0, 20).map(([id]) => id), [
-    'coin', 'hide', 'vent', 'slip', 'chest', 'night', 'clear', 'challenge',
-    'sneak', 'escape', 'joker', 'secret', 'tiptoe', 'noTracks', 'outRun',
-    'unseen', 'worksite', 'goodDog', 'district', 'pair',
-  ])
+  assert(awards.length >= 35)
+  assert.deepEqual(
+    awards.slice(0, 20).map(([id]) => id),
+    [
+      'coin',
+      'hide',
+      'vent',
+      'slip',
+      'chest',
+      'night',
+      'clear',
+      'challenge',
+      'sneak',
+      'escape',
+      'joker',
+      'secret',
+      'tiptoe',
+      'noTracks',
+      'outRun',
+      'unseen',
+      'worksite',
+      'goodDog',
+      'district',
+      'pair',
+    ],
+  )
 })

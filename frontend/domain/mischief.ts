@@ -1,14 +1,13 @@
+import { milestones } from './achievements.ts'
+import { missions as dailies } from './catalog.generated.ts'
 import { Action, type ActionId, type Interaction } from './actions.ts'
 import type { Game } from './game.ts'
 import { alert, wakeDog } from './behavior.ts'
 
 // Saves store the mission index. Keep this order stable.
-export const missions = [
-  'mission.coins',
-  'mission.hides',
-  'mission.tricks',
-  'mission.trap',
-] as const
+const objectives = Object.values(dailies)
+export const missions = objectives.map((e) => `mission.${e.id}` as const)
+
 export const daily = (time: number) =>
   Math.floor(time / 86400000) % missions.length
 export function newFeats() {
@@ -17,12 +16,12 @@ export function newFeats() {
 export type Feats = ReturnType<typeof newFeats>
 export function goals(f: Feats, score: number) {
   const keys: string[] = []
-  if ([score >= 10, f.hides >= 2, f.tricks >= 3, f.traps >= 1][f.mission])
+  const counts = { ...f, score }
+  const objective = objectives[f.mission]
+  if (objective && counts[objective.signal] >= objective.threshold)
     keys.push('daily')
-  if (f.hides >= 2) keys.push('sneak')
-  if (f.escapes >= 1) keys.push('escape')
-  if (f.tricks >= 3) keys.push('joker')
-  if (f.treasures >= 1) keys.push('secret')
+  for (const entry of milestones)
+    if (counts[entry.signal] >= entry.threshold) keys.push(entry.id)
   return keys
 }
 
@@ -70,40 +69,64 @@ export function trick(g: Game, n: number): Interaction {
   const f = g.floor.fun
   if (n === f.gold) return Action.takeTreasure
   if ((n === f.tv || g.floor.tvSpots.includes(n)) && !f.screen)
-    return Action.turnOnTv
-  if (n === f.alarm && !f.ring) return Action.setAlarm
-  if (n === f.box) return Action.wearBox
-  if (n === f.soap && !g.kit.soap) return Action.takeSoap
-  if (n === f.toy && !g.kit.toy) return Action.takeToy
-  if ((n === f.door || n === f.mate) && !f.closed) return Action.closeDoor
+    return Action[g.items.tv.use]
+  if (n === f.alarm && !f.ring) return Action[g.items.alarm.use]
+  if (n === f.box) return Action[g.items.box.use]
+  for (const item of [g.items.soap, g.items.toy]) {
+    const key = item.inventory
+    if (n === f[key] && !g.kit[key]) return Action[item.pickup]
+  }
+  if ((n === f.door || n === f.mate) && !f.closed)
+    return Action[g.items.door.use]
   return ''
 }
 
 export function drop(g: Game, n: number): Interaction {
   const f = g.floor.fun
   if (n === f.decoy || n === f.puddle || g.floor.peels.has(n)) return ''
-  if (g.kit.toy && f.decoy < 0) return Action.dropToy
-  if (g.kit.soap && f.puddle < 0) return Action.spreadSoap
+  if (g.kit.toy && f.decoy < 0) return Action[g.items.toy.use]
+  if (g.kit.soap && f.puddle < 0) return Action[g.items.soap.use]
   return ''
 }
 
-function attract(g: Game, z: number, n: number) {
-  wakeDog(g, z, n, 6)
+function attract(g: Game, z: number, n: number, radius: number) {
+  wakeDog(g, z, n, radius)
   for (const o of g.owners) if (o.ez === z) alert(o, n)
+}
+
+export function propSound(g: Game, what: ActionId) {
+  for (const item of Object.values(g.items)) {
+    if (!('sound' in item)) continue
+    if (
+      what === Action[item.use] ||
+      ('pickup' in item && what === Action[item.pickup]) ||
+      ('release' in item && what === Action[item.release])
+    )
+      return item.sound
+  }
+  return 'action'
 }
 
 export function perform(g: Game, n: number, what: ActionId) {
   const f = g.floor.fun
+  for (const item of [g.items.soap, g.items.toy]) {
+    if (what === Action[item.pickup]) {
+      g.kit[item.inventory] = true
+      f[item.inventory] = -1
+      return true
+    }
+    if (what === Action[item.use]) g.kit[item.inventory] = false
+  }
   switch (what) {
     case Action.turnOnTv:
-      f.screen = 6
-      attract(g, g.z, g.floor.tvSpots[0] ?? f.tv)
+      f.screen = g.items.tv.seconds
+      attract(g, g.z, g.floor.tvSpots[0] ?? f.tv, g.items.tv.wake)
       break
     case Action.setAlarm:
-      f.ring = 3
+      f.ring = g.items.alarm.seconds
       break
     case Action.closeDoor:
-      f.closed = 2.5
+      f.closed = g.items.door.seconds
       break
     case Action.wearBox:
       g.kit.box = true
@@ -111,29 +134,19 @@ export function perform(g: Game, n: number, what: ActionId) {
     case Action.leaveBox:
       g.kit.box = false
       return true
-    case Action.takeSoap:
-      g.kit.soap = true
-      f.soap = -1
-      return true
-    case Action.takeToy:
-      g.kit.toy = true
-      f.toy = -1
-      return true
     case Action.dropToy:
-      g.kit.toy = false
       f.decoy = n
       break
     case Action.spreadSoap:
-      g.kit.soap = false
       f.puddle = n
       f.victims = 0
-      f.bubbles = 8
+      f.bubbles = g.items.soap.lifetime
       break
     case Action.takeTreasure:
       f.gold = -1
       g.feats.treasures++
-      g.bonusCoins += 10
-      g.onReward('treasure', 10)
+      g.bonusCoins += g.items.treasure.reward
+      g.onReward('treasure', g.items.treasure.reward)
       return true
     default:
       return false
@@ -147,20 +160,11 @@ export function advanceProps(g: Game, dt: number) {
   for (const [z, floor] of g.floors.entries()) {
     const f = floor.fun
     if (f.ring && f.ring <= dt) {
-      attract(g, z, f.alarm)
+      attract(g, z, f.alarm, g.items.alarm.wake)
       if (z === g.z) g.sound('bonus')
     }
     for (const k of ['ring', 'screen', 'closed', 'bubbles'] as const)
       if (f[k]) f[k] = Math.max(0, f[k] - dt)
     if (!f.bubbles) f.puddle = -1
   }
-}
-
-export function soaped(g: Game, owner: Game['owners'][number], n: number) {
-  const f = g.floors[owner.ez].fun
-  if (f.puddle !== n) return false
-  const bit = 1 << g.owners.indexOf(owner)
-  if (f.victims & bit) return false
-  f.victims |= bit
-  return true
 }

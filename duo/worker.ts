@@ -1,3 +1,5 @@
+import { encodeFrame } from '../frontend/application/feedback-codec.ts'
+import { isChoice, isHouse } from '../frontend/domain/houses.ts'
 import { daily } from '../frontend/domain/mischief.ts'
 import {
   Duo,
@@ -178,7 +180,8 @@ export class Room {
       if (
         mode === null ||
         !/^[0-4]$/.test(mode) ||
-        !/^[0-6]$/.test(theme) ||
+        !/^(0|[1-9]\d*)$/.test(theme) ||
+        !isChoice(Number(theme)) ||
         (style !== 'coop' && style !== 'duel') ||
         (style === 'duel' && mode === '3')
       )
@@ -197,7 +200,9 @@ export class Room {
           style,
           rules,
           params.get('night') === '1',
-          /^[0-5]$/.test(last) ? Number(last) : -1,
+          /^(0|[1-9]\d*)$/.test(last) && isHouse(Number(last))
+            ? Number(last)
+            : -1,
         ),
       )
     } else if (mode !== null || style !== null)
@@ -380,14 +385,17 @@ export class Room {
 
   private present() {
     for (let i = 0; i < 2; i++)
-      this.send(i, { preview: this.game!.frame(i, true), ready: this.ready[i] })
+      this.send(i, {
+        preview: encodeFrame(this.game!.frame(i, true)),
+        ready: this.ready[i],
+      })
   }
 
   private sendFrames() {
     const game = this.game!
     this.sockets.forEach((s, i) => {
       if (s?.readyState !== 1) return
-      const frame = game.frame(i)
+      const frame = encodeFrame(game.frame(i))
       this.send(
         i,
         game.duel?.result

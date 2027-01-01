@@ -1,3 +1,4 @@
+import { GameResult } from './feedback.ts'
 import { animals, costumes } from './profile.ts'
 import { Game, distance, cell, paths } from './game.ts'
 import type { Rules } from './rules.ts'
@@ -51,7 +52,15 @@ export class Duo {
     this.mode = mode
     this.style = style
     if (style === 'duel') lead = duelLead(mode, rules, lead)
-    const guest = new Game(mode, lead.seed, lead.round, lead.bank, lead.rules, [], lead.theme)
+    const guest = new Game(
+      mode,
+      lead.seed,
+      lead.round,
+      lead.bank,
+      lead.rules,
+      [],
+      lead.theme,
+    )
     guest.floors = lead.floors
     guest.feats = lead.feats
     guest.owners = lead.owners
@@ -61,11 +70,12 @@ export class Duo {
     guest.night = lead.night
     lead.setPeer(guest)
     guest.setPeer(lead)
-    for (const g of [lead, guest]) g.sound = (name) => {
-      if (['step','coin','action','slip'].includes(name)) return
-      for (const queue of this.sounds)
-        if (queue.length < 6 && !queue.includes(name)) queue.push(name)
-    }
+    for (const g of [lead, guest])
+      g.sound = (name) => {
+        if (['step', 'coin', 'action', 'slip'].includes(name)) return
+        for (const queue of this.sounds)
+          if (queue.length < 6 && !queue.includes(name)) queue.push(name)
+      }
     guest.costume = 3
     this.players = [lead, guest]
     if (style === 'duel') this.duel = new Duel(this.players, this.captured)
@@ -112,7 +122,7 @@ export class Duo {
     if (a.result) return
     a.time = Math.max(0, a.time - dt)
     if (!a.time) {
-      a.result = b.result = 'Temps écoulé !'
+      a.result = b.result = GameResult.timeout
       endEvents(this.players)
       return
     }
@@ -144,8 +154,8 @@ export class Duo {
     this.players.forEach((g, i) => {
       if (g.caught) this.captured[i] = true
     })
-    if (this.captured.every(Boolean)) a.result = b.result = 'Attrapé !'
-    else if (a.score === a.total) a.result = b.result = 'Toutes les pièces !'
+    if (this.captured.every(Boolean)) a.result = b.result = GameResult.caught
+    else if (a.score === a.total) a.result = b.result = GameResult.victory
     if (a.result) endEvents(this.players)
   }
   frame(i: number, preview = false) {
@@ -183,8 +193,11 @@ export class Duo {
       bank: g.bank,
       rules: g.rules,
       self: {
+        ...(g.powerSources && { powerSources: g.powerSources }),
         calendar: g.calendar,
-        mechanisms: preview ? g.mechanisms : g.mechanisms.map((list,z)=>z === g.z ? list : []),
+        mechanisms: preview
+          ? g.mechanisms
+          : g.mechanisms.map((list, z) => (z === g.z ? list : [])),
         motion: g.motion,
         night: g.night,
         feats: g.feats,

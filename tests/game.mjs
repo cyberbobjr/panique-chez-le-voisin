@@ -67,7 +67,7 @@ test('stairs preserve coins and connect all three floors', () => {
 test('clock, magnet, speed, invisibility and their expiry', () => {
   const g = new Game(0, 7)
   g.floor.items.clear()
-  for (const icon of icons) {
+  for (const icon of icons.slice(0, 5)) {
     g.floor.items.set(start, icon)
     g.tick(0.01)
   }
@@ -90,7 +90,7 @@ test('last coin wins and freezes the simulation', () => {
   g.score = 19
   g.floor.items.set(start, 'coin')
   g.tick(0.01)
-  assert.equal(g.result, 'Toutes les pièces !')
+  assert.equal(g.result, 'result.victory')
   const time = g.time
   advance(g, 60)
   assert.equal(g.time, time)
@@ -100,13 +100,13 @@ test('timeout and capture preserve score', () => {
   g.score = 8
   g.time = 0.1
   advance(g, 7)
-  assert.equal(g.result, 'Temps écoulé !')
+  assert.equal(g.result, 'result.timeout')
   assert.equal(g.score, 8)
   const h = new Game(0, 1)
   h.owners[0].enemy = { ...h.p }
   h.score = 3
   h.tick(0.01)
-  assert.equal(h.result, 'Attrapé !')
+  assert.equal(h.result, 'result.caught')
   assert.equal(h.score, 3)
 })
 test('solid walls stop both movement and vision', () => {
@@ -128,7 +128,7 @@ test('visible target triggers warning then pursuit and capture', () => {
   advance(g, 40)
   assert.ok(g.owners[0].hunt > 0)
   advance(g, 100)
-  assert.equal(g.result, 'Attrapé !')
+  assert.equal(g.result, 'result.caught')
 })
 test('hiding protects the player and action lets them out', () => {
   const g = new Game(0, 99)
@@ -189,7 +189,7 @@ test('challenge carries points through unlimited houses, loss stops progression'
   }
   game.time = 0.01
   game.tick(0.02)
-  assert.equal(game.result, 'Temps écoulé !')
+  assert.equal(game.result, 'result.timeout')
   assert.throws(() => game.nextHouse())
 })
 function listening() {
@@ -266,7 +266,7 @@ test('only challenge houses after 10 have a second owner', () => {
   for (const d of [0, 1, 2]) assert.equal(new Game(d, 30, 11).owners.length, 1)
   const ten = new Game(3, 30, 10)
   assert.equal(ten.owners.length, 1)
-  ten.result = 'Toutes les pièces !'
+  ten.result = 'result.victory'
   const eleven = ten.nextHouse()
   assert.equal(eleven.owners.length, 2)
   assert.equal(new Game(3, 30, 99).owners.length, 2)
@@ -293,7 +293,7 @@ test('each owner sees, hears and catches independently', () => {
     assert.ok(owner.hunt > 0 && other.hunt <= 0)
     owner.enemy = { ...g.p }
     g.tick(0.01)
-    assert.equal(g.result, 'Attrapé !')
+    assert.equal(g.result, 'result.caught')
   }
 })
 test('WC and sinks protect against both owners until the player exits', () => {

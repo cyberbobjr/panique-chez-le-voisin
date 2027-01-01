@@ -2311,12 +2311,12 @@ main {
   image-rendering: pixelated;
   filter: none;
 }
-:is(#goods.album, #houseCast) [data-kind='sleeper'] { --accent: #b6a4ff; }
-:is(#goods.album, #houseCast) [data-kind='detective'] { --accent: #ffb463; }
-:is(#goods.album, #houseCast) [data-kind='athlete'] { --accent: #ff8177; }
-:is(#goods.album, #houseCast) [data-kind='grandma'] { --accent: #ffa5bb; }
-:is(#goods.album, #houseCast) [data-kind='handyman'] { --accent: #6de0ca; }
-:is(#goods.album, #houseCast) [data-kind='dog'] { --accent: #ffce43; }
+:is(#goods.album, #houseCast) [data-style='sleeper'] { --accent: #b6a4ff; }
+:is(#goods.album, #houseCast) [data-style='detective'] { --accent: #ffb463; }
+:is(#goods.album, #houseCast) [data-style='athlete'] { --accent: #ff8177; }
+:is(#goods.album, #houseCast) [data-style='grandma'] { --accent: #ffa5bb; }
+:is(#goods.album, #houseCast) [data-style='handyman'] { --accent: #6de0ca; }
+:is(#goods.album, #houseCast) [data-style='dog'] { --accent: #ffce43; }
 #goods.album .mystery {
   --paper: #0e2551;
   --accent: #4365a3;

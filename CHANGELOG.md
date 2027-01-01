@@ -6,6 +6,18 @@ Versions before 1.7.0 were reconstructed from archived guides, screenshots and d
 
 ## [Unreleased]
 
+## [1.9.1] - 2027-01-01 · In your language
+
+### Changed
+
+- Game content now uses one typed file per entry across twelve families. The game, room server and control panel discover variants during development and builds. Definitions use stable translation keys for labels, descriptions and hints.
+- Each language has a single JSON file for the game, catalog, control panel and local diagnostics. The language picker discovers new files automatically.
+
+### Compatibility
+
+- Solo and co-op now use stable result and notification IDs internally. Older saves and room messages retain their original format.
+- Existing saves, settings columns, seeded layouts, purchases and Duel rules retain their original identities. Choice 6 remains automatic. Appended variants can record layout limits and active timer sources without a schema migration.
+
 ## [1.9.0] - 2026-12-31 · Les inséparables
 
 ### Added

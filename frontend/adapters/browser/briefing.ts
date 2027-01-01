@@ -1,50 +1,13 @@
+import { residents, devices } from './catalog.generated.ts'
 import type { Game } from '../../domain/game'
-import type { Kind } from '../../domain/neighbors'
-import { themes, type Profile } from '../../domain/profile'
+import { tracker, type Kind } from '../../domain/neighbors'
+import { themeChoices, type Profile } from '../../domain/profile'
 import { portrait } from './art'
 import { houseBadge, mechanismBadge } from './house-art'
 import { t } from './i18n'
 
-const guide: Record<Kind, [name: string, trait: string, tip: string]> = {
-  classic: [
-    'Le voisin',
-    'Il te poursuit dès qu’il te voit.',
-    'File derrière un mur !',
-  ],
-  sleeper: [
-    'Le dormeur',
-    'Un bruit suffit à le réveiller.',
-    'Marche doucement pendant sa sieste.',
-  ],
-  detective: [
-    'Le détective',
-    'Il suit tes empreintes.',
-    'Cache-toi le temps qu’elles disparaissent.',
-  ],
-  athlete: [
-    'Le sportif',
-    'Il fonce puis reprend son souffle.',
-    'Profite de sa pause pour filer !',
-  ],
-  grandma: [
-    'La mamie',
-    'Elle vérifie les cachettes.',
-    'Au signal, sors vite de ta cachette !',
-  ],
-  handyman: [
-    'Le bricoleur',
-    'Il désamorce tes pièges.',
-    'Ramasse des pièces pendant qu’il travaille.',
-  ],
-  dog: [
-    'Le chien pisteur',
-    'Il te flaire et aboie pour prévenir les voisins.',
-    'Donne-lui une friandise pour le distraire !',
-  ],
-}
-
 export function neighborName(kind: Kind) {
-  return t(guide[kind][0])
+  return t(residents[kind].name)
 }
 
 // Reuse the same portraits and advice in the album and before a house starts.
@@ -69,24 +32,21 @@ export function showNeighbors(
     list.append(entry)
     if (stats && !stats.met) {
       entry.classList.add('mystery')
-      name.textContent = t('À découvrir')
+      name.textContent = t('album.unknown')
       portrait(canvas, kind, 0, true)
       continue
     }
     entry.dataset.kind = kind
+    entry.dataset.style = residents[kind].style
     portraits.push({ canvas, kind })
     name.textContent = neighborName(kind)
-    const [, trait, tip] = guide[kind]
+    const { trait, tip } = residents[kind]
     const advice = document.createElement('p')
     advice.textContent = t(tip)
     info.append(t(trait), advice)
     if (stats) {
       const counts = document.createElement('small')
-      counts.textContent = t(
-        'Rencontres {0} · Victoires {1}',
-        stats.met,
-        stats.won,
-      )
+      counts.textContent = t('album.stats', stats.met, stats.won)
       info.append(counts)
     }
   }
@@ -119,7 +79,7 @@ export function closeBriefing() {
 
 export function waitingBriefing() {
   begin.disabled = true
-  begin.textContent = t('En attente de ton ami…')
+  begin.textContent = t('room.waiting')
 }
 
 export function showBriefing(
@@ -134,17 +94,22 @@ export function showBriefing(
   rules.hidden = !objective
   rules.textContent = objective
   const cast: Kind[] = g.owners.map((owner) => owner.kind)
-  if (g.neighborhood.dog) cast.push('dog')
-  const heading = [t(g.secret ? 'Maison secrète' : 'Maison') + ' ' + (g.round || 1)]
-  if (g.round) heading.unshift(t('Défi'))
-  if (g.mode === 4) heading.unshift(t('Surprises'))
-  if (duo) heading.unshift(t('Jouer à deux'))
+  if (g.neighborhood.dog) cast.push(tracker.id)
+  const heading = [
+    t(g.secret ? 'house.secret' : 'house.title') + ' ' + (g.round || 1),
+  ]
+  if (g.round) heading.unshift(t('mode.challenge'))
+  if (g.mode === 4) heading.unshift(t('mode.surprises'))
+  if (duo) heading.unshift(t('room.play'))
   panel.querySelector('#houseTitle')!.textContent = heading.join(' · ')
-  panel.querySelector('#briefTitle')!.textContent = t(themes[g.theme]).split(' ').slice(1).join(' ')
+  panel.querySelector('#briefTitle')!.textContent = t(themeChoices[g.theme])
+    .split(' ')
+    .slice(1)
+    .join(' ')
   panel.querySelector('#houseEvents')!.textContent =
-    g.calendar.phase === 'off' ? '' : '🎈 ' + t('Des surprises en chemin !')
+    g.calendar.phase === 'off' ? '' : '🎈 ' + t('event.upcoming')
   houseBadge(panel.querySelector<HTMLCanvasElement>('#houseBadge')!, g.theme)
-  const present = new Set<string>()
+  const present = new Set<keyof typeof devices | 'sleepDog'>()
   for (const floor of g.mechanisms)
     for (const item of floor) present.add(item.kind)
   if (g.neighborhood.dog?.phase === 'sleep') present.add('sleepDog')
@@ -156,16 +121,16 @@ export function showBriefing(
     const icon = document.createElement('canvas')
     icon.width = icon.height = 56
     icon.setAttribute('aria-hidden', 'true')
-    mechanismBadge(icon, kind === 'sleepDog' ? 'sleep' : kind)
-    row.append(icon, t('mech.' + kind))
+    mechanismBadge(icon, kind === 'sleepDog' ? 'sleep' : devices[kind].style)
+    row.append(icon, t(`mech.${kind}`))
     list.append(row)
   }
-  panel.querySelector('#castTitle')!.textContent = t('Qui habite ici ?')
+  panel.querySelector('#castTitle')!.textContent = t('briefing.cast')
   stop = showNeighbors(panel.querySelector<HTMLElement>('#houseCast')!, cast)
   begin.disabled = false
-  begin.textContent = t('Commencer')
+  begin.textContent = t('briefing.start')
   begin.onclick = start
-  leave.textContent = t('Menu')
+  leave.textContent = t('button.menu')
   leave.onclick = cancel
   panel.oncancel = (event) => {
     event.preventDefault()

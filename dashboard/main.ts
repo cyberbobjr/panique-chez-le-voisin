@@ -14,7 +14,14 @@ import { houseControls } from './houses.ts'
 import { duelControls } from './duel.ts'
 import { validSettings } from '../frontend/domain/settings.ts'
 import { validBalance } from '../frontend/domain/neighbors.ts'
-import { t } from './translations.ts'
+import {
+  t,
+  dashboardKey,
+  translatePage,
+  usageTitle,
+  modeTitle,
+  type DashboardKey,
+} from './translations.ts'
 
 type Stats = Usage & { day: string; total: number }
 type Dashboard = {
@@ -42,13 +49,12 @@ if (location.origin === 'http://127.0.0.1:8794') {
 }
 let data: Dashboard
 let dirty = false
-const inform = (key: string) => {
+const inform = (key: DashboardKey) => {
   status.textContent = t(key)
   status.scrollIntoView({ block: 'nearest' })
 }
-for (const el of document.querySelectorAll<HTMLElement>('[data-t],h1'))
-  el.textContent = t(el.textContent!.trim().replace(/\s+/g, ' '))
-speed.ariaLabel = t('Vitesse de poursuite')
+translatePage('admin.title')
+speed.ariaLabel = t('stages.speed')
 function statistics() {
   void showTraffic(get<HTMLSelectElement>('#days').value)
   const cutoff = new Date(
@@ -69,23 +75,22 @@ function statistics() {
   const tiles = get('#tiles')
   tiles.replaceChildren()
   for (const [label, total] of Object.entries({
-    Départs: sum('start'),
-    Reprises: sum('resume'),
-    Victoires: sum('win'),
-    'Pseudos actifs': data.profiles,
+    'stats.starts': sum('start'),
+    'stats.resumes': sum('resume'),
+    'stats.wins': sum('win'),
+    'stats.active': data.profiles,
   })) {
     const box = document.createElement('div'),
       n = document.createElement('strong')
     n.textContent = String(total)
-    box.append(t(label), n)
+    box.append(t(dashboardKey(label)), n)
     tiles.append(box)
   }
   const table = get<HTMLTableSectionElement>('#games tbody')
   table.replaceChildren()
-  const modes = ['Facile', 'Normal', 'Difficile', 'Défi']
-  ;[...modes, ...modes, 'Surprises','Surprises'].forEach((name, mode) => {
+  for (let mode = 0; mode < 10; mode++) {
     const row = table.insertRow()
-    row.insertCell().textContent = (mode >= 4 && mode !== 8 ? '② ' : '') + t(name)
+    row.insertCell().textContent = usageTitle(mode)
     for (const event of [
       'start',
       'resume',
@@ -94,13 +99,18 @@ function statistics() {
       'timeout',
     ] as const)
       row.insertCell().textContent = String(sum(event, mode))
-  })
+  }
 }
 get('#days').onchange = statistics
 function add(stage: Stage) {
   const row = document.createElement('div')
   row.className = 'stage'
-  function number(title: string, value: number, min: number, max: number) {
+  function number(
+    title: DashboardKey,
+    value: number,
+    min: number,
+    max: number,
+  ) {
     const label = document.createElement('label')
     const input = document.createElement('input')
     Object.assign(input, { type: 'number', required: true, min, max, value })
@@ -108,13 +118,13 @@ function add(stage: Stage) {
     row.append(label)
     return input
   }
-  const start = number('Dès la maison', stage.from, 1, 9999)
+  const start = number('stages.from', stage.from, 1, 9999)
   start.readOnly = !rows.children.length
-  number('Propriétaires', stage.owners, 1, 8)
-  number('Durée (s)', stage.seconds, 15, 1800)
+  number('stages.owners', stage.owners, 1, 8)
+  number('stages.duration', stage.seconds, 15, 1800)
   const remove = document.createElement('button')
   remove.textContent = '✕'
-  remove.ariaLabel = t('Retirer le palier')
+  remove.ariaLabel = t('stages.remove')
   remove.type = 'button'
   remove.disabled = start.readOnly
   remove.onclick = () => {
@@ -135,27 +145,28 @@ function stages() {
 get('#add').onclick = () => {
   const list = stages(),
     last = list[list.length - 1]
-  if (list.length >= 100 || last.from >= 9999) return inform('Limite atteinte.')
+  if (list.length >= 100 || last.from >= 9999) return inform('admin.limit')
   add({ ...last, from: last.from + 1 })
   dirty = true
   rows.lastElementChild!.querySelector('input')!.focus()
 }
 speed.oninput = () => (get('output').textContent = speed.value + ' %')
 form.oninput = () => (dirty = true)
-const controls = ['Facile', 'Normal', 'Difficile', 'Surprises'].map((name) => {
+const controls = [0, 1, 2, 4].map((mode) => {
+  const name = modeTitle(mode)
   const row = get<HTMLTableSectionElement>('#balance tbody').insertRow()
-  row.insertCell().textContent = t(name)
-  function field(key: string, min: number, max: number) {
+  row.insertCell().textContent = name
+  function field(key: DashboardKey, min: number, max: number) {
     const input = document.createElement('input')
     Object.assign(input, { type: 'number', min, max, required: true })
-    input.ariaLabel = t(name) + ' · ' + t(key)
+    input.ariaLabel = name + ' · ' + t(key)
     row.insertCell().append(input)
     return input
   }
   return {
-    owners: field('Propriétaires', 1, 8),
-    seconds: field('Durée (s)', 15, 1800),
-    chasePercent: field('Poursuite (%)', 25, 200),
+    owners: field('stages.owners', 1, 8),
+    seconds: field('stages.duration', 15, 1800),
+    chasePercent: field('balance.chase', 25, 200),
   }
 })
 const neighbors = neighborControls()
@@ -181,7 +192,7 @@ get('#default').onclick = () => {
   dirty = true
 }
 async function load() {
-  if (dirty && !confirm(t('Abandonner les changements ?'))) return
+  if (dirty && !confirm(t('admin.discard'))) return
   fieldset.disabled = true
   try {
     const res = await fetch('/pilotage/data', { cache: 'no-store' })
@@ -196,16 +207,16 @@ async function load() {
       p.textContent = '#' + item.revision + ' · ' + item.updated + ' UTC'
       log.append(p)
     }
-    if (!data.history.length) log.textContent = t('Valeurs d’origine')
+    if (!data.history.length) log.textContent = t('admin.defaults')
     dirty = false
     fieldset.disabled = data.role !== 'admin'
     get('#content').hidden = false
     status.textContent =
-      t(fieldset.disabled ? 'Lecture seule' : 'Réglages actifs') +
+      t(fieldset.disabled ? 'admin.readOnly' : 'admin.live') +
       ' · #' +
       data.revision
   } catch {
-    inform('Accès ou serveur indisponible.')
+    inform('admin.unavailable')
   }
 }
 cloudflareLinks()
@@ -220,19 +231,17 @@ form.onsubmit = async (e) => {
   const rules = {
     chasePercent: speed.valueAsNumber,
     stages: stages(),
-    modes: modes.slice(0,3),
+    modes: modes.slice(0, 3),
     surprises: modes[3],
     duel: duel.read(),
     houses: houses.read(),
     neighbors: neighbors.read(),
   }
   if (!validDuelSettings(rules.duel)) return inform('duel.invalid')
-  if (!validSettings(rules.houses)) return inform('Vérifie les poids des maisons et les paliers.')
-  if (!validBalance(rules.neighbors))
-    return inform('Active au moins un voisin par mode dès la première maison.')
-  if (!validRules(rules))
-    return inform('Les maisons doivent être en ordre croissant.')
-  if (!confirm(t('Appliquer aux nouvelles parties ?'))) return
+  if (!validSettings(rules.houses)) return inform('houses.invalid')
+  if (!validBalance(rules.neighbors)) return inform('balance.invalid')
+  if (!validRules(rules)) return inform('stages.order')
+  if (!confirm(t('admin.apply'))) return
   fieldset.disabled = true
   try {
     const response = await fetch('/pilotage/data', {
@@ -241,7 +250,7 @@ form.onsubmit = async (e) => {
       body: JSON.stringify({ revision: data.revision, rules }),
     })
     if (response.status === 409) {
-      inform('Version dépassée. Actualise la page.')
+      inform('admin.stale')
       return
     }
     if (!response.ok) throw Error()
@@ -249,7 +258,7 @@ form.onsubmit = async (e) => {
     await load()
     status.scrollIntoView({ block: 'nearest' })
   } catch {
-    inform('Accès ou serveur indisponible.')
+    inform('admin.unavailable')
   } finally {
     fieldset.disabled = data.role !== 'admin'
   }

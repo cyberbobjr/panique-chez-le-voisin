@@ -8,6 +8,10 @@ Pour la suite, remplace le numéro par celui de la cible. Chaque fichier contien
 
 Keep acceptance reports and screenshots locally in `../jeu_rafgab-recettes/recette-<version>/`.
 
+## Maintenance
+
+- [Game content catalogs — one source file per entry](PROMPT-CATALOGS.md) · Automatic registration, localized content, compatibility checks and tests for adding new entries. Keep the current version.
+
 ## Release prompts
 
 | Prompt autonome | Point de départ | Périmètre du [registre des ADR](../docs/adr/README.md) |

@@ -5,7 +5,7 @@ import { distance, pos, start, W } from './grid.ts'
 import { advanceMechanisms } from './mechanics.ts'
 import { collect, type Claim, type Decide } from './pickups.ts'
 import { duelSettings, modeFor, type Rules } from './rules.ts'
-import { Power } from './supplies.ts'
+import { powerFor } from './supplies.ts'
 
 export type DuelResult = {
   winner: number | null
@@ -79,7 +79,8 @@ export class Duel {
     }
     for (const floor of lead.floors)
       for (const [n, item] of floor.items)
-        if (item === Power.clock) floor.items.delete(n)
+        if (item !== 'coin' && 'instant' in powerFor(item).effect)
+          floor.items.delete(n)
   }
 
   // For equal distances, alternate each category separately. Picking a tied

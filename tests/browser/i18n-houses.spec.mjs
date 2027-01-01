@@ -55,7 +55,8 @@ test('menu, external links and actual mechanisms in six languages offline', asyn
   await page.tap('#theme')
   await expect(page.locator('#theme')).toHaveText(t(themes[0]))
   await page.tap('#modes button:last-child')
-  for (const [theme, code] of languages.entries()) {
+  for (const [i, code] of languages.entries()) {
+    const theme = i % themes.length
     const [width, height] = [
       [1024, 768],
       [768, 1024],
@@ -63,20 +64,20 @@ test('menu, external links and actual mechanisms in six languages offline', asyn
       [375, 667],
       [320, 568],
       [568, 320],
-    ][theme]
+    ][i % 6]
     await page.setViewportSize({ width, height })
     setLanguage(code)
     await page.tap('#language')
     await page.tap('#choices button[value="' + code + '"]')
     await expect(page.locator('#links')).toHaveAccessibleName(
-      t('Liens externes'),
+      t('links.external'),
     )
     await expect(page.locator('#modes button:last-child')).toHaveText(
-      t('Surprises'),
+      t('mode.surprises'),
     )
     await page.tap('#modes button:last-child')
     await expect(page.locator('#details')).toContainText(
-      t('Normal avec des événements'),
+      t('mode.surprisesHint'),
     )
     await expect(page.locator('#details')).toContainText('40')
     const overflow = await page.evaluate(() =>
@@ -102,7 +103,7 @@ test('menu, external links and actual mechanisms in six languages offline', asyn
       t(themes[theme]).split(' ').slice(1).join(' '),
     )
     await expect(page.locator('#houseEvents')).toContainText(
-      t('Des surprises en chemin !'),
+      t('event.upcoming'),
     )
     const present = new Set(g.mechanisms.flat().map((m) => m.kind))
     if (g.neighborhood.dog?.phase === 'sleep') present.add('sleepDog')

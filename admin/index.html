@@ -2,7 +2,7 @@
 <html lang="fr">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Administration locale · Panique</title>
+  <title></title>
   <style>
     * {
       box-sizing: border-box;
@@ -63,33 +63,30 @@
     }
   </style>
   <header>
-    <h1>Administration locale</h1>
+    <h1 data-t="local.title"></h1>
     <strong id="version"></strong>
   </header>
-  <p>
-    Ce tableau lit seulement les données de ce navigateur sur cette adresse. Les
-    joueurs du site public restent privés.
-  </p>
+  <p data-t="local.info"></p>
   <section>
-    <h2>Partie enregistrée</h2>
+    <h2 data-t="local.saved"></h2>
     <p id="run"></p>
     <p id="collection"></p>
   </section>
   <section>
-    <h2>Scores locaux</h2>
+    <h2 data-t="local.scores"></h2>
     <table>
       <thead>
         <tr>
-          <th>Mode</th>
-          <th>Dernier</th>
-          <th>Record</th>
+          <th data-t="admin.mode"></th>
+          <th data-t="local.last"></th>
+          <th data-t="score.best"></th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
   </section>
   <section id="cloudflare" hidden></section>
-  <a href="/">Ouvrir le jeu</a
-  ><button id="export">Exporter le diagnostic</button>
+  <a href="/" data-t="admin.open"></a
+  ><button id="export" data-t="local.export"></button>
   <script type="module" src="./main.ts"></script>
 </html>

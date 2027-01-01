@@ -1,6 +1,8 @@
+import { grant } from './achievements.ts'
 import type { Game } from './game.ts'
 import { at, distance, pos, type Point } from './grid.ts'
-import type { Pickup } from './supplies.ts'
+import { collecting } from './behavior.ts'
+import { activePower, powerFor, type Pickup } from './supplies.ts'
 
 export type Claim = 'coin' | 'power' | 'event' | 'floor'
 export type Decide = (kind: Claim, target: Point) => number
@@ -11,32 +13,32 @@ function atFeet(g: Game) {
   if (g.z === 0 && g.neighborhood.treat === n) {
     g.kit.treat = true
     g.neighborhood.treat = -1
-    g.notify('Friandise !')
+    g.notify(`object.${g.items.treat.id}`)
     g.sound('bonus')
   }
   if (f.key === n) {
     f.key = -1
-    g.notify('Clé trouvée !')
+    g.notify(`object.${g.items.key.id}`)
     g.sound('bonus')
   }
   if (f.chest === n && !f.unlocked) {
     if (f.key === -1) {
       f.unlocked = true
-      g.bonusCoins += 5
-      g.notify('+5 boutique !')
+      g.bonusCoins += g.items.chest.reward
+      g.notify(`object.${g.items.chest.id}`)
       g.sound('win')
-      g.onReward('chest', 5)
-    } else g.notify('Cherche la clé !')
+      grant(g, 'chest', g.items.chest.reward)
+    } else g.notify(`object.locked.${g.items.chest.id}`)
   }
   if (f.banana === n) {
     f.banana = -1
     g.bananas++
-    g.notify('Banane !')
+    g.notify(`trap.${g.items.banana.id}`)
     g.sound('bonus')
   }
   if (f.webs.delete(n)) {
-    g.slow = 2
-    g.notify('Ça colle !')
+    g.slow = g.items.floor.seconds
+    g.notify(`trap.${g.items.floor.id}`)
   }
 }
 
@@ -67,7 +69,11 @@ function onFloor(a: Game, b?: Game, decide?: Decide) {
 }
 
 function reaches(g: Game, p: Point, item: Pickup) {
-  return distance(g.p, p) <= (g.magnet > 0 && item === 'coin' ? 2.4 : 0.68)
+  const effect = activePower(g.powerSources, 'magnet').effect
+  return (
+    distance(g.p, p) <=
+    (g.magnet > 0 && item === 'coin' && 'range' in effect ? effect.range : 0.68)
+  )
 }
 
 // Solo and cooperation collect immediately. Duel waits for both moves before
@@ -86,4 +92,35 @@ export function collect(g: Game, rival?: Game, decide?: Decide) {
     g.floor.items.delete(n)
     winner.receive(item)
   }
+}
+
+export function receivePickup(
+  game: Game,
+  item: Pickup,
+  resetStride: () => void,
+) {
+  if (item === 'coin') {
+    game.score++
+    collecting(game)
+    grant(game, 'coin', game.items.coin.reward, game.score)
+    if (game.night) grant(game, 'night', 0, game.score)
+    game.notify(`object.${game.items.coin.id}`)
+  } else {
+    const power = powerFor(item)
+    const effect = power.effect
+    if ('instant' in effect) game.time += power.seconds
+    else {
+      const { timer } = effect
+      game[timer] = power.seconds
+      if (power.id !== activePower(undefined, timer).id)
+        (game.powerSources ??= {})[timer] = power.id
+      else if (game.powerSources) delete game.powerSources[timer]
+      if (timer === 'silence') {
+        game.pulse = 0
+        resetStride()
+      }
+    }
+    game.notify(`power.${power.id}`)
+  }
+  game.sound(item === 'coin' ? 'coin' : 'bonus')
 }

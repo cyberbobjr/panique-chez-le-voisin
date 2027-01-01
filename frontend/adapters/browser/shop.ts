@@ -39,10 +39,10 @@ export function setupShop(profile: Profile, changed: () => void) {
           (choosingAnimal ? profile.animal : profile.equipped) === i
         const bought = owned.includes(i)
         const label = selected
-          ? '✓ ' + t(choosingAnimal ? 'Choisi' : 'Porté')
+          ? '✓ ' + t(choosingAnimal ? 'shop.selected' : 'shop.equipped')
           : bought
-            ? t(choosingAnimal ? 'Choisir' : 'Porter')
-            : t('Acheter') + ' · ' + item.price + ' 🪙'
+            ? t(choosingAnimal ? 'shop.select' : 'shop.equip')
+            : t('shop.buy') + ' · ' + item.price + ' 🪙'
         button.textContent = label
         button.ariaLabel = t(item.name) + ', ' + label
         button.setAttribute('aria-pressed', String(selected))
@@ -116,9 +116,9 @@ export function setupShop(profile: Profile, changed: () => void) {
   })
   document.querySelector<HTMLButtonElement>('#shop')!.onclick = () => {
     const met = kinds.filter((kind) => profile.album[kind].met > 0).length
-    neighbors.textContent = t('Voisins') + ' ' + met + '/' + kinds.length
+    neighbors.textContent = t('album.title') + ' ' + met + '/' + kinds.length
     tabs[2].textContent =
-      t('Succès') + ' ' + profile.unlocked.length + '/' + awards.length
+      t('shop.awards') + ' ' + profile.unlocked.length + '/' + awards.length
     panel.showModal()
     select(tabs[0])
   }

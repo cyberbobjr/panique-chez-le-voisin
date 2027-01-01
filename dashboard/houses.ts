@@ -1,3 +1,4 @@
+import { events } from '../frontend/domain/catalog.generated.ts'
 import {
   fields,
   bounds,
@@ -14,6 +15,8 @@ export function houseControls() {
     value = structuredClone(rows)
     root.replaceChildren()
     value.forEach((row, i) => {
+      while (row.weights.length < themes.length) row.weights.push(0)
+      while (row.events.length < Object.keys(events).length) row.events.push(0)
       const panel = document.createElement('details')
       const title = document.createElement('summary')
       const heading = () =>
@@ -68,9 +71,9 @@ export function houseControls() {
         if (k === 'delay') {
           if (i < 3) break
           section = group()
-          ;['blackout', 'rain', 'dog', 'clean', 'party'].forEach((id, j) =>
+          Object.values(events).forEach(({ id }, j) =>
             field(
-              t('ev.' + id),
+              t(`ev.${id}`),
               row.events[j],
               0,
               1,
@@ -80,7 +83,7 @@ export function houseControls() {
           section = group()
         }
         field(
-          t('houses.' + k),
+          t(`houses.${k}`),
           row[k],
           bounds[k][0],
           bounds[k][1],

@@ -1,3 +1,5 @@
+import { playable } from '../frontend/domain/houses.ts'
+import { events } from '../frontend/domain/catalog.generated.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -31,7 +33,8 @@ function fixture(kind, theme = 0) {
   const houses = structuredClone(presets)
   houses[3].events = eventKinds.map((k) => Number(k === kind))
   const neighbors = structuredClone(standard)
-  neighbors.weights[1] = [100, 0, 0, 0, 0, 0, 0]
+  neighbors.weights[1].fill(0)
+  neighbors.weights[1][0] = 100
   const g = new Game(
     4,
     123,
@@ -80,7 +83,7 @@ test('legacy schemas, original 1.7 house and damaged checkpoint are never overwr
   assert.equal(broken.checkpoint(broken.start(4)), false)
   const challenge = broken.start(3)
   challenge.score = challenge.total
-  challenge.result = 'Toutes les pièces !'
+  challenge.result = 'result.victory'
   assert.equal(broken.finish(challenge).saved, false)
   assert.deepEqual([broken.saved.round, broken.saved.bank], [2, 20])
   assert.equal(s.read('panique-run-v1'), '{')
@@ -145,7 +148,12 @@ for (const kind of eventKinds)
       const stages = [
         [delay, 'calm'],
         [warning, 'warning'],
-        [kind === 'rain' ? 15 : duration, 'active'],
+        [
+          events[kind].duration === 'duration'
+            ? duration
+            : events[kind].duration,
+          'active',
+        ],
         [rest, 'calm'],
       ]
       for (const [length, phase] of stages) {
@@ -153,7 +161,7 @@ for (const kind of eventKinds)
         if (phase === 'active') {
           assert.equal(g.calendar.kind, kind)
           assert.equal(g.owners.length, 1)
-          if (kind === 'dog') {
+          if (events[kind].effect === 'dog') {
             assert(g.neighborhood.dog && g.neighborhood.treat >= 0)
             assert(distance(g.neighborhood.dog.p, g.p) > 6)
             g.p = pos(g.neighborhood.treat)
@@ -163,10 +171,10 @@ for (const kind of eventKinds)
             g.action()
             assert.equal(g.neighborhood.dog.phase, 'eat')
           }
-          if (kind === 'clean')
+          if (events[kind].effect === 'clean')
             for (const list of g.mechanisms)
               assert(list.filter((m) => m.temporary).length >= 2)
-          if (kind === 'rain' || kind === 'party') {
+          if (events[kind].reward) {
             assert.equal(g.calendar.items.length, 10)
             for (const { z, n } of g.calendar.items) {
               const f = g.floors[z]
@@ -236,12 +244,12 @@ for (const [kind, id] of [
       assert.deepEqual(g.neighborhood.awards, [id])
     },
   )
-test('finish in darkness, six distinct wins, Surprises and chocolate, no replay after reload', () => {
+test('finish in darkness, all distinct wins, Surprises and chocolate, no replay after reload', () => {
   const db = store()
   let s = new Session(db)
-  for (let theme = 0; theme < 6; theme++) {
+  for (const { choice: theme } of playable) {
     const g = fixture('blackout', theme)
-    g.result = 'Toutes les pièces !'
+    g.result = 'result.victory'
     assert(!s.houseRewards(g).includes('surprise'))
     assert(!s.houseRewards(g).includes('stars'))
     g.result = ''
@@ -252,7 +260,7 @@ test('finish in darkness, six distinct wins, Surprises and chocolate, no replay 
     g.tick(1 / 60)
     assert.equal(g.calendar.phase, 'off')
     const ids = s.houseRewards(g)
-    assert.equal(ids.includes('explorer'), theme === 5)
+    assert.equal(ids.includes('explorer'), theme === playable.at(-1).choice)
     assert.equal(ids.includes('chocolate'), theme === 4)
     if (!theme) assert.deepEqual(ids, ['stars', 'surprise'])
     for (const id of ids) s.profile.reward(id, 0)
@@ -260,7 +268,10 @@ test('finish in darkness, six distinct wins, Surprises and chocolate, no replay 
     s = new Session(db)
     assert.deepEqual(s.houseRewards(g), [])
   }
-  assert.deepEqual(s.profile.visited, [0, 1, 2, 3, 4, 5])
+  assert.deepEqual(
+    s.profile.visited,
+    playable.map((h) => h.choice),
+  )
   for (const [id, title] of awards.slice(20)) {
     const fresh = new Session(store())
     assert.equal(fresh.profile.reward(id, 0), title)
@@ -275,7 +286,7 @@ test('rain can be ignored to win, solo and duo day/night records never overlap N
   g.score = g.total - 1
   g.p = pos([...g.floor.items].find(([, v]) => v === 'coin')[0])
   g.tick(1 / 60)
-  assert.equal(g.result, 'Toutes les pièces !')
+  assert.equal(g.result, 'result.victory')
   assert.equal(g.calendar.earned, 0)
   s.finish(g)
   assert.deepEqual(s.records(4, false), [40, 40])

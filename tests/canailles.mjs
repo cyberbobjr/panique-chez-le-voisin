@@ -29,7 +29,7 @@ test('ancien Défi 10, plan et cumul conservés, puis deux voisins', () => {
   const restored = decode(encode(g))
   assert.equal(restored.floor.fun.gold, -1)
   assert.equal(restored.bonusCoins, 10)
-  g.result = 'Toutes les pièces !'
+  g.result = 'result.victory'
   const next = g.nextHouse()
   assert.equal(next.round, 11)
   assert.equal(next.secret, false)
@@ -286,11 +286,11 @@ test('les quatre missions et les défis sont traduits dans les six langues', asy
     for (const key of [
       ...missions,
       ...awards.slice(8).flatMap((a) => a.slice(1)),
-      'Mission du jour',
-      'Défi réussi !',
-      'Poursuites semées',
-      'Voisins piégés',
-      'Cachettes utilisées',
+      'mission.today',
+      'challenge.success',
+      'stats.escapes',
+      'stats.traps',
+      'stats.hides',
     ])
       assert.notEqual(t(key), key)
   }
@@ -317,5 +317,39 @@ test('un carton ne rend pas invulnérable et les menaces simultanées ne doublen
   g.ghost = 0
   a.enemy = pos(start)
   g.tick(0.01)
-  assert.equal(g.result, 'Attrapé !')
+  assert.equal(g.result, 'result.caught')
+})
+
+test('peel before puddle, re-entry and a new victim mask after reload', () => {
+  let game = new Game(3, 77, 11)
+  for (const o of game.owners) o.kind = 'classic'
+  use(game, 'soap')
+  game.p = pos(start)
+  game.action()
+  game.floor.peels.add(start)
+  game.ghost = 30
+  const rewards = []
+  game.onReward = (id) => rewards.push(id)
+  for (const o of game.owners) o.enemy = pos(start)
+  game.tick(0.01)
+  assert.equal(game.floor.peels.size, 0)
+  assert.equal(game.floor.fun.victims, 2)
+  assert.equal(game.feats.traps, 2)
+  assert(rewards.includes('slip') && !rewards.includes('worksite'))
+  game = decode(encode(game))
+  game.tick(2.6)
+  assert.equal(game.floor.fun.victims, 3)
+  assert.equal(game.feats.traps, 3)
+  for (const owner of game.owners) owner.enemy = pos(start)
+  game.tick(2.6)
+  assert.equal(game.feats.traps, 3)
+  game.tick(3)
+  assert.equal(game.floor.fun.puddle, -1)
+  game.kit.soap = true
+  game.action()
+  assert.equal(game.floor.fun.victims, 0)
+  for (const owner of game.owners) owner.enemy = pos(start)
+  game.tick(0.01)
+  assert.equal(game.feats.traps, 5)
+  assert(goals({ ...game.feats, mission: 3 }, 0).includes('daily'))
 })

@@ -1,3 +1,6 @@
+import { GameResult } from '../../domain/feedback.ts'
+import { unlocks } from '../../domain/achievements.ts'
+import { paintHud } from './hud'
 import { showBriefing, closeBriefing, neighborName } from './briefing'
 import { version } from '../../../package.json'
 import { releaseNotice } from '../../application/news'
@@ -10,12 +13,11 @@ import { joystick } from './joystick'
 import { setupUpdates, setupNews } from './updates'
 import { Session } from '../../application/session.ts'
 import { local } from '../storage/local.ts'
-import { t, setLanguage, languages, help } from './i18n'
+import { t, setLanguage, languages, languageNames, help, textKey } from './i18n'
 import { Soundtrack } from './music'
 import { playEffect } from './effects'
 import { framing, cameraOffset } from './camera'
 import { Game } from '../../domain/game'
-import { effectIcons } from './power-icons'
 import { setupShop } from './shop'
 import { themeChoices } from '../../domain/profile'
 import { draw, mount, renderMode, resetSprites } from './art'
@@ -33,14 +35,7 @@ const session = new Session(local)
 const identity = setupIdentity(local, online, hosted)
 const language = $('#language') as HTMLButtonElement
 const picker = $('#languages') as HTMLDialogElement
-const names: Record<string, string> = {
-  fr: 'Français',
-  en: 'English',
-  pt: 'Português',
-  es: 'Español',
-  de: 'Deutsch',
-  it: 'Italiano',
-}
+const names: Record<string, string> = languageNames
 for (const code of languages) {
   const button = document.createElement('button')
   button.lang = button.value = code
@@ -73,59 +68,46 @@ const news = setupNews(
   document.querySelector<HTMLButtonElement>('#readNews')!,
   releaseNotice(local, version),
 )
-const staticText = [
-  ...document.querySelectorAll(
-    '#modes button,#records div,#collection h2,#animalsTab,#shopTab,#awardsTab,#unsaved,dialog:first-of-type h2,#close,#replace h2,#cancel,#new',
-  ),
-].map((el) => ({
-  node: el.firstChild!,
-  key: el.firstChild!.textContent!.trim(),
-}))
-const aria = [...document.querySelectorAll('[aria-label]')].map((el) => ({
-  el,
-  key: el.getAttribute('aria-label')!,
-}))
+const staticText = [...document.querySelectorAll<HTMLElement>('[data-i18n]')]
+const aria = [...document.querySelectorAll<HTMLElement>('[data-aria]')]
 function translate() {
   document.documentElement.lang = language.value
   identity.translate()
-  $('#duo').textContent = t('Jouer à deux')
+  $('#duo').textContent = t('room.play')
   language.textContent = '🌐 ' + names[language.value] + ' ▾'
-  language.ariaLabel = t('Langue') + ' · ' + names[language.value]
-  $('#languageTitle').textContent = '🌐 ' + t('Langue')
+  language.ariaLabel = t('menu.language') + ' · ' + names[language.value]
+  $('#languageTitle').textContent = '🌐 ' + t('menu.language')
   for (const button of picker.querySelectorAll<HTMLButtonElement>(
     '#choices button',
   ))
     button.setAttribute('aria-pressed', String(button.value === language.value))
-  for (const { node, key } of staticText) node.textContent = t(key)
-  for (const { el, key } of aria) el.setAttribute('aria-label', t(key))
+  for (const el of staticText) el.textContent = t(textKey(el.dataset.i18n))
+  for (const el of aria)
+    el.setAttribute('aria-label', t(textKey(el.dataset.aria)))
   for (const link of document.querySelectorAll<HTMLAnchorElement>('#links a')) {
-    link.title = t('Nouvel onglet')
+    link.title = t('links.newTab')
     link.ariaLabel = link.firstChild!.textContent!.trim() + ' · ' + link.title
   }
   updates.translate()
   news.translate()
   updateSoundButton()
-  document.title = t('Panique') + ' ' + t('chez le voisin !')
-  const movement = touch
-    ? t('Glisse ton pouce gauche sur le joystick. Relâche pour t’arrêter.')
-    : t('Flèches ou ZQSD · Échap pour la pause')
+  document.title = t('game.title') + ' ' + t('game.subtitle')
+  const movement = touch ? t('controls.move') : t('hud.keys')
   const action =
-    t(touch ? 'Touche le bouton de droite' : 'Appuie sur Espace') +
+    t(touch ? 'controls.touch' : 'controls.keyboard') +
     ' ' +
-    t(
-      'près des escaliers, du lit, du canapé, de l’armoire, des WC ou du lavabo. Cache-toi quand personne ne regarde !',
-    )
+    t('controls.action')
   $('#instructions').replaceChildren(
-    ...[movement, action, ...help.map((k) => t(k)), t('duel.news.play')].map((v) => {
-      const p = document.createElement('p')
-      p.textContent = v
-      return p
-    }),
+    ...[movement, action, ...help.map((k) => t(k)), t('duel.invite')].map(
+      (v) => {
+        const p = document.createElement('p')
+        p.textContent = v
+        return p
+      },
+    ),
   )
   $('#saveError').textContent = t(
-    session.invalidSave
-      ? 'Partie illisible.'
-      : 'Sauvegarde indisponible sur ce navigateur.',
+    session.invalidSave ? 'save.invalid' : 'save.unavailable',
   )
 }
 const modes = [...document.querySelectorAll<HTMLButtonElement>('#modes button')]
@@ -181,7 +163,7 @@ function sound(name: string) {
 }
 function updateSoundButton() {
   $('#sound').textContent = muted ? '🔇' : '🔊'
-  $('#sound').ariaLabel = muted ? t('Activer le son') : t('Couper le son')
+  $('#sound').ariaLabel = muted ? t('sound.enable') : t('sound.mute')
 }
 $('#sound').onclick = () => {
   muted = !muted
@@ -196,8 +178,7 @@ function saveProfile() {
   if (!session.saveProfile()) $('#unsaved').hidden = false
 }
 function checkpoint() {
-  if (!session.invalidSave)
-    $('#saveError').textContent = t('Sauvegarde indisponible sur ce navigateur.')
+  if (!session.invalidSave) $('#saveError').textContent = t('save.unavailable')
   const ok = session.checkpoint(game)
   $('#saveError').hidden = ok
   return ok
@@ -205,10 +186,10 @@ function checkpoint() {
 function syncOptions() {
   $('#theme').textContent = t(themeChoices[profile.theme])
   $('#theme').ariaLabel =
-    t(themeChoices[profile.theme]) + ', ' + t('Changer de maison')
-  $('#night').textContent = profile.night ? t('🌙 Nuit') : t('☀️ Jour')
+    t(themeChoices[profile.theme]) + ', ' + t('theme.change')
+  $('#night').textContent = profile.night ? t('time.night') : t('time.day')
   $('#night').setAttribute('aria-pressed', String(profile.night))
-  $('#shop').textContent = t('Boutique') + ' · ' + profile.coins + ' 🪙'
+  $('#shop').textContent = t('shop.title') + ' · ' + profile.coins + ' 🪙'
 }
 setupShop(profile, () => {
   saveProfile()
@@ -247,7 +228,7 @@ function encounter(g: Game) {
   const discoveries = session.encounter(g)
   if (discoveries.length)
     messages.discover(discoveries.map(neighborName).join(' · '))
-  if (profile.completeAlbum) reward('district', 0)
+  if (profile.completeAlbum) unlocks('district').forEach((id) => reward(id, 0))
   saveProfile()
 }
 
@@ -257,8 +238,8 @@ function progress(g: Game, shared = false) {
   if (paid !== false) nextSave = 0
   for (const key of g.neighborhood.awards)
     if (!profile.unlocked.includes(key)) reward(key, 0)
-  if (g.result === 'Toutes les pièces !' && !g.wonRecorded) {
-    if (session.victory(g)) reward('pair', 0)
+  if (g.result === GameResult.victory && !g.wonRecorded) {
+    if (session.victory(g)) unlocks('pair').forEach((id) => reward(id, 0))
     const badges = session.houseRewards(g)
     for (const id of badges) reward(id, 0)
     messages.complete(g, badges)
@@ -279,21 +260,22 @@ function refresh() {
   const floors = level === 4 ? 2 : level + 1
   $('#details').textContent =
     level === 3
-      ? t(
-          'Toutes les pièces · {0} s au départ · Sans fin',
-          session.configuration.current.stages[0].seconds,
-        )
+      ? t('challenge.details', session.configuration.current.stages[0].seconds)
       : (duration % 60
           ? Math.floor(duration / 60) +
             ':' +
             String(duration % 60).padStart(2, '0')
           : duration / 60 + ' min') +
         ' · ' +
-        (level === 4 ? t('Normal avec des événements') : floors === 1 ? t('1 niveau') : t('{0} niveaux', floors)) +
+        (level === 4
+          ? t('mode.surprisesHint')
+          : floors === 1
+            ? t('house.oneFloor')
+            : t('house.floors', floors)) +
         ' · ' +
         20 * floors +
         ' ' +
-        t('pièces')
+        t('score.coins')
   modes.forEach((b, i) => b.setAttribute('aria-pressed', String(i === level)))
 }
 modes.forEach(
@@ -404,29 +386,29 @@ function show(next: typeof state) {
   $('#continue').hidden = !saved
   $('#home').textContent = t(
     state === 'pause' && $('#saveError').hidden
-      ? 'Sauvegarder et quitter'
-      : 'Menu',
+      ? 'button.saveQuit'
+      : 'button.menu',
   )
   $('#go').textContent = t(
     state === 'pause'
-      ? '▶ Reprendre'
+      ? 'button.resume'
       : state === 'end'
-        ? '↻ Rejouer'
+        ? 'button.replay'
         : saved
-          ? 'Nouvelle partie'
-          : '▶ Jouer',
+          ? 'button.new'
+          : 'button.play',
   )
   if (state === 'menu') {
     if (returning) identity.retry()
     const span = document.createElement('span')
-    span.textContent = t('chez le voisin !')
-    $('h1').replaceChildren(t('Panique'), span)
+    span.textContent = t('game.subtitle')
+    $('h1').replaceChildren(t('game.title'), span)
     if (saved)
       $('#continue').textContent =
-        t('▶ Reprendre') +
+        t('button.resume') +
         ' · ' +
         (saved.round
-          ? t('Maison') + ' ' + saved.round
+          ? t('house.title') + ' ' + saved.round
           : saved.score + '/' + saved.total + ' 🪙')
   }
   $('#performance').hidden = state !== 'pause'
@@ -434,21 +416,24 @@ function show(next: typeof state) {
     frames = fps = sampleStart = nextHud = 0
   }
   if (state === 'pause') {
+    const mode = renderMode()
     $('#performance').textContent =
-      t(renderMode()) + ' · ' + (fps ? fps + ' FPS' : t('Mesure en cours'))
+      (mode === 'render.software' ? t(mode) : mode) +
+      ' · ' +
+      (fps ? fps + ' FPS' : t('render.measuring'))
     report($('#report'), game)
-    $('h1').textContent = t('Pause')
+    $('h1').textContent = t('menu.pause')
     $('#result').textContent = game.round
-      ? t('Défi') +
+      ? t('mode.challenge') +
         ' · ' +
-        t('Maison') +
+        t('house.title') +
         ' ' +
         game.round +
         ' · ' +
         game.points +
         ' ' +
-        t('points')
-      : game.score + ' / ' + game.total + ' ' + t('pièces')
+        t('score.points')
+      : game.score + ' / ' + game.total + ' ' + t('score.coins')
   }
   refresh()
 }
@@ -562,9 +547,9 @@ function finish() {
   void identity.usage({
     mode: level === 4 ? 8 : level,
     event:
-      game.result === 'Attrapé !'
+      game.result === GameResult.caught
         ? 'caught'
-        : game.result === 'Temps écoulé !'
+        : game.result === GameResult.timeout
           ? 'timeout'
           : 'win',
   })
@@ -573,29 +558,32 @@ function finish() {
   show('end')
   report($('#report'), game)
   $('h1').textContent = game.cleared
-    ? t('Maison {0} réussie !', game.round)
+    ? t('house.completed', game.round)
     : t(game.result)
-  if (game.cleared) $('#go').textContent = t('Maison suivante ›')
+  if (game.cleared) $('#go').textContent = t('house.next')
   $('#result').textContent =
-    (record ? t('Nouveau record !') + ' ' : '') +
+    (record ? t('score.record') + ' ' : '') +
     (game.round
-      ? (game.cleared ? '' : t('Maison') + ' ' + game.round + ' · ') +
+      ? (game.cleared ? '' : t('house.title') + ' ' + game.round + ' · ') +
         game.points +
         ' ' +
-        t('points')
+        t('score.points')
       : game.score +
         ' / ' +
         game.total +
         ' ' +
-        t('pièces') +
+        t('score.coins') +
         (game.score === game.total
-          ? ' · ' + Math.ceil(game.time) + ' ' + t('s restantes')
+          ? ' · ' + Math.ceil(game.time) + ' ' + t('time.remaining')
           : ''))
   if (game.bonusCoins)
     $('#result').textContent +=
-      ' · +' + game.bonusCoins + ' 🪙 ' + t('en boutique')
+      ' · +' + game.bonusCoins + ' 🪙 ' + t('score.inShop')
   sound(record || game.score === game.total ? 'win' : 'end')
-  if ((record || game.score === game.total) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (
+    (record || game.score === game.total) &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
     for (let i = 0; i < 36; i++) {
       const spark = document.createElement('i')
       spark.className = 'spark'
@@ -605,10 +593,6 @@ function finish() {
       menu.append(spark)
       setTimeout(() => spark.remove(), 2700)
     }
-}
-function label(id: string, value: string) {
-  const el = $(id)
-  if (el.textContent !== value) el.textContent = value
 }
 const view = $('#view')
 const duo = lobby(
@@ -638,7 +622,8 @@ const duo = lobby(
   () => session.lastTheme,
   () => session.configuration.current,
   (match, seat, earned) => {
-    if (session.payDuel(match, seat, earned) === null) $('#unsaved').hidden = false
+    if (session.payDuel(match, seat, earned) === null)
+      $('#unsaved').hidden = false
   },
 )
 const overviewButton = $('#overview')
@@ -656,7 +641,7 @@ function fitBoard() {
   view.style.height = camera.height + 'px'
   view.style.setProperty('--board', camera.board + 'px')
   overviewButton.hidden = !camera.follow
-  overviewButton.textContent = overview ? t('Suivre') : t('Plan')
+  overviewButton.textContent = overview ? t('camera.follow') : t('camera.map')
   if (game) trackPlayer()
 }
 function trackPlayer() {
@@ -679,99 +664,8 @@ new ResizeObserver(([entry]) => {
   fitBoard()
 }).observe($('main'))
 function hud() {
-  const seconds = Math.ceil(game.time),
-    action =
-      duo.active && duo.captured
-        ? ''
-        : duo.rescue
-          ? t('Libérer')
-          : t(game.interaction())
-  $('#coins').classList.toggle(
-    'pop',
-    game.flash > 0.45 && game.message === '+1',
-  )
   if (!duo.duel) progress(game, duo.active)
-  $('#floor').classList.toggle('secret', game.secret)
-  label('#score', game.score + ' / ' + game.total)
-  label(
-    '#time',
-    Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
-  )
-  $('#time').className =
-    'badge ' + (seconds <= 30 ? 'urgent' : seconds <= 60 ? 'warn' : '')
-  label(
-    '#floor',
-    game.round
-      ? (innerWidth < 510
-          ? t('Maison')[0] + game.round
-          : t('Maison') + ' ' + game.round) +
-          ' · ' +
-          (game.z ? t('Étage')[0] + game.z : t('RDC'))
-      : game.z
-        ? t('Étage') + ' ' + game.z
-        : innerWidth > 720
-          ? t('Rez-de-chaussée')
-          : t('RDC'),
-  )
-  actionButton.hidden = !action
-  label('#action', action)
-  $('#action').classList.toggle('ready', !!action)
-  const remaining = [...game.floor.items.values()].filter(
-    (item) => item === 'coin',
-  ).length
-  const status =
-    remaining === 0
-      ? t('Change de niveau !')
-      : remaining === 1
-        ? t('Encore 1 pièce ici')
-        : remaining + ' ' + t('pièces ici')
-  $('#hint').hidden = duo.active && duo.captured
-  label(
-    '#hint',
-    game.hidden
-      ? t('Tu es caché !')
-      : game.chased
-        ? t('Vite, file !')
-        : action && !touch
-          ? t('Espace') + ' · ' + action
-          : game.heard
-            ? t('On t’entend !')
-            : game.quiet && game.moving
-              ? t('Pas discrets')
-              : game.elapsed < 6 && !game.moving
-                ? touch
-                  ? t('Glisse le pouce gauche')
-                  : t('Flèches ou ZQSD · Échap pour la pause')
-                : game.round
-                  ? game.points + ' ' + t('pts') + ' · ' + status
-                  : status,
-  )
-  const effects = [game.speed, game.ghost, game.magnet, game.silence]
-  const bars = effects
-    .map((v, i) =>
-      v > 0
-        ? '<div style="--pct:' +
-          Math.ceil((100 * v) / (i >= 2 ? 10 : 5)) +
-          '%">' +
-          effectIcons[i] +
-          ' ' +
-          Math.ceil(v) +
-          's</div>'
-        : '',
-    )
-    .join('')
-  const inventory =
-    (game.floor.key < 0 && !game.floor.unlocked ? '🔑 ' : '') +
-    (game.kit.treat ? '🍪 ' : '') +
-    (game.kit.toy ? '🧸 ' : '') +
-    (game.kit.soap ? '🧼 ' : '') +
-    (game.bananas ? '🍌' + game.bananas + ' ' : '') +
-    (game.slow > 0 ? '🕸️' : '')
-  const content = bars + (inventory ? '<span>' + inventory + '</span>' : '')
-  if ($('#effects').dataset.bars !== content) {
-    $('#effects').innerHTML = content
-    $('#effects').dataset.bars = content
-  }
+  paintHud(game, duo, touch)
 }
 const held = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
 let nextSave = 0

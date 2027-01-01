@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Session } from '../frontend/application/session.ts'
 import { setLanguage, t, languages } from '../frontend/adapters/browser/i18n.ts'
-import { readFileSync } from 'node:fs'
+import { messages } from '../frontend/adapters/browser/catalog.generated.ts'
 
 test('Duel receipts survive reload and repeated settlements independently of solo and co-op', () => {
   const match = crypto.randomUUID()
@@ -44,11 +44,11 @@ test('Duel receipts survive reload and repeated settlements independently of sol
 })
 
 test('all Duel strings are present, including placeholders and results', () => {
-  const source = readFileSync('frontend/adapters/browser/i18n.ts', 'utf8')
-  const rows = source.split('\n').filter((line) => line.startsWith('@duel.'))
+  const rows = Object.entries(messages).filter(([key]) =>
+    key.startsWith('duel.'),
+  )
   assert.ok(rows.length >= 20)
-  for (const row of rows) {
-    const [key, ...translations] = row.slice(1).split('|')
+  for (const [key, translations] of rows) {
     for (const [i, lang] of languages.entries()) {
       setLanguage(lang)
       assert.equal(t(key), translations[i])

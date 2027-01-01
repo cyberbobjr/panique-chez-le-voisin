@@ -1,21 +1,40 @@
+import { houses } from './catalog.generated.ts'
+import { house } from '../../domain/houses.ts'
 import { sleepingDog } from './neighbor-art'
 
 // Each stamp is painted once, in a 20 × 20 grid. Positive X is the direction
 // of travel. The renderer rotates the whole stamp, including its signal.
-const ink = '#241c38', white = '#fff9df', lemon = '#ffe76b', amber = '#fc9b39'
-const cherry = '#ec4865', berry = '#a12752', mint = '#73fada', leaf = '#399977'
-const blue = '#3065b7', sky = '#51c6f6', ice = '#ccfaff', steel = '#7982af'
-const cocoa = '#713735', caramel = '#cf7540', cream = '#ffcd89'
-export const emblems = ['flower', 'robot', 'shield', 'fish', 'cake', 'bear']
-const paints = ['#d96f48', '#8664c4', '#b33452', '#1893c3', '#ea7486', '#18a399']
-
+const ink = '#241c38',
+  white = '#fff9df',
+  lemon = '#ffe76b',
+  amber = '#fc9b39'
+const cherry = '#ec4865',
+  berry = '#a12752',
+  mint = '#73fada',
+  leaf = '#399977'
+const blue = '#3065b7',
+  sky = '#51c6f6',
+  ice = '#ccfaff',
+  steel = '#7982af'
+const cocoa = '#713735',
+  caramel = '#cf7540',
+  cream = '#ffcd89'
+export const houseArt = (choice: number) => houses[house(choice).id]
+const emblems = new Set(Object.values(houses).map((h) => h.emblem))
 type Ctx = CanvasRenderingContext2D
 function brush(c: Ctx) {
   function rect(x: number, y: number, w: number, h: number, color: string) {
     c.fillStyle = color
     c.fillRect(x, y, w, h)
   }
-  function rim(x: number, y: number, w: number, h: number, color: string, edge = ink) {
+  function rim(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    color: string,
+    edge = ink,
+  ) {
     rect(x, y, w, h, edge)
     rect(x + 1, y + 1, w - 2, h - 2, color)
   }
@@ -62,7 +81,8 @@ function motif(c: Ctx, name: string, frame = 0) {
       for (const x of [7, 9, 12]) rect(x, 7, 1, 3, lemon)
       break
     case 'fish':
-      for (let i = 0; i < 5; i++) rect(1 + i, 5 + i, 1, 10 - 2 * i, i ? amber : cocoa)
+      for (let i = 0; i < 5; i++)
+        rect(1 + i, 5 + i, 1, 10 - 2 * i, i ? amber : cocoa)
       oval(11, 6, 3, 3, cherry)
       oval(11, 10, 8, 6, ink)
       oval(11, 10, 7, 5, amber)
@@ -101,9 +121,17 @@ function motif(c: Ctx, name: string, frame = 0) {
       }
       break
     case 'biscuits':
-      for (const [x, y] of [[6, 7], [13, 13]]) {
+      for (const [x, y] of [
+        [6, 7],
+        [13, 13],
+      ]) {
         disk(x, y, 5, cream, cocoa)
-        for (const [i, j] of [[-2, -2], [1, -1], [-1, 2]]) rect(x + i, y + j, 1, 1, cocoa)
+        for (const [i, j] of [
+          [-2, -2],
+          [1, -1],
+          [-1, 2],
+        ])
+          rect(x + i, y + j, 1, 1, cocoa)
       }
       break
     case 'bowl':
@@ -121,7 +149,8 @@ function motif(c: Ctx, name: string, frame = 0) {
       break
     case 'blocks':
       for (const [i, color] of [blue, cherry, leaf, amber].entries()) {
-        const x = 2 + i % 2 * 8, y = 2 + (i >> 1) * 8
+        const x = 2 + (i % 2) * 8,
+          y = 2 + (i >> 1) * 8
         rim(x, y, 8, 8, color)
         rect(x + 1, y + 1, 6, 1, '#ffffff70')
         rect(x + 3, y + 3, 2, 2, white)
@@ -160,17 +189,27 @@ function motif(c: Ctx, name: string, frame = 0) {
         for (const x of [2, 17]) rect(x, y + 3, 1, 1, cocoa)
         rect(i * 3 + 4, y + 1, 6, 1, white)
       }
-      for (const [x, y] of [[10, 3], [9, 6], [8, 8], [11, 9], [10, 12], [9, 14]]) rect(x, y, 2, 3, ink)
+      for (const [x, y] of [
+        [10, 3],
+        [9, 6],
+        [8, 8],
+        [11, 9],
+        [10, 12],
+        [9, 14],
+      ])
+        rect(x, y, 2, 3, ink)
       break
     case 'gate':
     case 'closedGate':
     case 'warningGate':
       for (let side = 0; side < 2; side++) {
-        const height = name === 'gate' ? 3 : name === 'closedGate' ? 10 : 4 + frame
+        const height =
+          name === 'gate' ? 3 : name === 'closedGate' ? 10 : 4 + frame
         rim(0, 0, 20, height, steel)
         rect(2, 1, 16, 1, ice)
         rim(6, 0, 8, 4, height === 3 ? mint : height === 10 ? cherry : lemon)
-        if (height === 10) for (let i = 0; i < 4; i++) rect(i * 4 + 2, 6, 2, 3, ink)
+        if (height === 10)
+          for (let i = 0; i < 4; i++) rect(i * 4 + 2, 6, 2, 3, ink)
         c.translate(20, 20)
         c.rotate(Math.PI)
       }
@@ -222,14 +261,20 @@ function motif(c: Ctx, name: string, frame = 0) {
       for (const x of [6, 9, 12]) rect(x, 8, 2, 3, ink)
       break
     case 'fallen':
-      for (const [x, y] of [[2, 2], [8, 15], [14, 3]]) rim(x, y, 5, 4, steel)
+      for (const [x, y] of [
+        [2, 2],
+        [8, 15],
+        [14, 3],
+      ])
+        rim(x, y, 5, 4, steel)
       disk(6, 12, 4, ice)
       rect(4, 12, 5, 1, ink)
       rect(13, 8, 2, 5, berry)
       break
     case 'moat':
       rect(0, 0, 20, 20, blue)
-      for (let i = 0; i < 5; i++) rect((i * 3 + frame) % 14, i * 4 + 1, 5, 1, sky)
+      for (let i = 0; i < 5; i++)
+        rect((i * 3 + frame) % 14, i * 4 + 1, 5, 1, sky)
       break
     case 'bridge':
       for (let x = 0; x < 20; x += 4) {
@@ -241,7 +286,8 @@ function motif(c: Ctx, name: string, frame = 0) {
     case 'wet':
     case 'chocolate':
     case 'flour': {
-      const wet = name === 'wet', brown = name === 'chocolate'
+      const wet = name === 'wet',
+        brown = name === 'chocolate'
       const edge = wet ? blue : brown ? '#4c2332' : '#bd8693'
       const body = wet ? sky : brown ? '#893e2d' : '#fffcf0'
       for (const inset of [0, 1]) {
@@ -255,9 +301,17 @@ function motif(c: Ctx, name: string, frame = 0) {
         for (const x of [6, 10]) for (const y of [5, 8]) rect(x, y, 3, 2, cocoa)
         rect(6, 14, 5, 1, caramel)
       } else if (wet) {
-        for (const x of [3, 7]) for (let i = 0; i < 6; i++) rect(x + i + frame, 12 - i, 2, 1, ice)
+        for (const x of [3, 7])
+          for (let i = 0; i < 6; i++) rect(x + i + frame, 12 - i, 2, 1, ice)
       } else {
-        for (const [x, y] of [[1, 7], [4, 3], [17, 15], [8, 17], [12, 5], [6, 11]]) {
+        for (const [x, y] of [
+          [1, 7],
+          [4, 3],
+          [17, 15],
+          [8, 17],
+          [12, 5],
+          [6, 11],
+        ]) {
           rect(x, y + 1, 2, 1, '#e1cdd4')
           rect(x, y, 2, 1, white)
         }
@@ -294,8 +348,7 @@ function motif(c: Ctx, name: string, frame = 0) {
       rect(10, 7, 7, 6, sky)
       for (const sign of [-1, 1]) {
         disk(11 + 2 * frame, 10 + sign * (6 + frame), 2, ice, blue)
-        for (let i = 0; i < 5; i++)
-          rect(13 + i, 9 + sign * (4 - i), 3, 2, ink)
+        for (let i = 0; i < 5; i++) rect(13 + i, 9 + sign * (4 - i), 3, 2, ink)
       }
       rect(10, 8, 5, 4, blue)
       rect(10, 9, 8, 2, ice)
@@ -343,7 +396,13 @@ function motif(c: Ctx, name: string, frame = 0) {
     case 'caboose':
       for (const y of [2, 14]) for (const x of [3, 13]) rim(x, y, 4, 4, steel)
       rect(0, 9, 20, 3, ink)
-      rim(1, 4, 18, 12, name === 'train' ? cherry : name === 'wagon' ? leaf : blue)
+      rim(
+        1,
+        4,
+        18,
+        12,
+        name === 'train' ? cherry : name === 'wagon' ? leaf : blue,
+      )
       if (name === 'train') {
         rim(1, 3, 8, 14, blue)
         rect(2, 5, 5, 2, sky)
@@ -360,10 +419,11 @@ function motif(c: Ctx, name: string, frame = 0) {
       disk(10, 10, 10, name === 'spring' ? cherry : white)
       disk(10, 10, 7, name === 'spring' ? blue : leaf)
       if (name === 'landing') disk(10, 10, 4, amber, white)
-      else for (let i = 0; i < 4; i++) {
-        rect(6 + i, 9 - i, 2, 3, white)
-        rect(12 - i, 9 - i, 2, 3, white)
-      }
+      else
+        for (let i = 0; i < 4; i++) {
+          rect(6 + i, 9 - i, 2, 3, white)
+          rect(12 - i, 9 - i, 2, 3, white)
+        }
       break
     case 'blackout':
       rim(6, 12, 8, 7, steel)
@@ -388,7 +448,14 @@ function motif(c: Ctx, name: string, frame = 0) {
       rect(8, 4, 2, 1, white)
       break
     case 'confetti':
-      for (let i = 0; i < 8; i++) rect(9 + Math.round(8 * Math.cos(i * 0.8)), 9 + Math.round(8 * Math.sin(i * 0.8)), 2, 2, [cherry, lemon, mint][i % 3])
+      for (let i = 0; i < 8; i++)
+        rect(
+          9 + Math.round(8 * Math.cos(i * 0.8)),
+          9 + Math.round(8 * Math.sin(i * 0.8)),
+          2,
+          2,
+          [cherry, lemon, mint][i % 3],
+        )
       break
     case 'stop':
       disk(10, 10, 9, cherry, white)
@@ -429,33 +496,68 @@ export function paintMotif(c: Ctx, name: string, frame = 0) {
 }
 
 const props = [
-  ...emblems, 'creak', 'gate', 'closedGate', 'sensor', 'passage', 'revealed',
-  'armor', 'fallen', 'bridge', 'nozzle', 'drop', 'jetWarning', 'tunnel', 'mouth',
-  'chocolate', 'flour',
-  'car', 'train', 'wagon', 'caboose', 'rails', 'spring', 'landing', 'party',
-  'rain', 'stop', 'shadow', 'crossing', 'confetti', 'lane', 'chevron',
+  ...emblems,
+  'creak',
+  'gate',
+  'closedGate',
+  'sensor',
+  'passage',
+  'revealed',
+  'armor',
+  'fallen',
+  'bridge',
+  'nozzle',
+  'drop',
+  'jetWarning',
+  'tunnel',
+  'mouth',
+  'chocolate',
+  'flour',
+  'car',
+  'train',
+  'wagon',
+  'caboose',
+  'rails',
+  'spring',
+  'landing',
+  'party',
+  'rain',
+  'stop',
+  'shadow',
+  'crossing',
+  'confetti',
+  'lane',
+  'chevron',
 ]
-const animated = ['vacuum', 'belt', 'moat', 'warningGate', 'wet', 'spray', 'drops']
-export function makeStamps(add: (key: string, name: string, frame: number) => void) {
+const animated = [
+  'vacuum',
+  'belt',
+  'moat',
+  'warningGate',
+  'wet',
+  'spray',
+  'drops',
+]
+export function makeStamps(
+  add: (key: string, name: string, frame: number) => void,
+) {
   for (const name of props) add(name, name, 0)
   for (const name of animated)
     for (let i = 0; i < 3; i++) add(name + i, name, i)
 }
 
 // Leave the five hiding places and the interactive TV recognizable.
-const displays: Record<number, string[]> = {
-  1: ['robot', 'blocks', 'robot'],
-  2: ['shield', 'flower', 'shield'],
-  3: ['fish', 'fish', 'fish'],
-  4: ['cake', 'sack', 'roller', 'bowl', 'biscuits'],
-  5: ['bear', 'blocks', 'track', 'gift', 'car'],
-}
-export function themedFurniture(c: Ctx, theme: number, kind: number, n: number) {
-  if (!theme || ![2, 3, 4, 8, 9, 10, 11, 13, 15, 17].includes(kind)) return false
+export function themedFurniture(
+  c: Ctx,
+  choice: number,
+  kind: number,
+  n: number,
+) {
+  const { style: theme, paint, displays: items, color } = houseArt(choice)
+  if (!items.length || ![2, 3, 4, 8, 9, 10, 11, 13, 15, 17].includes(kind))
+    return false
   const wide = kind === 8 || kind === 9 || kind === 10
-  const items = displays[theme]
   const { rect, rim } = brush(c)
-  const color = [ink, '#626598', '#8e5446', '#1d87af', '#af5744', '#396193'][theme]
   c.save()
   c.translate(-20, -20)
   c.scale(2, 2)
@@ -463,19 +565,20 @@ export function themedFurniture(c: Ctx, theme: number, kind: number, n: number) 
   for (let i = 0; i <= Number(wide); i++) {
     c.save()
     c.translate(i * 20, 0)
-    rect(2, 2, 16, 15, theme === 4 ? '#ffc88e' : '#ffffff45')
+    rect(2, 2, 16, 15, theme === 'pastry' ? '#ffc88e' : '#ffffff45')
     rect(2, 17, 16, 1, '#00000055')
     c.save()
     c.translate(2, 1)
     c.scale(0.8, 0.8)
     motif(c, items[(n + i + kind) % items.length])
     c.restore()
-    if (theme === 3 || (theme === 4 && wide)) {
+    if (theme === 'water' || (theme === 'pastry' && wide)) {
       rect(1, 1, 18, 17, '#adfbff26')
       for (let j = 0; j < 5; j++) rect(2 + j, 7 - j, 2, 1, '#ffffffae')
     }
-    if (theme >= 4) {
-      for (let j = 0; j < 6; j++) rect(1 + j * 3, 16, 3, 3, j % 2 ? white : paints[theme])
+    if (theme === 'pastry' || theme === 'blocks') {
+      for (let j = 0; j < 6; j++)
+        rect(1 + j * 3, 16, 3, 3, j % 2 ? white : paint)
     }
     c.restore()
   }
@@ -483,25 +586,40 @@ export function themedFurniture(c: Ctx, theme: number, kind: number, n: number) 
   return true
 }
 
-export function themedFloor(c: Ctx, theme: number, x: number, y: number, n: number) {
+export function themedFloor(
+  c: Ctx,
+  theme: ReturnType<typeof houseArt>['style'],
+  x: number,
+  y: number,
+  n: number,
+) {
   const { rect } = brush(c)
-  if (theme === 1) {
+  if (theme === 'metal') {
     rect(x, y, 40, 40, '#705d90')
     rect(x + 1, y + 1, 38, 38, n % 2 ? '#a58dc3' : '#9983b9')
-    for (const dx of [3, 34]) for (const dy of [3, 34]) rect(x + dx, y + dy, 3, 3, '#765d94')
+    for (const dx of [3, 34])
+      for (const dy of [3, 34]) rect(x + dx, y + dy, 3, 3, '#765d94')
     rect(x + 10, y + 2, 20, 2, '#c6bee3')
-  } else if (theme === 3) {
+  } else if (theme === 'water') {
     rect(x, y, 40, 40, '#4badbc')
     for (let i = 0; i < 4; i++) {
-      const u = x + (i % 2) * 20, v = y + Math.floor(i / 2) * 20
-      rect(u, v, 19, 19, ['#62c6cd', '#74d5d9', '#69cbd7', '#80d9dd'][(n + i) % 4])
+      const u = x + (i % 2) * 20,
+        v = y + Math.floor(i / 2) * 20
+      rect(
+        u,
+        v,
+        19,
+        19,
+        ['#62c6cd', '#74d5d9', '#69cbd7', '#80d9dd'][(n + i) % 4],
+      )
       rect(u + 1, v + 1, 16, 2, '#c8ffff66')
     }
-  } else if (theme === 4) {
+  } else if (theme === 'pastry') {
     rect(x, y, 40, 40, '#d58a77')
     rect(x + 1, y + 1, 38, 38, n % 2 ? '#ffddab' : '#ffa895')
     rect(x + 2, y + 2, 36, 2, '#ffffff77')
-    for (const dx of [1, 35]) for (const dy of [1, 35]) rect(x + dx, y + dy, 4, 4, '#a74550')
+    for (const dx of [1, 35])
+      for (const dy of [1, 35]) rect(x + dx, y + dy, 4, 4, '#a74550')
   } else {
     const swatches = ['#77cac7', '#85b3e2', '#f3bb81', '#e69494']
     const color = swatches[(n + (y / 40) * 3) % 4]
@@ -515,7 +633,11 @@ export function themedFloor(c: Ctx, theme: number, x: number, y: number, n: numb
   }
 }
 
-export function mechanismBadge(canvas: HTMLCanvasElement, kind: string, time = 0) {
+export function mechanismBadge(
+  canvas: HTMLCanvasElement,
+  kind: string,
+  time = 0,
+) {
   const c = canvas.getContext('2d')!
   c.clearRect(0, 0, canvas.width, canvas.height)
   c.save()
@@ -524,20 +646,26 @@ export function mechanismBadge(canvas: HTMLCanvasElement, kind: string, time = 0
   if (kind === 'dog' || kind === 'sleep') {
     c.scale(0.65, 0.65)
     sleepingDog(c, Math.floor(time * 2) % 2)
-  } else paintMotif(c, kind === 'clean' ? 'vacuum' : kind, Math.floor(time * 4) % 2)
+  } else
+    paintMotif(c, kind === 'clean' ? 'vacuum' : kind, Math.floor(time * 4) % 2)
   c.restore()
 }
 
-export function houseBadge(canvas: HTMLCanvasElement, theme: number, time = 0) {
+export function houseBadge(
+  canvas: HTMLCanvasElement,
+  choice: number,
+  time = 0,
+) {
+  const { badge, paint, emblem } = houseArt(choice)
   const c = canvas.getContext('2d')!
   c.clearRect(0, 0, canvas.width, canvas.height)
   c.save()
   c.scale(canvas.width / 48, canvas.height / 48)
   const { rect, rim, oval } = brush(c)
-  const roof = paints[theme]
+  const roof = paint
   oval(24, 42, 23, 4, '#21183266')
-  rim(5, 17, 38, 26, theme === 2 ? steel : cream)
-  if (theme === 2) {
+  rim(5, 17, 38, 26, badge === 'castle' ? steel : cream)
+  if (badge === 'castle') {
     for (const x of [3, 32]) {
       rim(x, 10, 13, 33, ice)
       for (let i = 0; i < 3; i++) rim(x + i * 5, 6, 3, 6, steel)
@@ -561,6 +689,6 @@ export function houseBadge(canvas: HTMLCanvasElement, theme: number, time = 0) {
     rect(x + 2, 39, 3, 2, mint)
   }
   c.translate(14, 5 + Math.round(Math.sin(time * 4)))
-  motif(c, emblems[theme])
+  motif(c, emblem)
   c.restore()
 }

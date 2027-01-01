@@ -1,3 +1,4 @@
+import { devices } from '../frontend/domain/catalog.generated.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -85,7 +86,7 @@ test('1,020 houses with all crossings shut, then through a full cycle, across ev
         plan = f.tiles.slice(),
         a = f.fun
       assert.deepEqual(
-        new Set(list.map((m) => m.kind)),
+        new Set(list.map((m) => devices[m.kind].effect)),
         new Set(expected[theme]),
         where,
       )
@@ -119,12 +120,13 @@ test('1,020 houses with all crossings shut, then through a full cycle, across ev
           for (const entrance of [start, start - W, f.up, f.down])
             assert(
               distance(pos(entrance), pos(n)) >
-                (m.kind === 'sensor' ? settings(g).range : 2),
+                (devices[m.kind].effect === 'sensor' ? settings(g).range : 2),
               where,
             )
         }
-        if (['train', 'gate', 'bridge'].includes(m.kind)) {
-          for (const n of m.kind === 'train' ? [m.n] : m.cells) plan[n] = 1
+        if (['train', 'gate', 'bridge'].includes(devices[m.kind].effect)) {
+          for (const n of devices[m.kind].effect === 'train' ? [m.n] : m.cells)
+            plan[n] = 1
           barriers.push({ m, z, phases: new Set() })
         }
       }

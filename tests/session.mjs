@@ -55,14 +55,14 @@ test('completed challenge persists next house once and defeat clears it', () => 
     s = new Session(store)
   const g = new Game(3, 354, 10, 420)
   g.score = g.total
-  g.result = 'Toutes les pièces !'
+  g.result = 'result.victory'
   g.night = true
   s.finish(g)
   const next = new Session(store).saved
   assert.equal(next.round, 11)
   assert.equal(next.owners.length, 2)
   assert.equal(next.bank, g.points)
-  next.result = 'Attrapé !'
+  next.result = 'result.caught'
   s.finish(next)
   assert.equal(new Session(store).saved, null)
   assert.deepEqual(s.records(3, true), [next.points, next.points])
@@ -90,14 +90,18 @@ test('a write failure keeps in-memory progress', () => {
 })
 test('translations support all six languages and locale variants', () => {
   assert.equal(help.length, 17)
-  const play = languages.map((code) => {
+  const play = ['fr', 'en', 'pt', 'es', 'de', 'it'].map((code) => {
     setLanguage(code)
-    return t('▶ Jouer')
+    return t('button.play')
   })
   assert.equal(new Set(play).size, 6)
-  assert.equal(setLanguage('pt-BR'), 'pt')
-  assert.equal(t('Maison {0} réussie !', 11), 'Casa 11 concluída!')
-  assert.equal(setLanguage('xx'), 'fr')
+  assert.equal(
+    setLanguage('pt-BR'),
+    languages.includes('pt-br') ? 'pt-br' : 'pt',
+  )
+  assert.equal(setLanguage('PT'), 'pt')
+  assert.equal(t('house.completed', 11), 'Casa 11 concluída!')
+  assert.equal(setLanguage('invalid'), 'fr')
 })
 test('SemVer increments only the requested component and resets smaller components', () => {
   assert.equal(bump('1.9.9'), '1.9.10')
@@ -160,7 +164,7 @@ test('animaux et costumes indépendants, combinables et conservés en Défi', as
     const resumed = new Session(store).saved
     assert.equal(resumed.costume, 8)
     assert.equal(resumed.animal, id)
-    resumed.result = 'Toutes les pièces !'
+    resumed.result = 'result.victory'
     assert.equal(resumed.nextHouse().animal, id)
   }
   assert.deepEqual(p.unlocked, ['coin'])
@@ -168,4 +172,55 @@ test('animaux et costumes indépendants, combinables et conservés en Défi', as
   raw.game.animal = 99
   store.write('panique-run-v1', JSON.stringify(raw))
   assert.ok(new Session(store).invalidSave)
+})
+
+test('paused pickup and prop timers survive an offline checkpoint and a locale change', () => {
+  const store = storage()
+  const session = new Session(store)
+  const g = new Game(0, 123)
+  g.started = true
+  g.receive('🪶')
+  g.receive('🧲')
+  for (const key of ['tv', 'alarm', 'door', 'soap']) {
+    g.p = pos(g.floor.fun[key])
+    g.action()
+  }
+  g.p = pos(g.floor.banana)
+  g.action()
+  assert.equal(g.floor.fun.puddle, g.floor.banana)
+  g.tick(0.25)
+  const before = [
+    g.silence,
+    g.magnet,
+    g.floor.fun.ring,
+    g.floor.fun.screen,
+    g.floor.fun.closed,
+    g.floor.fun.bubbles,
+  ]
+  assert.deepEqual(before, [
+    9.75,
+    9.75,
+    g.items.alarm.seconds - 0.25,
+    g.items.tv.seconds - 0.25,
+    g.items.door.seconds - 0.25,
+    g.items.soap.lifetime - 0.25,
+  ])
+  assert(session.checkpoint(g))
+  const raw = store.read('panique-run-v1')
+  try {
+    for (const language of languages) {
+      setLanguage(language)
+      const copy = new Session(store).saved
+      const { ring, screen, closed, bubbles } = copy.floor.fun
+      assert.deepEqual(
+        [copy.silence, copy.magnet, ring, screen, closed, bubbles],
+        before,
+      )
+      assert.equal(store.read('panique-run-v1'), raw)
+      assert.deepEqual(copy.residents, g.residents)
+      assert.equal(copy.items.soap.id, g.items.soap.id)
+    }
+  } finally {
+    setLanguage('fr')
+  }
 })

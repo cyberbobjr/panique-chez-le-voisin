@@ -1,6 +1,12 @@
+import { traps } from './catalog.generated.ts'
 import { cell, distance, pos, W, H, start, paths, neighbors } from './grid.ts'
 import { props, type Props } from './mischief.ts'
-import { Power, powerIds, type Pickup } from './supplies.ts'
+import {
+  Power,
+  legacyDraw as powerIds,
+  coinsPerFloor,
+  type Pickup,
+} from './supplies.ts'
 
 export type Floor = {
   fun: Props
@@ -25,6 +31,7 @@ export function generateFloor(
   secret: boolean,
   seed: number,
   down = cell(1, 13),
+  webCount: number = traps.web.baseCount,
 ): Floor {
   const tiles = Array(W * H).fill(0),
     rooms = tiles.slice(),
@@ -196,7 +203,7 @@ export function generateFloor(
     bonuses.splice(0, 2, powerIds[first], powerIds[(first + 1 + random(3)) % 4])
   }
   for (const item of [
-    ...Array<Pickup>(20).fill('coin'),
+    ...Array<Pickup>(coinsPerFloor).fill('coin'),
     ...bonuses,
     Power.feather,
   ])
@@ -219,7 +226,9 @@ export function generateFloor(
     (n) => rooms[n] !== rooms[chest] && distance(pos(n), pos(chest)) > 8,
   )
   const banana = take()
-  const webs = new Set(Array.from({ length: 1 + difficulty }, () => take()))
+  const webs = new Set(
+    Array.from({ length: webCount + difficulty }, () => take()),
+  )
   const tv = tiles.indexOf(14)
   const tvSpots =
     tv < 0

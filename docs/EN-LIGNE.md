@@ -1,6 +1,10 @@
 # Panique · Operations
 
-## 1.9.0 · Local candidate
+## 1.9.1 · Catalogs and localization
+
+The site and room server use the same generated game catalog. Deploy the room server first, then Pages with its Functions. The release keeps protocol v2 and the existing save schema. No D1 migration or settings change is required. If a rollback is necessary, restore the previous compatible Pages and Worker deployments recorded in the local production log.
+
+## 1.9.0 · Published on 2026-12-31
 
 [Decision](adr/archives/ADR-0050-v1.9.0-duel-de-ratons.md) · [Room tests](../tests/room-duel.mjs) · [House settings](HOUSES.md)
 

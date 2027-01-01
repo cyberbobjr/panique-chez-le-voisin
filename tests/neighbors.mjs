@@ -1,3 +1,5 @@
+import { originalLayout } from '../frontend/domain/layout.ts'
+import { houseBadges } from '../frontend/domain/achievements.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Action } from '../frontend/domain/actions.ts'
@@ -22,7 +24,17 @@ function house(kind, dog = false, mode = 1, seed = 49) {
     (k) => +(k === kind || (k === 'dog' && dog)) * 100,
   )
   // Use an awake tracker for the original pursuit tests. Villa sleep has its own scenarios.
-  const g = new Game(mode, seed, 1, 0, { ...defaults, neighbors }, [], dog ? 4 : 0)
+  const g = new Game(
+    mode,
+    seed,
+    1,
+    0,
+    { ...defaults, neighbors },
+    [],
+    dog ? 4 : 0,
+    3,
+    originalLayout,
+  )
   assert.equal(g.owners[0].kind, kind)
   assert.equal(!!g.neighborhood.dog, dog)
   return g
@@ -64,7 +76,7 @@ test('dormeur, alternance, passage discret, réveil progressif et capture après
   play(g, 0.4)
   assert.equal(g.result, '')
   play(g, 0.5)
-  assert.equal(g.result, 'Attrapé !')
+  assert.equal(g.result, 'result.caught')
   const h = corridor('sleeper')
   h.tick(behavior.awake)
   h.tick(timing(h.rules).sleep)
@@ -189,7 +201,7 @@ test('mamie, inspection annoncée, fuite, ouverture complète, autres voisins in
   const h = hiding('grandma')
   play(h, timing(h.rules).inspection + 0.1)
   assert.ok(!h.hidden)
-  assert.equal(h.result, 'Attrapé !')
+  assert.equal(h.result, 'result.caught')
   assert.deepEqual(h.neighborhood.awards, [])
   const k = hiding('classic')
   play(k, 4)
@@ -227,7 +239,12 @@ test('bricoleur, interruption par la poursuite, reprise et récompense unique pe
     g.floor.items.set(start, 'coin')
     g.tick(0.05)
   }
-  assert.deepEqual(g.neighborhood.awards, ['worksite'])
+  assert.deepEqual(
+    g.neighborhood.awards,
+    houseBadges
+      .filter((b) => b.signal === 'worksite' && b.threshold === 1)
+      .map((b) => b.id),
+  )
   play(g, timing(g.rules).repair)
   assert.equal(g.floor.peels.size, 0)
   assert.equal(o.special.phase, 'idle')
@@ -457,7 +474,7 @@ test('une piste sans poursuite, une simple annonce ou une capture ne valident pa
   h.ghost = 0
   o.enemy = { ...h.p }
   h.tick(0.02)
-  assert.equal(h.result, 'Attrapé !')
+  assert.equal(h.result, 'result.caught')
   assert.deepEqual(h.neighborhood.awards, [])
 })
 

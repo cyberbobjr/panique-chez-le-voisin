@@ -1,4 +1,5 @@
-import type { Kind } from '../../domain/neighbors'
+import type { residents } from './catalog.generated.ts'
+type Kind = (typeof residents)[keyof typeof residents]['style']
 
 type Context = CanvasRenderingContext2D
 type Drawing = readonly string[]
@@ -203,17 +204,22 @@ const tail = ['   kk', '  kwwk', '  kwyk', ' kyok', 'kyok', ' kk']
 export function sleepingDog(c: Context, step: number) {
   c.save()
   c.scale(3, 3)
-  pixels(c, [
-    '    kkkkkkkk',
-    '  kkyyyyyyyykk',
-    ' kyyoooyyyyyyyk',
-    'kyyoooyyywwwwyyk',
-    'kyyyoyyywwwwwwyk',
-    'kyyyyyywwwwwwwwk',
-    'kyyyyywwwwwwwwwk',
-    ' kyyyywwwwwwwwk',
-    '  kkkkkkkkkkkk',
-  ], -5, -8 - step)
+  pixels(
+    c,
+    [
+      '    kkkkkkkk',
+      '  kkyyyyyyyykk',
+      ' kyyoooyyyyyyyk',
+      'kyyoooyyywwwwyyk',
+      'kyyyoyyywwwwwwyk',
+      'kyyyyyywwwwwwwwk',
+      'kyyyyywwwwwwwwwk',
+      ' kyyyywwwwwwwwk',
+      '  kkkkkkkkkkkk',
+    ],
+    -5,
+    -8 - step,
+  )
   pixels(c, tail, 5, 0)
   pixels(c, hound, -9, -6)
   pixels(c, ['yyywwwyyy', 'yyywwwyyy', 'kkkwwwkkk'], -6, -1)
@@ -414,8 +420,12 @@ const signs = {
 } satisfies Record<string, Drawing>
 export type Sign = keyof typeof signs
 export const signNames = Object.keys(signs) as Sign[]
-const floured = signs.footprint.map(row => row.replaceAll('p', 'e').replaceAll('m', 'l'))
-const sticky = signs.footprint.map(row => row.replaceAll('p', 'c').replaceAll('m', 'b'))
+const floured = signs.footprint.map((row) =>
+  row.replaceAll('p', 'e').replaceAll('m', 'l'),
+)
+const sticky = signs.footprint.map((row) =>
+  row.replaceAll('p', 'c').replaceAll('m', 'b'),
+)
 export function paw(c: Context, flour: boolean) {
   pixels(c, flour ? floured : sticky, -9, -9, 2)
 }

@@ -15,7 +15,7 @@ export function cloudflareLinks() {
   const prod = production.d1_databases[0]
   const links = [
     [
-      t('Trafic') + ' · raton.promptima.app',
+      t('traffic.title') + ' · raton.promptima.app',
       'promptima.app/analytics/traffic?host=raton.promptima.app',
     ],
     ['Pages · raton-news-cap', 'pages/view/raton-news-cap'],
@@ -43,9 +43,7 @@ export function cloudflareLinks() {
     target.append(link)
   }
   const note = document.createElement('p')
-  note.textContent = t(
-    'Pour le trafic, vérifie le filtre raton.promptima.app. Dans D1, consulte les lectures, les écritures et le stockage.',
-  )
+  note.textContent = t('traffic.filter')
   target.append(note)
   target.hidden = false
 }

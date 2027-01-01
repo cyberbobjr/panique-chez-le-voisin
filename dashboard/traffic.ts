@@ -50,6 +50,6 @@ export async function showTraffic(days: string) {
   } catch {
     if (serial !== sequence) return
     figures.forEach((x) => (x.textContent = '—'))
-    time.textContent = t('Trafic indisponible')
+    time.textContent = t('traffic.unavailable')
   }
 }

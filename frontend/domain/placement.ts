@@ -1,30 +1,17 @@
-import { W, cell, distance, paths, pos, start, type Game } from './game.ts'
+import { devices } from './catalog.generated.ts'
+import { house } from './houses.ts'
+import { W, cell, distance, paths, pos, start } from './grid.ts'
+import type { Game } from './game.ts'
 import { settings } from './settings.ts'
 
-export type Device =
-  | 'vacuum'
-  | 'creak'
-  | 'gate'
-  | 'belt'
-  | 'sensor'
-  | 'passage'
-  | 'armor'
-  | 'bridge'
-  | 'wet'
-  | 'jet'
-  | 'tunnel'
-  | 'chocolate'
-  | 'flour'
-  | 'car'
-  | 'train'
-  | 'spring'
+export type Device = keyof typeof devices
 export type Mechanism = {
   kind: Device
   n: number
   cells: number[]
   p: Game['p']
   angle: number
-  phase: 'idle' | 'warning' | 'active' | 'recovery' | 'open' | 'fallen'
+  phase: (typeof devices)[Device]['phases'][number]
   t: number
   pulse: number
   temporary?: boolean
@@ -32,7 +19,10 @@ export type Mechanism = {
 }
 
 function device(kind: Device, cells: number[], direction = 1): Mechanism {
-  const n = kind === 'train' ? cells[Math.floor(cells.length / 2)] : cells[0]
+  const n =
+    devices[kind].effect === 'train'
+      ? cells[Math.floor(cells.length / 2)]
+      : cells[0]
   const angle =
     direction === W
       ? Math.PI / 2
@@ -167,7 +157,7 @@ export function install(g: Game, z: number) {
     for (const n of cells) plan[n] = 0
     return false
   }
-  const barrier = (kind: 'gate' | 'bridge') => {
+  const barrier = (kind: Device) => {
     for (const n of available) {
       if (f.rooms[n]) continue
       for (const d of [1, W]) {
@@ -180,29 +170,30 @@ export function install(g: Game, z: number) {
   }
   const line = (kind: Device, longest: number, shortest: number) => {
     for (let length = longest; length >= shortest; length--) {
-      if (kind === 'train' && length % 2 === 0) continue
+      if (devices[kind].effect === 'train' && length % 2 === 0) continue
       for (const n of available) {
         for (const d of dirs) {
           const cells = lane(available, n, d, length)
           if (!cells) continue
           if (
-            (kind === 'vacuum' || kind === 'car') &&
+            (devices[kind].effect === 'vacuum' ||
+              devices[kind].effect === 'car') &&
             cells.some((v) => hides(g, z, v))
           )
             continue
           if (
-            kind === 'spring' &&
+            devices[kind].effect === 'spring' &&
             cells.some((v) => !f.rooms[v] || hides(g, z, v))
           )
             continue
-          if (kind === 'train') {
+          if (devices[kind].effect === 'train') {
             const mid = cells[(length - 1) / 2],
               side = Math.abs(d) === W ? 1 : W
             if (f.tiles[mid - side] || f.tiles[mid + side] || !detour([mid]))
               continue
           }
           if (
-            kind === 'tunnel' &&
+            devices[kind].effect === 'tunnel' &&
             length > 3 &&
             f.rooms[n] === f.rooms[cells[length - 1]]
           )
@@ -213,56 +204,57 @@ export function install(g: Game, z: number) {
       }
     }
   }
-  switch (g.theme) {
-    case 0:
-      line('vacuum', 5, 2)
-      for (let i = 0; i < density; i++) single('creak')
-      break
-    case 1:
-      barrier('gate')
-      for (let i = 0; i < density; i++) line('belt', 4, 2)
-      single('sensor', (n) => safe(n, range + 0.5))
-      break
-    case 2: {
-      barrier('bridge')
-      const panels = [...available].filter(
-        (n) =>
-          f.rooms[n] &&
-          !hides(g, z, n) &&
-          dirs.some((d) => f.tiles[n + d] === 1),
-      )
-      for (const a of panels) {
-        const b = panels.find(
-          (n) => f.rooms[n] !== f.rooms[a] && distance(pos(a), pos(n)) >= 8,
+  const recipe = house(g.theme)
+  const variants: Partial<Record<Device, readonly Device[]>> = recipe.variants
+  function place(id: Device) {
+    const choices = variants[id]?.filter(
+      (key) => devices[key].slot < g.layout.devices,
+    )
+    const kind = choices?.length
+      ? [id, ...choices][(g.seed >>> 0) % (1 + choices.length)]
+      : id
+
+    const spec = devices[kind]
+    switch (spec.placement) {
+      case 'line':
+        return line(kind, spec.length[0], spec.length[1])
+      case 'barrier':
+        return barrier(kind)
+      case 'single':
+        return single(kind)
+      case 'sensor':
+        return single(kind, (n) => safe(n, range + spec.clearance))
+      case 'jet':
+        return single(kind, (n) =>
+          list.every(
+            (m) =>
+              devices[m.kind].effect !== 'jet' ||
+              distance(m.p, pos(n)) > spec.gap,
+          ),
         )
-        if (b !== undefined) {
-          add('passage', [a, b])
-          break
+      case 'passage': {
+        const panels = [...available].filter(
+          (n) =>
+            f.rooms[n] &&
+            !hides(g, z, n) &&
+            dirs.some((d) => f.tiles[n + d] === 1),
+        )
+        for (const a of panels) {
+          const b = panels.find(
+            (n) =>
+              f.rooms[n] !== f.rooms[a] && distance(pos(a), pos(n)) >= spec.gap,
+          )
+          if (b !== undefined) {
+            add(kind, [a, b])
+            break
+          }
         }
       }
-      for (let i = 0; i < density; i++) single('armor')
-      break
     }
-    case 3:
-      line('tunnel', 5, 3)
-      for (let i = 0; i < density; i++) {
-        line('wet', 3, 2)
-        single('jet', (n) =>
-          list.every((m) => m.kind !== 'jet' || distance(m.p, pos(n)) > 3),
-        )
-      }
-      break
-    case 4:
-      for (let i = 0; i < density; i++) {
-        single('chocolate')
-        single('flour')
-      }
-      break
-    case 5:
-      line('train', 7, 3)
-      line('spring', 6, 3)
-      for (let i = 0; i < density; i++) line('car', 5, 2)
-      break
+  }
+  for (const step of recipe.recipe) {
+    if (typeof step === 'string') place(step)
+    else for (let i = 0; i < density; i++) for (const kind of step) place(kind)
   }
   return list
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import manifest from '../package.json' with { type: 'json' }
 const url = 'https://raton.promptima.app'
-const dir = 'test-results/production'
+const dir = `../jeu_rafgab-recettes/recette-${manifest.version}/production`
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({
   channel: process.env.PW_CHANNEL || 'chrome',

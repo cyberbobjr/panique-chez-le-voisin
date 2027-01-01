@@ -1,77 +1,22 @@
+import { species, outfits, badges } from './catalog.generated.ts'
+import { automatic, playable, isChoice, isHouse } from './houses.ts'
 import { kinds, type Kind } from './neighbors.ts'
 
-// Stable indices for the collection, saved games and duo frames.
-export const animals = [
-  { name: 'animal.raccoon', price: 0 },
-  { name: 'animal.mouse', price: 10 },
-  { name: 'animal.monkey', price: 20 },
-  { name: 'animal.fox', price: 30 },
-  { name: 'animal.rabbit', price: 40 },
-  { name: 'animal.panda', price: 50 },
-] as const
-export const costumes = [
-  { name: 'costume.classic', price: 0 },
-  { name: 'costume.ninja', price: 10 },
-  { name: 'costume.crown', price: 25 },
-  { name: 'costume.cap', price: 40 },
-  { name: 'costume.pilot', price: 60 },
-  { name: 'costume.chef', price: 15 },
-  { name: 'costume.frog', price: 25 },
-  { name: 'costume.explorer', price: 35 },
-  { name: 'costume.dj', price: 45 },
-  { name: 'costume.dino', price: 55 },
-  { name: 'costume.astronaut', price: 75 },
-] as const
-export const themes = [
-  'theme.villa',
-  'theme.robots',
-  'theme.castle',
-  'theme.aquarium',
-  'theme.bakery',
-  'theme.toys',
-] as const
-// Only concrete themes count for exploration. The last preference is a draw.
-export const themeChoices = [...themes, 'theme.auto'] as const
-
-const awardIds = [
-  'coin',
-  'hide',
-  'vent',
-  'slip',
-  'chest',
-  'night',
-  'clear',
-  'challenge',
-  'sneak',
-  'escape',
-  'joker',
-  'secret',
-  'tiptoe',
-  'noTracks',
-  'outRun',
-  'unseen',
-  'worksite',
-  'goodDog',
-  'district',
-  'pair',
-  'quietFloor',
-  'sleepDog',
-  'laser',
-  'royal',
-  'armor',
-  'fish',
-  'chocolate',
-  'flour',
-  'train',
-  'jump',
-  'stars',
-  'pockets',
-  'birthday',
-  'explorer',
-  'surprise',
-] as const
-export const awards = awardIds.map(
-  (id) => [id, `award.${id}`, `award.tip.${id}`] as const,
+export const animals = Object.values(species).map(({ id, price }) => ({
+  name: `animal.${id}` as const,
+  price,
+}))
+export const costumes = Object.values(outfits).map(({ id, price }) => ({
+  name: `costume.${id}` as const,
+  price,
+}))
+export const themes = playable.map((h) => `theme.${h.id}` as const)
+export const themeChoices: ((typeof themes)[number] | 'theme.auto')[] = [
+  ...themes,
+]
+themeChoices.splice(automatic, 0, 'theme.auto')
+export const awards = Object.values(badges).map(
+  ({ id }) => [id, `award.${id}`, `award.tip.${id}`] as const,
 )
 
 export class Profile {
@@ -125,11 +70,10 @@ export class Profile {
       this.unlocked = awards
         .map(([key]) => key)
         .filter((key) => data.unlocked?.includes(key))
-      if (Number.isInteger(data.theme) && themeChoices[data.theme])
-        this.theme = data.theme
+      if (isChoice(data.theme)) this.theme = data.theme
       if (Array.isArray(data.visited))
-        this.visited = [...new Set<number>(data.visited)].filter(
-          (id) => Number.isInteger(id) && id >= 0 && id < themes.length,
+        this.visited = [...new Set<number>(data.visited)].filter((id) =>
+          isHouse(id),
         )
       if (data.duelReceipts && typeof data.duelReceipts === 'object')
         this.duelReceipts = Object.fromEntries(

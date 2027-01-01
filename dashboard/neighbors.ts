@@ -1,29 +1,22 @@
+import { residents } from '../frontend/adapters/browser/catalog.generated.ts'
 import {
   kinds,
+  tracker,
   limits,
   standard,
   type Balance,
 } from '../frontend/domain/neighbors.ts'
 import { t } from './translations.ts'
 
-const names = [
-  'Le voisin',
-  'Le dormeur',
-  'Le détective',
-  'Le sportif',
-  'La mamie',
-  'Le bricoleur',
-  'Le chien pisteur',
-]
 const labels = {
-  sleep: 'Sommeil',
-  sprint: 'Sprint',
-  recovery: 'Récupération',
-  tracks: 'Empreintes',
-  scent: 'Odeurs',
-  inspection: 'Inspection',
-  repair: 'Désamorçage',
-}
+  sleep: 'timing.sleep',
+  sprint: 'timing.sprint',
+  recovery: 'timing.recovery',
+  tracks: 'timing.tracks',
+  scent: 'timing.scent',
+  inspection: 'timing.inspection',
+  repair: 'timing.repair',
+} as const
 
 export function neighborControls() {
   const table = document.querySelector<HTMLTableElement>('#neighbors')!
@@ -53,10 +46,14 @@ export function neighborControls() {
   }
   function render(balance = standard) {
     value = structuredClone(balance)
+    for (let i = value.from.length; i < kinds.length; i++) {
+      value.from.push(standard.from[i])
+      for (const row of value.weights) row.push(0)
+    }
     table.tBodies[0].replaceChildren()
     kinds.forEach((kind, i) => {
       const row = table.tBodies[0].insertRow()
-      const name = t(names[i]) + (kind === 'dog' ? ' (%)' : '')
+      const name = t(residents[kind].name) + (kind === tracker.id ? ' (%)' : '')
       row.insertCell().textContent = name
       function field(
         n: number,

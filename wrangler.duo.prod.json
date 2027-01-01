@@ -1,4 +1,5 @@
 {
+  "build": {"command":"node scripts/catalogs.mjs","watch_dir":"content"},
   "name": "raton-rafgab-duo",
   "main": "duo/worker.ts",
   "compatibility_date": "2026-06-01",

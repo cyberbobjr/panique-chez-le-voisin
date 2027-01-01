@@ -76,12 +76,12 @@ export function showDuelResult(frame: DuoFrame, seat: number) {
       image,
       sign(i) + ' ' + t(i === seat ? 'duel.you' : 'duel.rival'),
       count,
-      t('pièces'),
+      t('score.coins'),
     )
     report.append(card)
   }
   const shop = document.createElement('small')
-  shop.textContent = '+' + d.earned + ' 🪙 ' + t('en boutique')
+  shop.textContent = '+' + d.earned + ' 🪙 ' + t('score.inShop')
   report.append(shop)
   change(
     'duoTitle',
@@ -99,7 +99,7 @@ export function showDuelResult(frame: DuoFrame, seat: number) {
       reason === 'coins'
         ? 'duel.coins'
         : reason === 'timeout'
-          ? 'Temps écoulé !'
+          ? 'result.timeout'
           : 'duel.forfeit',
     ),
   )

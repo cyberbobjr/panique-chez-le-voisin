@@ -2,7 +2,7 @@ import { Player } from '../../application/identity.ts'
 import type { OnlinePort, StoragePort } from '../../application/ports.ts'
 import { animals, colors, avatars } from '../../domain/identity.ts'
 import { costumes } from '../../domain/profile.ts'
-import { t } from './i18n'
+import { t, type TextKey } from './i18n'
 import { preview } from './art'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -43,10 +43,10 @@ const flavorIcons = [
   '🫘',
   '🔴',
 ]
-const titles = ['Animal', 'Couleur', 'Numéro']
+const titles = ['profile.animal', 'profile.color', 'profile.number'] as const
 const pick = (items: string[]) =>
   items[Math.floor(Math.random() * items.length)]
-const offline = 'Tu peux jouer, on vérifiera ton pseudo plus tard.'
+const offline = 'profile.offline'
 
 export function setupIdentity(
   store: StoragePort,
@@ -63,7 +63,7 @@ export function setupIdentity(
     parts: string[] = [],
     busy = false,
     required = false,
-    message = ''
+    message: TextKey = ''
   const taken = new Set<string>()
   let suspended = false
   let deferred = false
@@ -86,7 +86,7 @@ export function setupIdentity(
   const band = el('portraitBand').querySelectorAll('canvas')
   preview(band[0], avatars[2])
   preview(band[2], avatars[4])
-  function say(key: string) {
+  function say(key: TextKey) {
     message = key
     el('identityStatus').textContent = t(key)
   }
@@ -105,16 +105,17 @@ export function setupIdentity(
       b.ariaLabel = t(costumes[avatars[i]].name)
       b.setAttribute('aria-pressed', String(avatar === avatars[i]))
     })
-    open.querySelector('span')!.textContent = player.local?.alias || t('Profil')
-    open.title = t('Mon profil')
-    open.ariaLabel = [t('Mon profil'), player.local?.alias]
+    open.querySelector('span')!.textContent =
+      player.local?.alias || t('profile.title')
+    open.title = t('profile.mine')
+    open.ariaLabel = [t('profile.mine'), player.local?.alias]
       .filter(Boolean)
       .join(' · ')
     preview(open.querySelector('canvas')!, player.local?.avatar ?? 0)
     el('forget').hidden = !player.local && !player.linked
     el('dismissPlayer').hidden = required
     el('playerTitle').textContent = t(
-      required ? 'Choisis ton pseudo' : 'Mon profil',
+      required ? 'profile.choose' : 'profile.mine',
     )
     el<HTMLButtonElement>('saveProfile').disabled =
       busy || taken.has(draft().alias)
@@ -122,21 +123,20 @@ export function setupIdentity(
   }
   function translate() {
     for (const [id, key] of Object.entries({
-      choicePrompt: 'Comment veux-tu créer ton pseudo ?',
-      forget: 'Supprimer le profil',
-      identityNotice:
-        'Le jeu garde ton pseudo et ton raton pendant 90 jours et tes résultats pendant 30 jours.',
-      removeTitle: 'Supprimer ton pseudo et ton raton ? Tu gardes tes pièces.',
-      cancelDelete: 'Annuler',
-      confirmDelete: 'Supprimer le profil',
-    }))
+      choicePrompt: 'profile.prompt',
+      forget: 'profile.delete',
+      identityNotice: 'profile.retention',
+      removeTitle: 'profile.remove',
+      cancelDelete: 'button.cancel',
+      confirmDelete: 'profile.delete',
+    } as const))
       el(id).textContent = t(key)
-    el('manual').querySelector('b')!.textContent = t('Je choisis')
-    el('shuffle').querySelector('b')!.textContent = t('Au hasard')
+    el('manual').querySelector('b')!.textContent = t('profile.manual')
+    el('shuffle').querySelector('b')!.textContent = t('profile.random')
     say(message)
     render()
   }
-  function show(mandatory = false, notice = '') {
+  function show(mandatory = false, notice: TextKey = '') {
     required = mandatory
     parts = player.local?.alias.split('-') ?? []
     avatar = player.local?.avatar ?? 0
@@ -169,13 +169,13 @@ export function setupIdentity(
     const focused = document.activeElement
     const controls = dialog.querySelectorAll('button')
     controls.forEach((b) => (b.disabled = true))
-    say('…')
+    say('profile.pending')
     try {
       await task()
     } catch (e) {
       say(
         e instanceof Error && e.message === 'Storage'
-          ? 'Sauvegarde indisponible sur ce navigateur.'
+          ? 'save.unavailable'
           : offline,
       )
     } finally {
@@ -206,10 +206,10 @@ export function setupIdentity(
       else taken.add(alias)
       say(
         !result.available
-          ? 'Pseudo déjà pris.'
+          ? 'profile.taken'
           : result.suspended
-            ? 'Tu peux jouer avec ton raton.'
-            : 'Pseudo disponible pour toi !',
+            ? 'profile.ready'
+            : 'profile.available',
       )
       return !result.available
         ? 'taken'
@@ -219,7 +219,7 @@ export function setupIdentity(
     } catch {
       deferred = true
       if (taken.has(draft().alias)) {
-        say('Pseudo déjà pris.')
+        say('profile.taken')
         return 'taken'
       }
       say(offline)
@@ -243,7 +243,7 @@ export function setupIdentity(
     run(async () => {
       const choice = draft()
       if (taken.has(choice.alias)) {
-        say('Pseudo déjà pris.')
+        say('profile.taken')
         return
       }
       if (hosted && !suspended && (deferred || !navigator.onLine)) {
@@ -255,7 +255,7 @@ export function setupIdentity(
       const result = await player.confirm(choice, hosted && !suspended)
       if (result === 'taken') {
         taken.add(choice.alias)
-        say('Pseudo déjà pris.')
+        say('profile.taken')
         return
       }
       finish()
@@ -268,14 +268,14 @@ export function setupIdentity(
       try {
         await player.remove()
       } catch {
-        say('Pour supprimer ton profil, reconnecte la tablette à Internet.')
+        say('profile.reconnect')
         return
       }
       required = true
       parts = []
       avatar = 0
       suspended = false
-      say('Profil supprimé.')
+      say('profile.removed')
       dialog.scrollTop = 0
     })
   }
@@ -344,11 +344,11 @@ export function setupIdentity(
         ok.disabled = pending[2].length !== 2
       }
       for (const digit of '123456789') option(digit, () => input(digit))
-      option('⌫', () => input('Backspace')).ariaLabel = t('Effacer')
+      option('⌫', () => input('Backspace')).ariaLabel = t('button.erase')
       option('0', () => input('0'))
       const ok = option('✓', () => accept(pending[2]))
       ok.disabled = true
-      ok.ariaLabel = t('Valider')
+      ok.ariaLabel = t('button.confirm')
       picker.onkeydown = (e) => {
         if (/^[0-9]$/.test(e.key) || e.key === 'Backspace') {
           e.preventDefault()
@@ -392,7 +392,7 @@ export function setupIdentity(
             const result = await player.confirm(profile, true)
             if (result !== 'taken' || !menuReady()) return
             taken.add(alias)
-            show(true, 'Pseudo déjà pris.')
+            show(true, 'profile.taken')
             return true
           }
           const expired =
@@ -400,12 +400,12 @@ export function setupIdentity(
           if (expired) player.forgetExpired(alias)
           if (!r.available) {
             taken.add(alias)
-            show(true, 'Pseudo déjà pris.')
+            show(true, 'profile.taken')
             return true
           }
           taken.delete(alias)
           if (expired) {
-            show(true, 'Confirme ton pseudo pour continuer.')
+            show(true, 'profile.confirm')
             return true
           }
         }
