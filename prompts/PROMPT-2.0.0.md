@@ -17,7 +17,9 @@ Offre à chaque enfant un refuge personnel où retrouver son animal, aménager s
 
 Lis aussi les décisions 0009 à 0014, 0021, 0039 à 0050 et 0058 à 0061. Examine les clés de profil et de sauvegarde, la boutique plein écran, la collection, les événements rémunérés et les résultats du duel. Préserve toutes les règles des versions précédentes. Aucun partage public de cabane, échange d’objets, visite distante ou nouvelle collecte de données.
 
-Avant l’implémentation graphique, prépare une maquette tactile du refuge, du catalogue et du placement en portrait et paysage. Privilégie une scène lisible avec accès direct aux actions courantes. Les quantités, prix, seuils et variantes graphiques non fixés par les ADR sont des choix d’équilibrage. Prévois une sélection réellement variée dans chaque catégorie, documente tes valeurs et ajuste-les après les essais.
+Use the approved controls from [ADR 0051](../docs/adr/ADR-0051-v2.0.0-cabane-du-raton.md), mockup A (“Sous les chênes”). Keep the illustrated bottom toolbar in the order “Vitrine”, “Décorer”, “Copain”, with “Décorer” highlighted. Check the visit, catalog and placement layouts in portrait and landscape before implementing the artwork. Omit the prototype's A/B/C switcher. The choice of controls does not settle the environment or unlock rules.
+
+Les quantités, prix, seuils et variantes graphiques non fixés par les ADR sont des choix d’équilibrage. Prévois une sélection réellement variée dans chaque catégorie, documente tes valeurs et ajuste-les après les essais.
 
 ## ADR 0051 — Accès à la cabane
 
