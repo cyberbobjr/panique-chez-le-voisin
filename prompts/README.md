@@ -18,7 +18,7 @@ Keep acceptance reports and screenshots locally in `../jeu_rafgab-recettes/recet
 | --- | --- | --- |
 | [1.8.0 · Maisons en folie](PROMPT-1.8.0.md) | 1.7.x · mineure | 0021 à 0044 · Six thèmes, 17 mécaniques, Surprises et cinq événements. Le prompt ajoute quinze succès complémentaires. |
 | [1.9.0 · Les inséparables](PROMPT-1.9.0.md) | 1.8.x · minor | ADR 0050 · Private Duel, two-player interface and technical improvements. |
-| [2.0.0 · La cabane des ratons](PROMPT-2.0.0.md) | 1.9.x · majeure | 0051 à 0057 · Refuge local, mobilier, revêtements, trophées, souvenirs, agrandissements et compagnons. |
+| [2.0.0 · La cabane des ratons](PROMPT-2.0.0.md) | 1.9.x · majeure | 0051–0057, 0065 · Local cabin, furniture, finishes, trophies, souvenirs, extensions, companions and a portable save format for future account backup. |
 
 ## Versions antérieures
 

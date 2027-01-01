@@ -4,6 +4,8 @@ Implémente intégralement la **2.0.0 « La cabane des ratons »** dans ce dép�
 
 ## Prise en main et coordination
 
+Use the dedicated branch `feature/2.0.0-cabane-des-ratons`. Include [ADR 0065](../docs/adr/ADR-0065-v2.0.0-cabin-backup.md) in the initial review and the final acceptance report. Keep it active while authenticated backup remains pending.
+
 1. Lis `AGENTS.md`, `README.md`, `PLAN.md`, `docs/adr/README.md`, `docs/EN-LIGNE.md`, les ADR 0051 à 0057 et leurs dépendances archivées. Consulte aussi `docs/VOISINS.md`, les derniers comptes rendus de recette, `package.json`, `frontend/application/ports.ts`, les tests concernés et les fixtures. Les ADR et les décisions récentes priment sur les hypothèses historiques.
 2. Vérifie la version et les travaux déjà présents, y compris les corrections locales. Préserve-les. Dresse une courte liste des écarts entre les ADR et le jeu, puis passe à l’implémentation. En cas de reprise, complète ce qui manque. Ne réimplémente pas une version antérieure ni les lots suivants.
 3. Définis ensemble les états, identifiants, formats de sauvegarde, messages et invariants avant de répartir les tâches indépendantes entre sous-agents spécialisés. Utilise `fork_turns="none"`, un contexte minimal et une responsabilité explicite par fichier ou module. Confie les lots suivants en parallèle lorsque leurs contrats sont stabilisés — modèle du profil et migrations, économie et inventaire, aménagement et collisions, génération des souvenirs, illustrations et animations, interface tactile et traductions, tests des achats et de la reprise. Garde la coordination, la relecture et l’intégration finale.
@@ -72,6 +74,12 @@ Ils restent dans la cabane, distincts des animaux jouables et du chien pisteur. 
 Respecte les zones ouvertes et les meubles. Le compagnon ne bloque jamais un passage ni une interaction. S’il occupe une future pose, déplace-le vers une case sûre. Teste un espace encombré, un agrandissement, le rangement, un changement de compagnon, un retour hors ligne après une longue absence et la réduction des animations.
 
 ## Données, économie et architecture
+
+### ADR 0065 · Future account backup
+
+Follow [ADR 0065](../docs/adr/ADR-0065-v2.0.0-cabin-backup.md) alongside ADRs 0051–0057. In 2.0.0, implement and test the portable, versioned local cabin format. Round-trip a furnished cabin into a fresh fictional profile offline without replaying rewards, altering the wallet or replacing a running game. Verify migration and failure recovery. Keep private online backup and restore for a later release with recoverable player authentication. Do not send cabin data with nickname reservations or add a cloud service now.
+
+### Local storage and economy
 
 - Définis des catalogues typés séparés des comportements et du rendu. Une référence stable par meuble, revêtement, trophée, souvenir, zone et compagnon. Documente les prix, seuils, raretés et conditions. Vérifie les références absentes, quantités impossibles et coordonnées invalides. Limite la taille des données persistées.
 - Fais évoluer le profil indépendamment du schéma de partie et de la version commerciale. Une ancienne partie reprise après un achat ne doit jamais rétablir l’ancien solde. Une sauvegarde de la cabane ne doit jamais effacer les gains reçus depuis son ouverture. Teste les échecs d’écriture, le stockage indisponible, les anciennes données partielles et deux onglets. Prévois une récupération sans effacement du profil.

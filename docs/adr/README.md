@@ -91,3 +91,4 @@ Deux idées écartées restent hors du programme, la revanche sur le plan exact 
 - [ADR 0055 · Objets rares](ADR-0055-v2.0.0-objets-rares.md)
 - [ADR 0056 · Agrandissement](ADR-0056-v2.0.0-agrandissement.md)
 - [ADR 0057 · Petits compagnons](ADR-0057-v2.0.0-petits-compagnons.md)
+- [ADR 0065 · Cabin save compatibility with future account backup](ADR-0065-v2.0.0-cabin-backup.md)
